@@ -16,6 +16,7 @@
 <script src="js/vendor/ScrollTrigger.min.js" defer></script>
 <link rel="stylesheet" href="css/main.css">
 <link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/editorial.css">
 </head>
 <body>
 
@@ -28,7 +29,7 @@
     <li><a href="#problem">痛點診斷</a></li>
     <li><a href="#prototype">結構原型</a></li>
     <li><a href="#benefits">循環效益</a></li>
-    <li><a href="#game" class="nav-cta-pill">▶ 3D 模擬空間</a></li>
+    <li><a href="#game" class="nav-cta-pill">3D 模擬空間</a></li>
     <li>
       <button type="button" class="nav-tour-pill" id="btnNavGuidedTour" title="啟動 3 分鐘人生旅程導覽">
         <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
@@ -37,7 +38,7 @@
     </li>
   </ul>
   <div class="nav-mobile-actions">
-    <button type="button" class="nav-mobile-tour-btn" data-trigger-guided-tour="true" aria-label="啟動 3 分鐘導覽">▶ 3分鐘導覽</button>
+    <button type="button" class="nav-mobile-tour-btn" data-trigger-guided-tour="true" aria-label="啟動 3 分鐘導覽">3分鐘導覽</button>
     <a href="#game" class="nav-mobile-sim-btn">3D 模擬</a>
     <button class="hamburger" id="hamburger" aria-label="切換選單" aria-expanded="false" aria-controls="navLinks">
       <span></span><span></span><span></span>
@@ -57,11 +58,11 @@
       <p class="hero-tagline">
         <span class="quote-mark">「</span>如果你的家，是一款持續更新的遊戲...?<span class="quote-mark">」</span>
       </p>
-      <p class="hero-sub">結合<strong>大雅廚具頂尖的鋁合金擠型與高精密木工製造能量</strong>，開創「模組化空間長效訂閱服務 (Space-as-a-Service)」。以預埋結構軌道與快拆工藝取代敲牆泥作，讓居住空間隨人生階段自由擴充升級。</p>
+      <p class="hero-sub">結合<strong>大雅廚具鋁擠型與精密木工工藝</strong>，以預埋鋁軌取代敲牆泥作，打造隨人生階段擴充的<strong>模組化空間訂閱服務 (Space-as-a-Service)</strong>。</p>
       <div class="hero-term-pills" aria-label="核心創新術語速覽">
-        <span class="term-pill"><strong>Space-as-a-Service</strong> 空間長效訂閱（免打牆擴充）</span>
-        <span class="term-pill"><strong>6063-T6 鋁軌</strong> ±0.5mm 航太級快拆滑軌</span>
-        <span class="term-pill"><strong>LCC × CLV</strong> 省 71% 改裝費 · 延展 40 年服務</span>
+        <span class="term-pill"><strong>Space-as-a-Service</strong> 免打牆空間訂閱</span>
+        <span class="term-pill"><strong>6063-T6 鋁軌</strong> ±0.5mm 快拆公差</span>
+        <span class="term-pill"><strong>LCC × CLV</strong> 省 71% 改裝費 · 40 年循環</span>
       </div>
       <div class="hero-cta-group">
         <button type="button" class="hero-cta-tour" id="btnHeroGuidedTour">
@@ -69,7 +70,7 @@
           <span>3 分鐘人生旅程導覽</span>
           <span class="tour-badge-pill">建議先看</span>
         </button>
-        <a href="#game" class="hero-cta">▶ 立即遊玩 3D 模擬器</a>
+        <a href="#game" class="hero-cta">立即體驗 3D 模擬器</a>
         <a href="#prototype" class="hero-cta-link">檢視軌道結構原型 →</a>
       </div>
       <div class="hero-spec-strip">
@@ -135,7 +136,7 @@
       <span class="section-tag amber">01 / 模組化居住概念</span>
       <h2 class="section-title"><span class="title-light">打破一次性裝修定型 ──</span><span class="title-heavy">空間隨人生章節自由擴充演進</span></h2>
     </div>
-    <p class="section-subtitle">打破傳統裝修一次性買斷的線性消費模式，建立<strong>「模組化空間長效訂閱服務 (Space-as-a-Service)」</strong>。以年輕世代熟悉的「遊戲 DLC 擴充包」為設計隱喻，底層結合大雅廚具高精度預埋鋁合金軌道工藝，讓居家空間隨家庭成長動態解鎖、終身相伴。</p>
+    <p class="section-subtitle">打破傳統裝修一次性買斷，透過<strong>模組化空間長效訂閱 (Space-as-a-Service)</strong> 與大雅預埋鋁軌工藝，讓居家空間像「遊戲 DLC」般隨人生階段動態解鎖。</p>
   </div>
   
   <div class="concept-intro">
@@ -154,7 +155,7 @@
       </ul>
       <div class="dlc-progress"><div class="bar" data-width="60"></div></div>
       <button type="button" class="concept-to-game-btn" data-stage="starter" data-dlc="work">
-        ▶ 在 3D 模擬器體驗 (WORK DLC) →
+        在 3D 模擬器體驗 (WORK DLC) →
       </button>
     </div>
     <div class="dlc-card teal">
@@ -168,7 +169,7 @@
       </ul>
       <div class="dlc-progress"><div class="bar" data-width="75"></div></div>
       <button type="button" class="concept-to-game-btn" data-stage="family" data-dlc="family">
-        ▶ 在 3D 模擬器體驗 (FAMILY DLC) →
+        在 3D 模擬器體驗 (FAMILY DLC) →
       </button>
     </div>
     <div class="dlc-card green">
@@ -182,7 +183,7 @@
       </ul>
       <div class="dlc-progress"><div class="bar" data-width="90"></div></div>
       <button type="button" class="concept-to-game-btn" data-stage="senior" data-dlc="safe">
-        ▶ 在 3D 模擬器體驗 (SAFE DLC) →
+        在 3D 模擬器體驗 (SAFE DLC) →
       </button>
     </div>
   </div>
@@ -202,7 +203,7 @@
     <span class="next-step-meta"><strong>STEP 01 / 06</strong> · 已了解 DLC 模組化居住概念</span>
     <div class="next-step-links">
       <a href="#insight" class="next-step-primary">下一步：02 跨世代居住需求診斷 ↓</a>
-      <a href="#game" class="next-step-secondary">▶ 直接跳至 3D 模擬器</a>
+      <a href="#game" class="next-step-secondary">直接跳至 3D 模擬器</a>
     </div>
   </div>
 </section>
@@ -217,7 +218,7 @@
         <span class="section-tag teal">02 / 跨世代尺度研析</span>
         <h2 class="section-title"><span class="title-light">格局不動，需求隨世代轉折 ──</span><span class="title-heavy">25歲到65歲的居住空間實證診斷</span></h2>
       </div>
-      <p class="section-subtitle">每個年齡層都有截然不同的居住需求，但傳統住宅往往只為「買房裝修那一刻」的自己而設計，導致空間逐漸與生活脫節。</p>
+      <p class="section-subtitle">傳統住宅只為買房當下設計，卻難以應對 25 至 65 歲截然不同的家庭與照護需求。</p>
     </div>
 
     <div class="insight-image">
@@ -244,7 +245,7 @@
         <h4>25~40歲 ─ 建立生活階段</h4>
         <div class="insight-compare-grid">
           <div class="pain-points">
-            <h5>⚠ 傳統居住痛點</h5>
+            <h5>傳統居住痛點</h5>
             <ul class="pain-list">
               <li>居住空間小，需在家工作但缺乏專用區域</li>
               <li>生活型態多變，空間功能卻固定不變</li>
@@ -252,7 +253,7 @@
             </ul>
           </div>
           <div class="solution-points">
-            <h5>✦ Starter DLC 解決方案</h5>
+            <h5>Starter DLC 解決方案</h5>
             <ul class="solution-list">
               <li>隱藏式工作桌 ─ 隨需展開的專業工作區</li>
               <li>社交模式切換 ─ 空間一鍵轉換為聚會模式</li>
@@ -262,14 +263,14 @@
         </div>
         <div class="insight-action-bar">
           <span class="insight-action-hint">想親眼看看 18 坪單身／新婚宅如何透過 WORK DLC 翻倍坪效？</span>
-          <button type="button" class="insight-to-game-btn" data-goto-stage="starter">▶ 在 3D 遊戲中體驗「25~40歲 建立生活」</button>
+          <button type="button" class="insight-to-game-btn" data-goto-stage="starter">在 3D 遊戲中體驗「25~40歲 建立生活」</button>
         </div>
       </div>
       <div class="age-panel" id="panel-family" role="tabpanel">
         <h4>40~65歲 ─ 家庭轉換階段</h4>
         <div class="insight-compare-grid">
           <div class="pain-points">
-            <h5>⚠ 傳統居住痛點</h5>
+            <h5>傳統居住痛點</h5>
             <ul class="pain-list">
               <li>家庭成員增加，共用空間需求提升</li>
               <li>物品隨年齡增加，收納空間嚴重不足</li>
@@ -277,7 +278,7 @@
             </ul>
           </div>
           <div class="solution-points">
-            <h5>✦ Family DLC 解決方案</h5>
+            <h5>Family DLC 解決方案</h5>
             <ul class="solution-list">
               <li>家庭共享中島 ─ 多功能互動核心區域</li>
               <li>彈性收納系統 ─ 隨需擴充的模組化收納</li>
@@ -287,14 +288,14 @@
         </div>
         <div class="insight-action-bar">
           <span class="insight-action-hint">立即在 3D 房間一鍵扣入「變形料理中島」與「頂天立地收納櫃」：</span>
-          <button type="button" class="insight-to-game-btn" data-goto-stage="family">▶ 在 3D 遊戲中體驗「40~65歲 家庭轉換」</button>
+          <button type="button" class="insight-to-game-btn" data-goto-stage="family">在 3D 遊戲中體驗「40~65歲 家庭轉換」</button>
         </div>
       </div>
       <div class="age-panel" id="panel-senior" role="tabpanel">
         <h4>65歲以上 ─ 樂齡生活階段</h4>
         <div class="insight-compare-grid">
           <div class="pain-points">
-            <h5>⚠ 傳統居住痛點</h5>
+            <h5>傳統居住痛點</h5>
             <ul class="pain-list">
               <li>行動力下降，居家安全風險增加</li>
               <li>獨居比例上升，需要更智慧的生活輔助</li>
@@ -302,7 +303,7 @@
             </ul>
           </div>
           <div class="solution-points">
-            <h5>✦ Life+ / Safe DLC 解決方案</h5>
+            <h5>Life+ / Safe DLC 解決方案</h5>
             <ul class="solution-list">
               <li>夜間安全照明 ─ 感應式動線引導燈光</li>
               <li>智慧安全監測 ─ 跌倒偵測與緊急通報</li>
@@ -312,7 +313,7 @@
         </div>
         <div class="insight-action-bar">
           <span class="insight-action-hint">在 3D 房間體驗「樂齡感應扶手」與「夜間自動導引燈帶」：</span>
-          <button type="button" class="insight-to-game-btn" data-goto-stage="senior">▶ 在 3D 遊戲中體驗「65歲+ 樂齡生活」</button>
+          <button type="button" class="insight-to-game-btn" data-goto-stage="senior">在 3D 遊戲中體驗「65歲+ 樂齡生活」</button>
         </div>
       </div>
     </div>
@@ -325,7 +326,7 @@
       <span class="next-step-meta"><strong>STEP 02 / 06</strong> · 已掌握 25–65 歲三大階段空間轉折</span>
       <div class="next-step-links">
         <a href="#problem" class="next-step-primary">下一步：03 傳統裝修病灶與實境對比 ↓</a>
-        <a href="#game" class="next-step-secondary">▶ 直接跳至 3D 模擬器</a>
+        <a href="#game" class="next-step-secondary">直接跳至 3D 模擬器</a>
       </div>
     </div>
   </div>
@@ -340,7 +341,7 @@
       <span class="section-tag amber">03 / 傳統裝修病灶檢討</span>
       <h2 class="section-title"><span class="title-light">拆牆清運不是唯一的路 ──</span><span class="title-heavy">傳統泥作木工固化小宅生活機能</span></h2>
     </div>
-    <p class="section-subtitle">傳統居家空間在泥作與木工完成後便完全定型，每當家庭結構改變，屋主就得面臨「將就忍耐」或「打掉重練」的兩難。</p>
+    <p class="section-subtitle">泥作木工一旦完工即永久定型，家庭結構改變時，屋主只能被迫「將就」或「敲牆重練」。</p>
   </div>
 
   <div class="problem-showcase-grid">
@@ -352,9 +353,9 @@
           <h3 class="ba-compare-title">左右拖曳滑桿：見證「傳統雜物堆積」vs「TAYA 鋁軌模組上牆」的坪效解放</h3>
         </div>
         <div class="ba-quick-btns" role="group" aria-label="快速切換對比視角">
-          <button type="button" class="ba-quick-btn" data-ba-pos="92">⚠ 看傳統凌亂 (Before)</button>
-          <button type="button" class="ba-quick-btn active" data-ba-pos="50">↔ 50:50 對照</button>
-          <button type="button" class="ba-quick-btn" data-ba-pos="8">✦ 看 TAYA 系統 (After)</button>
+          <button type="button" class="ba-quick-btn" data-ba-pos="92">傳統凌亂 (Before)</button>
+          <button type="button" class="ba-quick-btn active" data-ba-pos="50">50:50 對照</button>
+          <button type="button" class="ba-quick-btn" data-ba-pos="8">TAYA 系統 (After)</button>
         </div>
       </div>
 
@@ -362,16 +363,16 @@
         <!-- 底層：After (使用 TAYA 系統) -->
         <img src="assets/images/stage1-after.webp" alt="使用 TAYA 鋁合金軌道系統後的整潔 12 坪空間" class="ba-img ba-img-after" width="1408" height="768" loading="lazy" decoding="async" draggable="false">
         <div class="ba-badge ba-badge-after">
-          <strong>✦ 使用 TAYA 軌道系統 (After)</strong>
-          <span>6063-T6 水平鋁軌 · Snap-Fit 折疊桌 · 模組書櫃上牆</span>
+          <strong>After · TAYA 鋁軌系統</strong>
+          <span>6063-T6 鋁軌 · Snap-Fit 折疊桌 · 模組書櫃上牆</span>
         </div>
 
         <!-- 上層裁切：Before (未使用 TAYA 系統) -->
         <div class="ba-before-clip" id="baBeforeClip" style="clip-path: inset(0 50% 0 0);">
           <img src="assets/images/stage1-before.webp" alt="未使用 TAYA 系統前的雜物堆疊 12 坪空間" class="ba-img ba-img-before" width="1408" height="768" loading="lazy" decoding="async" draggable="false">
           <div class="ba-badge ba-badge-before">
-            <strong>⚠ 未使用 TAYA 系統 (Before)</strong>
-            <span>紙箱與塑膠櫃堆地 · 餐桌擠滿螢幕碗盤 · 延長線纏繞</span>
+            <strong>Before · 未使用系統</strong>
+            <span>紙箱雜物堆地 · 餐桌擠滿物品 · 延長線纏繞</span>
           </div>
         </div>
 
@@ -389,19 +390,19 @@
       <div class="ba-metrics-strip">
         <div class="ba-metric-box">
           <span class="ba-metric-label">地面可用走道</span>
-          <strong class="ba-metric-val"><span class="old">狹窄受阻</span> ➜ <span class="new">全面淨空</span></strong>
+          <strong class="ba-metric-val"><span class="old">狹窄受阻</span> → <span class="new">全面淨空</span></strong>
         </div>
         <div class="ba-metric-box">
           <span class="ba-metric-label">書本與雜物收納</span>
-          <strong class="ba-metric-val"><span class="old">落地鐵架＋紙箱</span> ➜ <span class="new">鋁軌方格櫃上牆</span></strong>
+          <strong class="ba-metric-val"><span class="old">落地鐵架＋紙箱</span> → <span class="new">鋁軌方格櫃上牆</span></strong>
         </div>
         <div class="ba-metric-box">
           <span class="ba-metric-label">居家辦公區域</span>
-          <strong class="ba-metric-val"><span class="old">霸佔餐桌</span> ➜ <span class="new">Snap-Fit 折疊壁掛桌</span></strong>
+          <strong class="ba-metric-val"><span class="old">霸佔餐桌</span> → <span class="new">Snap-Fit 折疊壁掛桌</span></strong>
         </div>
         <div class="ba-metric-box">
           <span class="ba-metric-label">施工改造方式</span>
-          <strong class="ba-metric-val"><span class="old">傳統敲牆泥作</span> ➜ <span class="new">30–45 min 快拆換裝</span></strong>
+          <strong class="ba-metric-val"><span class="old">傳統敲牆泥作</span> → <span class="new">30–45 min 快拆換裝</span></strong>
         </div>
       </div>
     </div>
@@ -409,7 +410,7 @@
     <div class="pain-grid">
       <div class="pain-card">
         <span class="pain-icon" aria-hidden="true">
-          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
         </span>
         <div>
           <span class="pain-tag">PAIN 01 · 空間固化</span>
@@ -419,7 +420,7 @@
       </div>
       <div class="pain-card">
         <span class="pain-icon" aria-hidden="true">
-          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
+          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>
         </span>
         <div>
           <span class="pain-tag">PAIN 02 · 孤立動線</span>
@@ -429,7 +430,7 @@
       </div>
       <div class="pain-card">
         <span class="pain-icon" aria-hidden="true">
-          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
         </span>
         <div>
           <span class="pain-tag">PAIN 03 · 沉沒成本</span>
@@ -448,7 +449,7 @@
     <span class="next-step-meta"><strong>STEP 03 / 06</strong> · 已診斷傳統泥作裝修固化痛點</span>
     <div class="next-step-links">
       <a href="#prototype" class="next-step-primary">下一步：04 檢視 6063-T6 鋁軌結構原型 ↓</a>
-      <a href="#game" class="next-step-secondary">▶ 直接跳至 3D 模擬器</a>
+      <a href="#game" class="next-step-secondary">直接跳至 3D 模擬器</a>
     </div>
   </div>
 </section>
@@ -463,7 +464,7 @@
         <span class="section-tag teal">04 / 6063-T6 鋁合金軌道工藝</span>
         <h2 class="section-title"><span class="title-light">預埋鋁合金基底滑軌 ──</span><span class="title-heavy">免動泥作的實體模組裝配工藝</span></h2>
       </div>
-      <p class="section-subtitle">將傳統耗時數月的現場泥作改裝，革新為標準化的<strong>「工業級預製裝配系統」</strong>。透過陽極氧化 6063-T6 雙工字結構滑軌、隱蔽式水電匯流槽與重力自鎖卡扣，達成 ±0.5mm 精密咬合，讓大型家具與安全輔具皆可在 30 分鐘內無塵快拆升級。</p>
+      <p class="section-subtitle">透過 6063-T6 陽極鋁合金雙工字滑軌、隱蔽水電匯流槽與重力自鎖卡扣，達成 ±0.5mm 精密咬合，30 分鐘無塵快拆升級。</p>
     </div>
 
     <!-- ═══════════════ SERVICE BLUEPRINT: 全通路服務接觸點地圖 ═══════════════ -->
@@ -472,7 +473,7 @@
         <span class="section-tag teal">SERVICE BLUEPRINT // 全通路服務接觸點地圖</span>
         <h3 class="blueprint-title">四階段服務創新旅程：從數位摸索到終身循環</h3>
         <p class="blueprint-desc">
-          打破傳統家具「單次買斷、售後斷聯」的線性模式，大雅廚具藉由「線上 3D 摸索 ➜ 門市 VR 體驗 ➜ 30 分鐘無塵裝配 ➜ 10 年後殘值回收」的端到端服務藍圖，建立陪伴住戶 40 年的雙向信任服務旅程。
+          打破傳統家具「單次買斷、售後斷聯」的線性模式，大雅廚具藉由「線上 3D 摸索 → 門市 VR 體驗 → 30 分鐘無塵裝配 → 10 年後殘值回收」的端到端服務藍圖，建立陪伴住戶 40 年的雙向信任服務旅程。
         </p>
       </div>
 
@@ -636,7 +637,7 @@
       <div class="snap-unlock-grid" role="tablist" aria-label="四大 DLC 3D 結構模型切換">
         <button type="button" class="unlock-card snap-sim-btn active" role="tab" aria-selected="true" data-mod="work">
           <span class="unlock-icon" aria-hidden="true">
-            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
           </span>
           <h4>WORK DLC</h4>
           <p class="unlock-name">隱藏式工作桌</p>
@@ -645,7 +646,7 @@
         </button>
         <button type="button" class="unlock-card snap-sim-btn" role="tab" aria-selected="false" data-mod="family">
           <span class="unlock-icon" aria-hidden="true">
-            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
           </span>
           <h4>FAMILY DLC</h4>
           <p class="unlock-name">家庭共享中島</p>
@@ -654,7 +655,7 @@
         </button>
         <button type="button" class="unlock-card snap-sim-btn" role="tab" aria-selected="false" data-mod="storage">
           <span class="unlock-icon" aria-hidden="true">
-            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
+            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
           </span>
           <h4>STORAGE DLC</h4>
           <p class="unlock-name">彈性收納櫃</p>
@@ -663,7 +664,7 @@
         </button>
         <button type="button" class="unlock-card snap-sim-btn" role="tab" aria-selected="false" data-mod="safe">
           <span class="unlock-icon" aria-hidden="true">
-            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+            <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
           </span>
           <h4>SAFE DLC</h4>
           <p class="unlock-name">夜間安全扶手</p>
@@ -680,13 +681,13 @@
               <button type="button" class="snap-view-btn active" id="snapBtnLocked">扣合鎖定視圖</button>
               <button type="button" class="snap-view-btn" id="snapBtnExploded">3D 結構爆炸圖</button>
             </div>
-            <button type="button" class="snap-view-btn" id="snapBtnReplay">↻ 重播扣合動畫</button>
+            <button type="button" class="snap-view-btn" id="snapBtnReplay">重播扣合動畫</button>
           </div>
         </div>
 
         <div class="snap-status-panel">
           <div class="snap-status-badge locked" id="snapStatusBadge">
-            <span>✓</span> 3D 模型狀態：卡扣已咬合鎖定
+            3D 模型狀態：卡扣已咬合鎖定
           </div>
           <h4 id="snapModTitle" class="snap-mod-title">WORK DLC · 隱藏壁掛折疊工作桌</h4>
           <p id="snapModDesc" class="snap-mod-desc">展開即變身人體工學獨立工作檯，附設雙螢幕支架與閱讀燈，收起僅佔牆面厚度 8cm。</p>
@@ -734,7 +735,7 @@
       <span class="section-tag amber">05 / 空間演進數位模擬艙</span>
       <h2 class="section-title"><span class="title-light">3D 實時空間配置驗證 ──</span><span class="title-heavy">親手裝配升級每一段人生模組</span></h2>
     </div>
-    <p class="section-subtitle">支援「畸零格局／輕隔間／材質分區／水電插座」、「20+ 款 3D 主題家具（電競RGB、公仔展示櫃、掃地機器人、貓跳台）」、「二手拍賣＆盲盒」、「動線測試＆空間 Combo 加成」與「估價單匯出」。</p>
+    <p class="section-subtitle">即時驗證畸零格局、輕隔間與水電動線；自由配置 20+ 款模組與 TAYA 軌道 DLC，並一鍵匯出 BOM 估價單。</p>
   </div>
 
   <div class="sim-game" aria-label="TAYACRAFT 3D 生活與空間建造模擬遊戲">
@@ -752,11 +753,11 @@
           <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
           <span>3分鐘人生導覽</span>
         </button>
-        <button class="sim-play" id="simToggle" type="button" aria-pressed="false" aria-label="開始生活">▶ 開始生活</button>
+        <button class="sim-play" id="simToggle" type="button" aria-pressed="false" aria-label="開始生活">開始生活</button>
         <button id="simSpeed" type="button" aria-label="切換遊戲速度">速度 1×</button>
         <button id="simTriggerEvent" type="button" title="立即體驗人生轉折突發事件" aria-label="觸發人生突發事件">人生突發事件</button>
-        <button id="simSound" type="button" aria-label="切換音效" aria-pressed="true">♫ 音效開</button>
-        <button id="simReset" type="button" aria-label="重新開始模擬">↺ 重新開始</button>
+        <button id="simSound" type="button" aria-label="切換音效" aria-pressed="true">音效開</button>
+        <button id="simReset" type="button" aria-label="重新開始模擬">重新開始</button>
       </div>
     </div>
 
@@ -764,7 +765,7 @@
     <div class="sim-stage-bar" role="tablist" aria-label="人生階段情境切換">
       <button type="button" class="sim-stage-btn active" role="tab" aria-selected="true" data-stage="starter" id="stageBtnStarter">
         <span class="sim-stage-icon" aria-hidden="true">
-          <svg class="ui-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
         </span>
         <div>
           <strong>STAGE 1 · 25~40歲 建立生活</strong>
@@ -773,7 +774,7 @@
       </button>
       <button type="button" class="sim-stage-btn" role="tab" aria-selected="false" data-stage="family" id="stageBtnFamily">
         <span class="sim-stage-icon" aria-hidden="true">
-          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
         </span>
         <div>
           <strong>STAGE 2 · 40~65歲 家庭轉換</strong>
@@ -782,7 +783,7 @@
       </button>
       <button type="button" class="sim-stage-btn" role="tab" aria-selected="false" data-stage="senior" id="stageBtnSenior">
         <span class="sim-stage-icon" aria-hidden="true">
-          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
+          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
         </span>
         <div>
           <strong>STAGE 3 · 65歲+ 樂齡安老</strong>
@@ -794,11 +795,11 @@
     <!-- HUD 狀態列 -->
     <div class="sim-hud" aria-live="polite">
       <div class="sim-hud-item"><span>遊戲日程</span><strong id="simDay">第 1 天</strong></div>
-      <div class="sim-hud-item"><span>現在時間</span><strong id="simClock">08:30 ☀️</strong></div>
+      <div class="sim-hud-item"><span>現在時間</span><strong id="simClock">08:30</strong></div>
       <div class="sim-hud-item money" aria-live="polite" aria-atomic="true"><span>可用預算</span><strong id="simMoney">§ 800</strong></div>
       <div class="sim-hud-item score" aria-live="polite" aria-atomic="true"><span>空間評分</span><strong id="simSpaceScore">78 分</strong></div>
-      <div class="sim-hud-item esg" aria-live="polite" aria-atomic="true"><span>ESG 減碳累積</span><strong id="simEsgScore">🌱 30 kg</strong></div>
-      <div class="sim-hud-item"><span>居民心情</span><strong id="simMood">愉快 ✨</strong></div>
+      <div class="sim-hud-item esg" aria-live="polite" aria-atomic="true"><span>ESG 減碳累積</span><strong id="simEsgScore">30 kg</strong></div>
+      <div class="sim-hud-item"><span>居民心情</span><strong id="simMood">愉快</strong></div>
     </div>
 
     <!-- 新手 3 步快速上手引導條 (不遮擋畫布、點擊可直接執行對應動作) -->
@@ -806,7 +807,7 @@
       <span class="sim-onboard-label">新手 3 步上手：</span>
       <button type="button" class="sim-onboard-step" data-sim-onboard="snap">
         <span class="onboard-num">1</span>
-        <span>點選「⚡ TAYA 軌道快拆」一鍵佈置</span>
+        <span>點選「TAYA 軌道快拆」一鍵佈置</span>
       </button>
       <span class="sim-onboard-arrow" aria-hidden="true">→</span>
       <button type="button" class="sim-onboard-step" data-sim-onboard="canvas">
@@ -818,7 +819,7 @@
         <span class="onboard-num">3</span>
         <span>匯出「截圖＆BOM 估價單」</span>
       </button>
-      <button type="button" class="sim-onboard-dismiss" id="btnDismissSimOnboard" aria-label="隱藏上手提示" title="隱藏提示">✕</button>
+      <button type="button" class="sim-onboard-dismiss" id="btnDismissSimOnboard" aria-label="隱藏上手提示" title="隱藏提示">&times;</button>
     </div>
 
     <!-- 遊戲主體：左 3D 房間視窗 + 右 四分頁整合控制艙 -->
@@ -828,7 +829,7 @@
         <div class="sim-compare-bar sim-unified-toolbar" id="simTopBar">
           <div class="sim-compare-actions">
             <button type="button" class="sim-cmp-btn trad" id="btnDemoTradRenov">傳統打牆裝修</button>
-            <button type="button" class="sim-cmp-btn taya" id="btnDemoTayaSnap">⚡ TAYA 軌道快拆</button>
+            <button type="button" class="sim-cmp-btn taya" id="btnDemoTayaSnap">TAYA 軌道快拆</button>
             <button type="button" class="sim-tool-pill" id="btnPathCheck" title="派小人從玄關大門走往床、書桌、衛浴，檢測動線是否卡死">動線檢查</button>
             <button type="button" class="sim-tool-pill quote" id="btnExportQuote" title="切換視角拍照並生成裝潢購物車估價單">截圖＆估價單</button>
           </div>
@@ -842,11 +843,11 @@
             <button type="button" class="sim-tool-pill" id="simCamBlueprint" title="切換 3D 等距視角 / 2D 平面藍圖視角">2D 藍圖</button>
 
             <details class="sim-view-popover">
-              <summary class="sim-tool-pill">⚙ 光影與檢視</summary>
+              <summary class="sim-tool-pill">光影與檢視</summary>
               <div class="sim-view-popover-panel">
                 <div class="sim-env-bar">
                   <div class="sim-env-group">
-                    <label for="simTimeSlider">光影時刻 (<span id="simTimePeriodLabel">☀️ 白天</span>)</label>
+                    <label for="simTimeSlider">光影時刻 (<span id="simTimePeriodLabel">白天</span>)</label>
                     <input type="range" id="simTimeSlider" min="0" max="1410" step="30" value="510" title="拖曳切換白天、黃昏與深夜" />
                   </div>
                   <div class="sim-env-group">
@@ -894,7 +895,7 @@
           <!-- 人生轉折突發事件彈窗 -->
           <div class="sim-event-modal" id="simEventModal" role="dialog" aria-modal="true" aria-labelledby="simEventTitle">
             <div class="sim-event-card">
-              <span class="sim-event-kicker" id="simEventKicker">⚡ 人生階段突發事件 · LIFE EVENT</span>
+              <span class="sim-event-kicker" id="simEventKicker">人生階段突發事件 · LIFE EVENT</span>
               <h4 id="simEventTitle">遠距工作專案暴增！</h4>
               <p id="simEventDesc">臨時在狹小的餐桌上彎腰用筆電加班，導致腰痠背痛、效率大減！</p>
               <div class="sim-event-choices" id="simEventChoices"></div>
@@ -904,18 +905,18 @@
           <!-- 空屋快速開始引導列 (當房間為 0 家具時自動顯示) -->
           <div class="sim-empty-guide" id="simEmptyGuide">
             <span>目前為空屋狀態！你可以：</span>
-            <button type="button" id="btnQuickStarterKit">⚡ 一鍵體驗「TAYA 軌道＋基礎家具組」</button>
+            <button type="button" id="btnQuickStarterKit">一鍵體驗「TAYA 軌道＋基礎家具組」</button>
             <button type="button" class="alt" id="btnQuickOpenShop">開啟商城從零自由擺設</button>
           </div>
 
           <!-- 3D 物件選取浮動工具列 (點擊任一 3D 家具時顯示：互動 / 旋轉 90° / 跳轉分頁 / 回收) -->
           <div class="sim-obj-inspector" id="simObjInspector" role="toolbar" aria-label="3D 家具操作工具列">
             <span class="sim-obj-inspector-title" id="simInspectorTitle">已選取家具</span>
-            <button type="button" id="btnInspectInteract" title="派角色走過去互動">⚡ 互動</button>
-            <button type="button" id="btnInspectRotate" title="旋轉 90° (快捷鍵 R)">↻ 旋轉 90° (R)</button>
+            <button type="button" id="btnInspectInteract" title="派角色走過去互動">互動</button>
+            <button type="button" id="btnInspectRotate" title="旋轉 90° (快捷鍵 R)">旋轉 90° (R)</button>
             <button type="button" id="btnInspectJumpTab" title="在右側控制艙中跳轉至此物件所屬分頁與分類">前往分頁</button>
             <button type="button" class="danger" id="btnInspectRemove" title="拆卸或回收變現">拆卸／回收</button>
-            <button type="button" id="btnInspectClose" aria-label="關閉選取">✕</button>
+            <button type="button" id="btnInspectClose" aria-label="關閉選取">&times;</button>
           </div>
 
           <div class="sim-room-hud-bottom">
@@ -931,7 +932,7 @@
             <button type="button" data-direction="right" aria-label="向右">▶</button>
           </div>
           <span class="sim-controls-hint">點擊家具互動 · 拖曳 DLC 滑軌移位 · 拖曳桌上小物自由堆疊</span>
-          <button class="sim-interact-btn" id="simInteract" type="button">⚡ E 互動</button>
+          <button class="sim-interact-btn" id="simInteract" type="button">E 互動</button>
         </div>
 
         <!-- 底部橫向家具商品欄 / 建築抽屜 (預設收合以保持視覺清爽，點擊或全景模式可展開) -->
@@ -949,7 +950,7 @@
             <button type="button" class="sim-dock-cat-btn" data-cat="comfort">舒適＆起居</button>
             <button type="button" class="sim-dock-cat-btn" data-cat="work">工作＆電競</button>
             <button type="button" class="sim-dock-cat-btn" data-cat="decor">裝飾＆綠化</button>
-            <button type="button" class="sim-dock-cat-btn" data-cat="track">⚡ TAYA 軌道DLC</button>
+            <button type="button" class="sim-dock-cat-btn" data-cat="track">TAYA 軌道DLC</button>
           </div>
           <div class="sim-dock-shelf" id="simDockShelf">
             <!-- 由 renderSimDockShelf 動態生成卡片 -->
@@ -965,7 +966,7 @@
           <button type="button" class="sim-deck-tab active" role="tab" aria-selected="true" data-deck-tab="live" id="tabBtnLive">生活＆劇本</button>
           <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="hardscape" id="tabBtnHardscape">硬裝＆水電</button>
           <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="shop" id="tabBtnShop">商城＆盲盒</button>
-          <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="build" id="tabBtnBuild">⚡ 軌道＆循環</button>
+          <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="build" id="tabBtnBuild">軌道＆循環</button>
         </div>
 
         <!-- 分頁 1：生活互動 ＆ 挑戰劇本關卡 -->
@@ -989,7 +990,7 @@
           <!-- 空間 Combo 加成即時標籤 -->
           <div>
             <div class="sim-actions-head">
-              <h4>✨ 空間加乘 (Room Combos)</h4>
+              <h4>空間加乘 (Room Combos)</h4>
               <span id="comboBonusSummary" class="combo-bonus-summary">目前加成 +0 分</span>
             </div>
             <div class="combo-tags-box" id="comboTagsBox"></div>
@@ -1007,7 +1008,7 @@
 
           <div class="sim-quest-card" id="simQuestCard" aria-live="polite">
             <div>
-              <span class="sim-quest-kicker">✦ 每日小委託 · DAILY QUEST</span>
+              <span class="sim-quest-kicker">每日小委託 · DAILY QUEST</span>
               <strong class="sim-quest-title" id="simQuestTitle">讀取今日委託…</strong>
               <div class="sim-quest-description" id="simQuestDescription"></div>
             </div>
@@ -1197,7 +1198,7 @@
         <div class="sim-deck-panel" id="deckPanelShop">
           <div class="shop-channel-tabs" role="tablist">
             <button type="button" class="shop-channel-btn active" role="tab" aria-selected="true" data-channel="new">全新家具行</button>
-            <button type="button" class="shop-channel-btn" role="tab" aria-selected="false" data-channel="used">♻️ 二手拍賣(3~7折)</button>
+            <button type="button" class="shop-channel-btn" role="tab" aria-selected="false" data-channel="used">二手拍賣 (3~7折)</button>
             <button type="button" class="shop-channel-btn" role="tab" aria-selected="false" data-channel="blindbox">特價盲盒(§35)</button>
           </div>
 
@@ -1209,12 +1210,12 @@
             <button type="button" class="shop-cat-pill" data-cat="appliance">生活家電</button>
             <button type="button" class="shop-cat-pill" data-cat="lighting">照明氛圍</button>
             <button type="button" class="shop-cat-pill" data-cat="pet">寵物植栽</button>
-            <button type="button" class="shop-cat-pill" data-cat="dlc" title="前往 TAYA 專利軌道滑動模組工坊">⚡ 軌道模組 →</button>
+            <button type="button" class="shop-cat-pill" data-cat="dlc" title="前往 TAYA 專利軌道滑動模組工坊">軌道模組 →</button>
           </div>
 
           <div id="shopChannelHeader" class="shop-channel-header">
             <span id="shopChannelHint">標註 [桌上小物] 可在 3D 畫面拖曳微調座標並自動疊上桌面！</span>
-            <button type="button" class="sim-tool-pill btn-refresh-used" id="btnRefreshUsed" style="display:none;">↻ 刷新拍賣</button>
+            <button type="button" class="sim-tool-pill btn-refresh-used" id="btnRefreshUsed" style="display:none;">刷新拍賣</button>
           </div>
 
           <div class="shop-items-grid" id="shopItemsGrid"></div>
@@ -1224,7 +1225,7 @@
         <div class="sim-deck-panel" id="deckPanelBuild">
           <div>
             <div class="sim-actions-head">
-              <h4>⚡ TAYA 軌道核心 DLC 模組</h4>
+              <h4>TAYA 軌道核心 DLC 模組</h4>
               <span>安裝後可在 3D 牆上按住拖曳滑動位置</span>
             </div>
             <div class="dlc-loadout-grid">
@@ -1264,13 +1265,13 @@
 
           <div class="circular-market-box">
             <div class="circular-market-head">
-              <h4>♻️ 原廠循環換購交易所</h4>
+              <h4>原廠循環換購交易所</h4>
               <span class="circular-esg-pill" id="circularEsgBadge">已減碳 30 kg CO₂e</span>
             </div>
             <p class="circular-market-desc">舊階段模組可由大雅原廠 <strong>8 折回購整新</strong>，或以 <strong>7 折優惠租購認證整新模組</strong>，且免收無電梯樓層搬運費：</p>
             <div class="circular-trade-actions">
-              <button type="button" class="circular-btn" id="btnCircularTradeIn">↻ 舊模組回售折抵 (+§90 · +20kg)</button>
-              <button type="button" class="circular-btn" id="btnCircularRefurb">♻️ 租購認證整新包 (省30% · +25kg)</button>
+              <button type="button" class="circular-btn" id="btnCircularTradeIn">舊模組回售折抵 (+§90 · +20kg)</button>
+              <button type="button" class="circular-btn" id="btnCircularRefurb">租購認證整新包 (省30% · +25kg)</button>
             </div>
             <button type="button" class="sync-calc-btn" id="btnSyncToCalc">將目前坪數與階段同步至下方 30 年成本試算 ↓</button>
           </div>
@@ -1288,7 +1289,7 @@
                 前往「商城＆盲盒」瀏覽／購買全系列家具 (含基礎與 21 款主題單品) →
               </button>
               <div class="hardscape-grid hardscape-grid-2">
-                <button type="button" class="hardscape-btn" id="btnQuickKitFromBuild">⚡ 套用基礎生活組</button>
+                <button type="button" class="hardscape-btn" id="btnQuickKitFromBuild">套用基礎生活組</button>
                 <button type="button" class="hardscape-btn btn-danger-outline" id="btnClearAllFurnFromBuild">一鍵清空家具</button>
               </div>
             </div>
@@ -1307,7 +1308,7 @@
           <span class="section-tag amber ba-tag-compact">BOM-SPEC // 模組化裝潢工程估價清單</span>
           <h3 id="simQuoteTitle" class="sim-quote-title">空間裝潢估價單 ＆ 3D 配置截圖</h3>
         </div>
-        <button type="button" class="sim-tool-pill" id="btnCloseQuoteModal">✕ 關閉</button>
+        <button type="button" class="sim-tool-pill" id="btnCloseQuoteModal">關閉</button>
       </div>
       <img id="simQuotePreviewImg" src="data:image/gif;base64,R0lGODlhAQABAIAAAAAAAP///yH5BAEAAAAALAAAAAABAAEAAAIBRAA7" class="sim-quote-preview" alt="3D 空間配置截圖預覽" width="880" height="550" loading="lazy" decoding="async" />
       <div id="simQuoteSummaryBox"></div>
@@ -1322,7 +1323,7 @@
     <span class="next-step-meta"><strong>STEP 05 / 06</strong> · 完成 3D 空間配置與動線體驗後，檢視商業與永續價值</span>
     <div class="next-step-links">
       <a href="#benefits" class="next-step-primary">下一步：06 檢視 30 年 LCC 財務與 ESG 減廢試算 ↓</a>
-      <button type="button" class="next-step-secondary" data-trigger-guided-tour="true">▶ 啟動 3 分鐘全自動導覽</button>
+      <button type="button" class="next-step-secondary" data-trigger-guided-tour="true">啟動 3 分鐘全自動導覽</button>
     </div>
   </div>
 </section>
@@ -1336,13 +1337,13 @@
       <span class="section-tag green">06 / 循環生態與永續價值</span>
       <h2 class="section-title"><span class="title-light">全生命週期價值閉環 ──</span><span class="title-heavy">住戶、品牌與環境永續的三方共贏</span></h2>
     </div>
-    <p class="section-subtitle">TAYACRAFT 透過<strong>「大雅高精密軌道基底 ＋ 跨世代 DLC 空間模組 ＋ 逆向物流回廠整新」</strong>，將傳統線性消費模式轉化為「模組化空間長效訂閱服務 (Space-as-a-Service)」，創造住戶、大雅廚具與環境永續的三方共贏閉環。</p>
+    <p class="section-subtitle">以「高精密鋁軌基底 ＋ 跨世代 DLC ＋ 逆向整新」構築 Space-as-a-Service 閉環，創造住戶、品牌與 ESG 三方共贏。</p>
   </div>
 
   <div class="benefits-grid">
     <div class="benefit-card">
       <span class="benefit-icon" aria-hidden="true">
-        <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
+        <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
       </span>
       <span class="benefit-tag">USER &amp; SPACE · 空間效益</span>
       <h4>極致坪效與動態生涯適配</h4>
@@ -1356,7 +1357,7 @@
     </div>
     <div class="benefit-card teal">
       <span class="benefit-icon" aria-hidden="true">
-        <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
+        <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><polyline points="23 6 13.5 15.5 8.5 10.5 1 18"/><polyline points="17 6 23 6 23 12"/></svg>
       </span>
       <span class="benefit-tag">BUSINESS &amp; OPS · 商業效益</span>
       <h4>CLV 顧客終身價值延展</h4>
@@ -1370,7 +1371,7 @@
     </div>
     <div class="benefit-card green">
       <span class="benefit-icon" aria-hidden="true">
-        <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>
+        <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><path d="M7 19H4.815a1.83 1.83 0 0 1-1.57-.881 1.785 1.785 0 0 1-.004-1.784L7.196 9.5"/><path d="M11 19h8.203a1.83 1.83 0 0 0 1.556-.89 1.784 1.784 0 0 0 0-1.775l-1.226-2.12"/><path d="m14 16-3 3 3 3"/><path d="M8.293 13.596 7.196 9.5 3.1 10.598"/><path d="m9.344 5.811 1.093-1.892A1.83 1.83 0 0 1 11.985 3a1.784 1.784 0 0 1 1.546.888l3.943 6.843"/><path d="m13.378 9.633 4.096 1.098 1.097-4.096"/></svg>
       </span>
       <span class="benefit-tag">ESG &amp; SOCIETY · 永續效益</span>
       <h4>循環減廢與無痛在地老化</h4>
@@ -1464,7 +1465,7 @@
         </div>
 
         <div class="calc-savings-callout" id="calcSavingsCallout">
-          ⚡ 累計節省 NT$ 2,589,000（降低約 71% 長期改裝支出）
+          累計節省 NT$ 2,589,000（降低約 71% 長期改裝支出）
         </div>
 
         <ul class="calc-detail-list">
@@ -1572,7 +1573,7 @@
     </div>
   </div>
   <div class="footer-bottom">
-    <p>© 2026 TAYACRAFT Team. Made with ♥ for InnoConnect+ Competition.</p>
+    <p>© 2026 TAYACRAFT Team. Crafted for InnoConnect+ Competition.</p>
   </div>
 </footer>
 
@@ -1583,7 +1584,7 @@
     <div class="tour-dock-left">
       <div class="tour-brand">
         <span class="tour-brand-icon" aria-hidden="true">
-          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
+          <svg class="ui-icon ui-icon-lg" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
         </span>
         <div class="tour-brand-info">
           <span class="tour-title-text">3 分鐘人生旅程導覽</span>
@@ -1615,7 +1616,7 @@
 
     <div class="tour-dock-right">
       <div class="tour-timer-box" title="導覽計時器 (3 分鐘全覽)">
-        <span class="tour-timer-icon">⏱</span>
+        <span class="tour-timer-icon" aria-hidden="true">TIME</span>
         <span class="tour-timer-display" id="tourTimerDisplay">00:00 / 03:00</span>
       </div>
       <div class="tour-player-btns">
@@ -1624,7 +1625,7 @@
         <button type="button" class="tour-ctrl-btn" id="btnTourNext" title="下一章 (快捷鍵 →)" aria-label="下一章">⏭</button>
         <button type="button" class="tour-ctrl-btn speed" id="btnTourSpeed" title="切換巡航速度 (1x 標準 / 2x 快速 / 4x 極速)" aria-label="導覽速度">1×</button>
         <button type="button" class="tour-ctrl-btn audio" id="btnTourSound" title="導覽提示音效" aria-label="切換音效">🔊</button>
-        <button type="button" class="tour-ctrl-btn close" id="btnTourClose" title="結束導覽 (快捷鍵 Esc)" aria-label="關閉導覽">✕</button>
+        <button type="button" class="tour-ctrl-btn close" id="btnTourClose" title="結束導覽 (快捷鍵 Esc)" aria-label="關閉導覽">&times;</button>
       </div>
     </div>
     <!-- 頂部進度條 -->
@@ -1655,7 +1656,7 @@
     <div class="tour-card-metrics" id="tourCardMetrics">
       <div class="metric-item"><small>可用預算</small><strong id="tourMetricBudget">§ 800</strong></div>
       <div class="metric-item"><small>空間坪效</small><strong id="tourMetricSpace">82 分</strong></div>
-      <div class="metric-item"><small>ESG 減碳</small><strong id="tourMetricEsg">🌱 30 kg</strong></div>
+      <div class="metric-item"><small>ESG 減碳</small><strong id="tourMetricEsg">30 kg</strong></div>
       <div class="metric-item highlight"><small>核心效益</small><strong id="tourMetricBenefit">0 泥作破壞</strong></div>
     </div>
 

@@ -136,7 +136,7 @@ img {
 
 .solution-list li::before { content: '✓'; position: absolute; left: 0; color: var(--green); font-weight: 700; }
 
-.insight-quote { margin-top: 3rem; padding: 2rem; background: rgba(166,111,69,0.09); border-left: 3px solid var(--amber); border-radius: 0 4px 4px 0; border-left-color: #a66f45; }
+.insight-quote { margin-top: 3rem; padding: 2rem; background: var(--surface); border: 1px solid var(--card-border); }
 
 .problem-image { width: 100%; margin: 2rem 0 3rem; border-radius: 8px; overflow: hidden; border: 1px solid var(--card-border); background: var(--card-bg); }
 
@@ -283,10 +283,8 @@ img {
 }
 
 .blueprint-touchpoint {
-  background: #f8f6f0;
-  border: 1px solid #e5dfd2;
-  border-left: 3px solid var(--teal);
-  border-radius: 4px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
   padding: 0.6rem 0.75rem;
   margin-bottom: 0.85rem;
 }
@@ -1007,9 +1005,9 @@ img {
 
 .sim-quote-table th { background: #f5f1e8; color: #5c5449; font-weight: 800; }
 
-.nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; transition: all 0.3s ease; background: rgba(249, 247, 242, 0.88) !important; backdrop-filter: saturate(160%) blur(16px); border-bottom: 1px solid rgba(142, 91, 56, 0.14); box-shadow: 0 4px 20px rgba(42, 33, 24, 0.04); padding: 0 2.5rem; }
+.nav { position: fixed; top: 0; left: 0; width: 100%; z-index: 1000; height: var(--nav-height); display: flex; align-items: center; justify-content: space-between; transition: background-color 0.2s ease, border-color 0.2s ease; background: var(--dark-bg); border-bottom: 1px solid var(--card-border); padding: 0 2.5rem; }
 
-.nav.scrolled { background: rgba(252, 250, 246, 0.96) !important; box-shadow: 0 6px 24px rgba(42, 33, 24, 0.06); }
+.nav.scrolled { background: var(--surface); border-bottom-color: #4A4A4A; }
 
 .insight-bg, .prototype-bg { background: linear-gradient(180deg, #efece3 0%, #f6f4ee 100%); border-top: 1px solid #e5dfd3; border-bottom: 1px solid #e5dfd3; }
 
@@ -1088,7 +1086,7 @@ img {
 
 .hero-dock-pill strong { display: block; font-size: 0.78rem; color: var(--text-primary); }
 
-.concept-intro { text-align: left; padding: 1.5rem 1.85rem; background: #fffefa; border: 1px solid var(--card-border); border-left: 4px solid var(--amber); border-radius: var(--radius-md); margin-bottom: 2.2rem; box-shadow: var(--shadow-sm); }
+.concept-intro { text-align: left; padding: 1.5rem 1.85rem; background: var(--card-bg); border: 1px solid var(--card-border); margin-bottom: 2.2rem; }
 
 .concept-intro .big-quote { color: var(--text-primary); font-weight: 500; line-height: 1.8; margin: 0; max-width: none; font-size: 1.18rem; }
 
@@ -1388,9 +1386,9 @@ img {
 
 .scenario-goal-jump:hover { background: var(--amber); color: #fffefa; transform: translateY(-1px); }
 
-.concept-to-game-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; margin-top: 0.85rem; padding: 0.48rem 0.85rem; border-radius: 8px; border: 1px solid rgba(142, 91, 56, 0.25); background: rgba(255, 254, 250, 0.95); color: var(--text-primary); font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; width: 100%; transition: all 0.18s ease; }
+.concept-to-game-btn { display: inline-flex; align-items: center; justify-content: center; gap: 0.35rem; margin-top: 0.85rem; padding: 0.48rem 0.85rem; border: 1px solid var(--card-border); background: var(--surface); color: var(--text-primary); font: inherit; font-size: 0.76rem; font-weight: 700; cursor: pointer; width: 100%; transition: all 0.18s ease; }
 
-.concept-to-game-btn:hover { background: var(--smoked-oak); color: #fffefa; border-color: var(--smoked-oak); box-shadow: 0 4px 12px rgba(142, 91, 56, 0.25); }
+.concept-to-game-btn:hover { background: var(--amber); color: #141414; border-color: var(--amber); }
 
 .sim-empty-guide { position: absolute; z-index: 7; bottom: 2.55rem; left: 50%; transform: translateX(-50%); display: flex; align-items: center; flex-wrap: wrap; justify-content: center; gap: 0.45rem; padding: 0.5rem 0.85rem; border-radius: 999px; background: rgba(255, 254, 250, 0.94); backdrop-filter: blur(12px); border: 1px solid #d5cab8; box-shadow: 0 10px 26px rgba(42, 33, 24, 0.16); }
 
@@ -1422,21 +1420,18 @@ textarea:focus-visible,
 [role="button"]:focus-visible,
 [role="tab"]:focus-visible,
 [tabindex]:focus-visible {
-  outline: 2px solid var(--amber, #8e5b38);
+  outline: 2px solid var(--amber, #DA9B66);
   outline-offset: 2px;
-  box-shadow: 0 0 0 3px rgba(142, 91, 56, 0.25);
 }
 
 .sim-controls button:focus-visible {
-  outline: 2px solid var(--amber, #8e5b38);
+  outline: 2px solid var(--amber, #DA9B66);
   outline-offset: 2px;
-  box-shadow: 0 0 0 3px rgba(142, 91, 56, 0.3);
 }
 
 .sim-controls .sim-play:focus-visible {
-  outline: 2px solid var(--teal, #436858);
+  outline: 2px solid var(--teal, #6BA892);
   outline-offset: 2px;
-  box-shadow: 0 0 0 3px rgba(67, 104, 88, 0.35);
 }
 
 .sim-stage-btn:focus-visible,
@@ -1468,9 +1463,8 @@ textarea:focus-visible,
 .insight-to-game-btn:focus-visible,
 .concept-to-game-btn:focus-visible,
 .sim-empty-guide button:focus-visible {
-  outline: 2px solid var(--amber, #8e5b38);
+  outline: 2px solid var(--amber, #DA9B66);
   outline-offset: 2px;
-  box-shadow: 0 0 0 3px rgba(142, 91, 56, 0.28);
 }
 
 .sim-profile input:focus-visible,
@@ -1611,12 +1605,12 @@ textarea:focus-visible,
 
 .hero-dock-tour {
   grid-column: 1 / -1;
-  background: linear-gradient(135deg, rgba(142, 91, 56, 0.12) 0%, rgba(59, 95, 80, 0.12) 100%) !important;
-  border: 1.5px solid var(--amber) !important;
+  background: var(--surface);
+  border: 1px solid var(--amber);
   cursor: pointer;
 }
 .hero-dock-tour:hover {
-  background: linear-gradient(135deg, rgba(142, 91, 56, 0.22) 0%, rgba(59, 95, 80, 0.22) 100%) !important;
+  background: var(--surface-subtle);
   transform: translateY(-2px);
 }
 
@@ -2930,16 +2924,13 @@ textarea:focus-visible,
 .section-next-bar {
   margin-top: 2.5rem;
   padding: 0.95rem 1.35rem;
-  border-radius: 14px;
   background: var(--card-bg);
   border: 1px solid var(--card-border);
-  border-left: 4px solid var(--amber);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 1rem;
   flex-wrap: wrap;
-  box-shadow: var(--shadow-sm);
 }
 
 .next-step-meta {
@@ -3104,23 +3095,23 @@ textarea:focus-visible,
 
 /* 5.4 WCAG 2.2 AA Contrast & Tactile Micro-Interaction Fixes */
 .hero-showcase-tag {
-  background: rgba(29, 26, 22, 0.88) !important;
-  color: #fffefa !important;
+  background: var(--surface);
+  color: var(--text-primary);
 }
 
 .combo-chip {
-  color: #3f3931 !important;
+  color: var(--text-secondary);
   font-weight: 600;
 }
 
 .pain-card .pain-tag {
-  color: #8f3b2e !important;
+  color: var(--danger);
   font-weight: 700;
 }
 
 .sim-brand small,
 .sim-stage-btn small {
-  color: #524b41 !important;
+  color: var(--text-muted);
 }
 
 .hero-spec-item strong {
@@ -3430,12 +3421,13 @@ textarea:focus-visible,
 }
 
 .tour-spotlight-active {
-  box-shadow: 0 0 0 3px var(--amber), var(--shadow-lg) !important;
+  outline: 2px solid var(--amber);
+  outline-offset: 2px;
 }
 
 @keyframes tourChartGlow {
-  0% { filter: drop-shadow(0 0 2px rgba(142, 91, 56, 0.35)); }
-  100% { filter: drop-shadow(0 0 8px rgba(142, 91, 56, 0.75)); }
+  0% { opacity: 0.78; }
+  100% { opacity: 1; }
 }
 
 .sim-dock-funds {
@@ -3545,14 +3537,14 @@ textarea:focus-visible,
 .sim-dock-cat-btn.active {
   background: var(--amber);
   border-color: var(--amber);
-  color: var(--card-bg);
+  color: #141414;
 }
 
-/* Rule 5: Gallery Mat Photo Framing (#FFFEFA background, 8px frame, 1px solid #E2D9CC) */
+/* Rule 5: Gallery Mat Photo Framing (1px hairline architectural frame) */
 .hero-showcase-frame {
-  padding: 0;
-  border: 8px solid var(--card-bg);
-  box-shadow: 0 0 0 1px var(--card-border);
+  padding: 8px;
+  background: var(--surface);
+  border: 1px solid var(--card-border);
 }
 
 .insight-image,

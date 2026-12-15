@@ -1,0 +1,2113 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   TAYACRAFT EDITORIAL ARCHITECTURAL DESIGN SYSTEM (editorial.css)
+   Target: TAYA Kitchen Dark Architectural Luxury x Anti-AI-Slop Editorial
+   Palette: #1E1E1E Gallery | #242424 Alt Band | #171717 CAD | #DA9B66 Bronze
+            #FFFFFF Contrast Footer (#565656 / #636363 / #9A5A23)
+   Invariants: 0px radius | 0 shadow | 0 backdrop-filter | 0 gradients | 1px hairlines
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+:root {
+  --taya-gallery: #1E1E1E;
+  --taya-band: #242424;
+  --taya-cad: #171717;
+  --taya-elevated: #2A2A2A;
+  --taya-hairline: #343434;
+  --taya-hairline-strong: #4A4A4A;
+  --taya-bronze: #DA9B66;
+  --taya-bronze-hover: #E6AE7E;
+  --taya-bronze-ink: #141414;
+  --taya-ink: #F5F5F5;
+  --taya-ink-secondary: #CCCCCC;
+  --taya-ink-muted: #A3A3A3;
+  --taya-slate: #6BA892;
+  --taya-slate-surface: #1D2B26;
+  --taya-sage: #7DB36E;
+  --taya-sage-surface: #1D291B;
+  --taya-alert: #E58573;
+  --taya-alert-surface: #2E1E1B;
+  --taya-footer-bg: #FFFFFF;
+  --taya-footer-ink: #1E1E1E;
+  --taya-footer-body: #565656;
+  --taya-footer-muted: #636363;
+  --taya-footer-bronze: #9A5A23;
+}
+
+/* ── 1. Strict Anti-AI-Slop Geometry & Surface Enforcement ── */
+*, *::before, *::after {
+  border-radius: 0 !important;
+  box-shadow: none !important;
+  backdrop-filter: none !important;
+  -webkit-backdrop-filter: none !important;
+}
+
+html, body {
+  background-color: var(--taya-gallery) !important;
+  background-image: none !important;
+  color: var(--taya-ink);
+}
+
+body::before {
+  display: none !important;
+  background-image: none !important;
+}
+
+::selection {
+  background-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+::-webkit-scrollbar-track {
+  background: var(--taya-cad);
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--taya-hairline-strong);
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: var(--taya-bronze);
+}
+
+/* ── 2. Navigation Bar & Scroll Track ── */
+.nav {
+  background-color: var(--taya-gallery) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--taya-hairline) !important;
+  padding: 0 2.5rem;
+}
+
+.nav.scrolled {
+  background-color: var(--taya-cad) !important;
+  border-bottom-color: var(--taya-hairline-strong) !important;
+}
+
+.nav-logo {
+  color: var(--taya-ink);
+}
+
+.nav-logo::before {
+  background-color: var(--taya-bronze) !important;
+  background-image: none !important;
+}
+
+.nav-logo .logo-light {
+  color: var(--taya-ink-muted);
+}
+
+.nav-logo .logo-heavy {
+  color: var(--taya-ink);
+}
+
+.nav-links a {
+  color: var(--taya-ink-secondary);
+}
+
+.nav-links a:hover,
+.nav-links a.is-current {
+  color: var(--taya-bronze);
+}
+
+.nav-links a::after {
+  background-color: var(--taya-bronze);
+  height: 1px;
+}
+
+.nav-cta-pill,
+.nav-tour-pill,
+.nav-mobile-tour-btn {
+  background-color: var(--taya-bronze) !important;
+  background-image: none !important;
+  color: var(--taya-bronze-ink) !important;
+  border: 1px solid var(--taya-bronze) !important;
+  padding: 0.45rem 1rem !important;
+  font-weight: 700 !important;
+}
+
+.nav-cta-pill:hover,
+.nav-tour-pill:hover,
+.nav-mobile-tour-btn:hover {
+  background-color: var(--taya-bronze-hover) !important;
+  border-color: var(--taya-bronze-hover) !important;
+  color: var(--taya-bronze-ink) !important;
+}
+
+.nav-cta-pill {
+  background-color: transparent !important;
+  color: var(--taya-ink) !important;
+  border: 1px solid var(--taya-hairline-strong) !important;
+}
+
+.nav-cta-pill:hover {
+  background-color: var(--taya-band) !important;
+  border-color: var(--taya-bronze) !important;
+  color: var(--taya-bronze) !important;
+}
+
+.nav-mobile-sim-btn {
+  background-color: var(--taya-band);
+  color: var(--taya-ink);
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.nav-mobile-sim-btn:hover {
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze);
+}
+
+.hamburger span {
+  background-color: var(--taya-ink);
+}
+
+.scroll-track {
+  background-color: var(--taya-cad);
+  height: 2px;
+}
+
+.scroll-track-fill {
+  background-color: var(--taya-bronze) !important;
+  background-image: none !important;
+}
+
+/* ── 3. Section Surfaces & Editorial Typography ── */
+.section-divider {
+  background-color: var(--taya-hairline) !important;
+  background-image: none !important;
+}
+
+.insight-bg,
+.prototype-bg {
+  background-color: var(--taya-band) !important;
+  background-image: none !important;
+  border-top: 1px solid var(--taya-hairline);
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.section-header-split {
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.section-tag {
+  background-color: var(--taya-cad) !important;
+  color: var(--taya-bronze) !important;
+  border: 1px solid var(--taya-hairline-strong) !important;
+  border-left-width: 1px !important;
+  padding: 0.3rem 0.75rem;
+}
+
+.section-tag.amber {
+  background-color: var(--taya-cad) !important;
+  color: var(--taya-bronze) !important;
+  border-color: var(--taya-hairline-strong) !important;
+}
+
+.section-tag.teal {
+  background-color: var(--taya-slate-surface) !important;
+  color: var(--taya-slate) !important;
+  border-color: #365247 !important;
+}
+
+.section-tag.green {
+  background-color: var(--taya-sage-surface) !important;
+  color: var(--taya-sage) !important;
+  border-color: #3A5434 !important;
+}
+
+.section-title,
+.section-title .title-heavy {
+  color: var(--taya-ink);
+}
+
+.section-title .title-light {
+  color: var(--taya-ink-muted);
+}
+
+.section-subtitle {
+  color: var(--taya-ink-secondary);
+}
+
+/* ── 4. Hero Asymmetric Architectural Spread ── */
+.hero {
+  background-color: var(--taya-gallery) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.hero-badge {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-bronze);
+}
+
+.hero h1 .brand-light {
+  color: var(--taya-ink-muted);
+}
+
+.hero h1 .brand-heavy {
+  color: var(--taya-ink);
+}
+
+.hero-chinese {
+  color: var(--taya-bronze);
+}
+
+.hero-tagline {
+  color: var(--taya-ink);
+}
+
+.hero-sub {
+  color: var(--taya-ink-secondary);
+}
+
+.hero-sub strong {
+  color: var(--taya-ink);
+}
+
+.term-pill {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline);
+  color: var(--taya-ink-secondary);
+}
+
+.term-pill strong {
+  color: var(--taya-bronze);
+}
+
+.hero-cta-tour,
+.insight-to-game-btn,
+.next-step-primary,
+.btn-jump-shop,
+.btn-sync-calc-sim,
+.tour-card-next-btn {
+  background-color: var(--taya-bronze) !important;
+  background-image: none !important;
+  color: var(--taya-bronze-ink) !important;
+  border: 1px solid var(--taya-bronze) !important;
+  animation: none !important;
+}
+
+.hero-cta-tour:hover,
+.insight-to-game-btn:hover,
+.next-step-primary:hover,
+.btn-jump-shop:hover,
+.btn-sync-calc-sim:hover,
+.tour-card-next-btn:hover {
+  background-color: var(--taya-bronze-hover) !important;
+  border-color: var(--taya-bronze-hover) !important;
+  color: var(--taya-bronze-ink) !important;
+}
+
+.tour-badge-pill {
+  background-color: var(--taya-bronze-ink) !important;
+  color: var(--taya-bronze) !important;
+  border: 1px solid var(--taya-bronze-ink);
+}
+
+.hero-cta {
+  background-color: transparent !important;
+  color: var(--taya-ink) !important;
+  border: 1px solid var(--taya-bronze) !important;
+}
+
+.hero-cta:hover {
+  background-color: var(--taya-band) !important;
+  color: var(--taya-bronze) !important;
+  border-color: var(--taya-bronze-hover) !important;
+}
+
+.hero-cta-link {
+  color: var(--taya-ink-secondary);
+}
+
+.hero-cta-link:hover {
+  color: var(--taya-bronze);
+  border-bottom-color: var(--taya-bronze);
+}
+
+.hero-spec-strip {
+  border-top: 1px solid var(--taya-hairline);
+}
+
+.hero-spec-item strong {
+  color: var(--taya-bronze);
+}
+
+.hero-spec-item span {
+  color: var(--taya-ink-muted);
+}
+
+.hero-showcase-card {
+  background-color: var(--taya-band) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-hairline-strong);
+  padding: 0.85rem;
+}
+
+.hero-showcase-frame {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline) !important;
+  padding: 8px !important;
+}
+
+.hero-showcase-tag {
+  background-color: var(--taya-cad) !important;
+  color: var(--taya-ink) !important;
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.hero-material-strip {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+.material-strip-label {
+  color: var(--taya-ink-muted);
+}
+
+.material-swatch {
+  color: var(--taya-ink-secondary);
+}
+
+.swatch-dot {
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.swatch-dot.aluminum {
+  background-color: #9AA3A8 !important;
+  background-image: none !important;
+}
+
+.swatch-dot.oak {
+  background-color: #8E5B38 !important;
+  background-image: none !important;
+}
+
+.swatch-dot.linen {
+  background-color: #E5DFD2 !important;
+  background-image: none !important;
+}
+
+.hero-dock-pill {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+.hero-dock-pill:hover {
+  background-color: var(--taya-elevated);
+  border-color: var(--taya-bronze);
+}
+
+.hero-dock-pill small {
+  color: var(--taya-bronze);
+}
+
+.hero-dock-pill strong {
+  color: var(--taya-ink);
+}
+
+.hero-dock-tour {
+  background-color: var(--taya-cad) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-bronze) !important;
+}
+
+.hero-dock-tour:hover {
+  background-color: var(--taya-elevated) !important;
+}
+
+/* ── 5. Editorial Cards, Concept, Insight, Problem, Prototype & Benefits ── */
+.dlc-card,
+.pain-card,
+.benefit-card,
+.arch-card,
+.blueprint-card,
+.calc-card,
+.ba-compare-card,
+.unlock-card,
+.step-box,
+.concept-intro,
+.age-panel,
+.service-blueprint-wrap,
+.snap-simulator,
+.snap-stage,
+.lifecycle-calculator,
+.section-next-bar,
+.vr-feature img,
+.track-system img,
+.circular-economy img,
+.insight-image,
+.problem-image {
+  background-color: var(--taya-band) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-hairline) !important;
+  border-left-width: 1px !important;
+}
+
+.dlc-card::before,
+.blueprint-card::before,
+.lifecycle-calculator::before {
+  display: none !important;
+  background-image: none !important;
+}
+
+.dlc-card,
+.pain-card,
+.benefit-card,
+.arch-card,
+.blueprint-card,
+.calc-card,
+.unlock-card,
+.step-box {
+  border-top: 1px solid var(--taya-hairline-strong) !important;
+}
+
+.dlc-card:hover,
+.pain-card:hover,
+.benefit-card:hover,
+.arch-card:hover,
+.blueprint-card:hover,
+.calc-card:hover,
+.unlock-card:hover,
+.step-box:hover {
+  border-color: var(--taya-bronze) !important;
+}
+
+.vr-feature img,
+.track-system img,
+.circular-economy img,
+.insight-image,
+.problem-image {
+  background-color: var(--taya-cad) !important;
+  padding: 8px;
+}
+
+.concept-intro .big-quote,
+.insight-quote p {
+  color: var(--taya-ink);
+}
+
+.concept-intro .big-quote em {
+  color: var(--taya-bronze);
+}
+
+.dlc-card.amber .dlc-label { color: var(--taya-bronze); }
+.dlc-card.teal .dlc-label { color: var(--taya-slate); }
+.dlc-card.green .dlc-label { color: var(--taya-sage); }
+.dlc-card .dlc-name,
+.vr-text h3,
+.track-info h3,
+.circular-info h3,
+.blueprint-title,
+.blueprint-step-title,
+.arch-card h4,
+.pain-card h4,
+.benefit-card h4,
+.step-box h3,
+.unlock-card .unlock-name,
+.age-panel h4,
+.ba-compare-title,
+.snap-sim-header h3,
+.snap-mod-title,
+.snap-data-cell strong,
+.calc-header h3,
+.calc-card-head h4,
+.calc-cost-number {
+  color: var(--taya-ink);
+}
+
+.dlc-card .dlc-age,
+.dlc-card .dlc-modules li,
+.vr-text p,
+.track-info p,
+.circular-info p,
+.cycle-steps li,
+.blueprint-desc,
+.blueprint-user-action,
+.blueprint-backstage p,
+.arch-card p,
+.pain-card p,
+.benefit-card .stat-desc,
+.benefit-card .stat-label,
+.step-box p,
+.unlock-card .unlock-desc,
+.pain-list li,
+.solution-list li,
+.snap-sim-header p,
+.snap-mod-desc,
+.snap-data-cell span,
+.calc-subtitle,
+.calc-card-sub,
+.calc-cost-label,
+.calc-detail-list li span:first-child,
+.calc-bar-legend,
+.calc-bar-title,
+.insight-action-hint,
+.next-step-meta {
+  color: var(--taya-ink-secondary);
+}
+
+.dlc-card.amber .dlc-modules li::before { color: var(--taya-bronze); }
+.dlc-card.teal .dlc-modules li::before { color: var(--taya-slate); }
+.dlc-card.green .dlc-modules li::before { color: var(--taya-sage); }
+
+.concept-to-game-btn {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.concept-to-game-btn:hover {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.dlc-progress {
+  background-color: var(--taya-cad);
+}
+
+.dlc-card.amber .bar { background-color: var(--taya-bronze); }
+.dlc-card.teal .bar { background-color: var(--taya-slate); }
+.dlc-card.green .bar { background-color: var(--taya-sage); }
+
+.vr-text h3 span,
+.track-info h3 .ui-icon,
+.vr-text h3 .ui-icon,
+.arch-card-layer,
+.snap-mod-note {
+  color: var(--taya-slate);
+}
+
+.circular-info h3 .ui-icon {
+  color: var(--taya-sage);
+}
+
+.age-tabs {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+.age-tab {
+  color: var(--taya-ink-muted);
+}
+
+.age-tab:hover:not(.active) {
+  color: var(--taya-ink);
+  background-color: var(--taya-elevated);
+}
+
+.age-tab.active,
+.calc-btn.active,
+.snap-sim-btn.active,
+.unlock-card.snap-sim-btn.active .unlock-tag {
+  background-color: var(--taya-bronze) !important;
+  border-color: var(--taya-bronze) !important;
+  color: var(--taya-bronze-ink) !important;
+}
+
+.insight-compare-grid .pain-points {
+  background-color: var(--taya-alert-surface);
+  border: 1px solid #59332D;
+}
+
+.insight-compare-grid .solution-points {
+  background-color: var(--taya-slate-surface);
+  border: 1px solid #2D4D40;
+}
+
+.pain-points h5,
+.pain-list li::before,
+.pain-card .pain-tag,
+.problem-showcase-grid .pain-tag,
+.core-problem p {
+  color: var(--taya-alert) !important;
+}
+
+.solution-points h5,
+.solution-list li::before {
+  color: var(--taya-slate);
+}
+
+.insight-quote {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong) !important;
+  border-left-width: 1px !important;
+}
+
+.core-problem {
+  background-color: var(--taya-alert-surface) !important;
+  background-image: none !important;
+  border: 1px solid #6E3A32 !important;
+}
+
+.problem-showcase-grid .pain-card .pain-icon {
+  background-color: var(--taya-alert-surface);
+  border: 1px solid #6E3A32;
+  color: var(--taya-alert);
+}
+
+.problem-showcase-grid .pain-card p {
+  color: var(--taya-ink-secondary);
+}
+
+.insight-action-bar {
+  border-top: 1px solid var(--taya-hairline);
+}
+
+.ba-quick-btn {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary);
+}
+
+.ba-quick-btn:hover {
+  border-color: var(--taya-bronze);
+  color: var(--taya-ink);
+}
+
+.ba-quick-btn.active {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.ba-slider-viewport {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.ba-badge {
+  background-color: var(--taya-cad) !important;
+  border: 1px solid var(--taya-hairline-strong) !important;
+}
+
+.ba-badge-before {
+  color: var(--taya-alert);
+  border-color: #7D4339 !important;
+}
+
+.ba-badge-after {
+  color: var(--taya-slate);
+  border-color: #365C4E !important;
+}
+
+.ba-divider {
+  background-color: var(--taya-bronze);
+}
+
+.ba-handle {
+  background-color: var(--taya-bronze);
+  border: 1px solid var(--taya-bronze-ink);
+  color: var(--taya-bronze-ink);
+}
+
+.ba-metric-box {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+.ba-metric-label {
+  color: var(--taya-ink-muted);
+}
+
+.ba-metric-val {
+  color: var(--taya-ink);
+}
+
+.ba-metric-val .old {
+  color: var(--taya-alert);
+}
+
+.ba-metric-val .new {
+  color: var(--taya-slate);
+}
+
+/* Service Blueprint */
+.blueprint-phase-num {
+  color: var(--taya-bronze);
+}
+
+.blueprint-channel-pill {
+  background-color: var(--taya-cad) !important;
+  border: 1px solid var(--taya-hairline-strong) !important;
+}
+
+.blueprint-channel-pill.digital { color: #8AC4F2; }
+.blueprint-channel-pill.physical { color: var(--taya-bronze); }
+.blueprint-channel-pill.service { color: var(--taya-sage); }
+.blueprint-channel-pill.circular { color: #C9A6F2; }
+
+.blueprint-touchpoint {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline) !important;
+  border-left-width: 1px !important;
+}
+
+.bp-label,
+.bp-label-back {
+  color: var(--taya-bronze);
+}
+
+.blueprint-touchpoint strong {
+  color: var(--taya-ink);
+}
+
+.blueprint-backstage {
+  border-top: 1px solid var(--taya-hairline);
+}
+
+/* Unlock / Snap Simulator / Track Specs */
+.unlock-card::before {
+  display: none !important;
+}
+
+.unlock-card .unlock-icon {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-bronze);
+}
+
+.unlock-card.snap-sim-btn.active {
+  background-color: var(--taya-elevated) !important;
+  background-image: none !important;
+  border-color: var(--taya-bronze) !important;
+}
+
+.unlock-card.snap-sim-btn.active .unlock-icon {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.unlock-card h4 {
+  color: var(--taya-bronze);
+}
+
+.unlock-tag {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-bronze);
+}
+
+.arch-specs {
+  border-top: 1px solid var(--taya-hairline);
+}
+
+.arch-spec-chip {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary);
+}
+
+.tech-tag {
+  background-color: var(--taya-cad) !important;
+  border: 1px solid var(--taya-hairline-strong) !important;
+  color: var(--taya-slate) !important;
+}
+
+.snap-sim-btn {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.snap-sim-btn:hover {
+  border-color: var(--taya-bronze);
+}
+
+.snap-visual-box {
+  background-color: var(--taya-cad) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.snap-view-btn {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.snap-view-btn.active {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.snap-status-badge {
+  background-color: var(--taya-slate-surface);
+  border: 1px solid var(--taya-slate);
+  color: var(--taya-slate);
+}
+
+.snap-status-badge.locked {
+  background-color: var(--taya-sage-surface);
+  border: 1px solid var(--taya-sage);
+  color: var(--taya-sage);
+}
+
+.snap-data-cell {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+/* Benefits & LCC Calculator */
+.benefits-grid .benefit-card .benefit-icon {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-bronze);
+}
+
+.benefits-grid .benefit-card:nth-child(2) .benefit-icon {
+  background-color: var(--taya-cad);
+  border-color: var(--taya-hairline-strong);
+  color: var(--taya-slate);
+}
+
+.benefits-grid .benefit-card:nth-child(3) .benefit-icon {
+  background-color: var(--taya-cad);
+  border-color: var(--taya-hairline-strong);
+  color: var(--taya-sage);
+}
+
+.benefits-grid .benefit-card:nth-child(1) .benefit-tag,
+.benefits-grid .benefit-card:nth-child(1) .stat-number { color: var(--taya-bronze); }
+.benefits-grid .benefit-card:nth-child(2) .benefit-tag,
+.benefits-grid .benefit-card:nth-child(2) .stat-number { color: var(--taya-slate); }
+.benefits-grid .benefit-card:nth-child(3) .benefit-tag,
+.benefits-grid .benefit-card:nth-child(3) .stat-number { color: var(--taya-sage); }
+
+.calc-filter-row,
+.calc-charts-block {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+.filter-label {
+  color: var(--taya-bronze);
+}
+
+.calc-btn {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary);
+}
+
+.calc-btn:hover {
+  border-color: var(--taya-bronze);
+  color: var(--taya-ink);
+}
+
+.calc-card.traditional {
+  border-top: 1px solid var(--taya-alert) !important;
+}
+
+.calc-card.tayacraft {
+  border-top: 1px solid var(--taya-sage) !important;
+}
+
+.calc-card.traditional .calc-card-badge {
+  background-color: var(--taya-alert-surface);
+  color: var(--taya-alert);
+  border: 1px solid #6E3A32;
+}
+
+.calc-card.tayacraft .calc-card-badge {
+  background-color: var(--taya-sage-surface);
+  color: var(--taya-sage);
+  border: 1px solid #3A5434;
+}
+
+.calc-card.tayacraft .calc-cost-number {
+  color: var(--taya-sage);
+}
+
+.calc-savings-callout {
+  background-color: var(--taya-sage-surface);
+  border: 1px solid var(--taya-sage);
+  color: var(--taya-sage);
+}
+
+.calc-detail-list li {
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.calc-detail-list li strong {
+  color: var(--taya-ink);
+}
+
+.calc-bar-track {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline);
+}
+
+.calc-bar-fill-trad {
+  background-color: var(--taya-alert) !important;
+  background-image: none !important;
+}
+
+/* Note: NEVER set transform on #barTayaCost or #barTayaWaste; GSAP owns scaleX */
+.calc-bar-fill-taya {
+  background-color: var(--taya-sage) !important;
+  background-image: none !important;
+}
+
+.tour-spotlight-active {
+  outline: 2px solid var(--taya-bronze) !important;
+  outline-offset: 2px;
+}
+
+@keyframes tourChartGlow {
+  0% { opacity: 0.78; }
+  100% { opacity: 1; }
+}
+
+/* Circular Economy list fix (prevent narrow wrapping on <strong>) */
+.cycle-steps li {
+  display: block;
+  position: relative;
+  padding-left: 2.6rem;
+  line-height: 1.65;
+}
+
+.cycle-steps li .cycle-step-num {
+  position: absolute;
+  left: 0;
+  top: 0.15rem;
+  background-color: var(--taya-sage-surface);
+  border: 1px solid var(--taya-sage);
+  color: var(--taya-sage);
+}
+
+.cycle-steps li strong {
+  white-space: nowrap;
+  color: var(--taya-ink);
+}
+
+.next-step-meta strong {
+  color: var(--taya-bronze);
+}
+
+.next-step-secondary {
+  background-color: var(--taya-cad);
+  color: var(--taya-ink);
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.next-step-secondary:hover {
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze);
+  background-color: var(--taya-elevated);
+}
+
+/* ── 6. 3D Simulator CAD Workspace (#game) ── */
+.sim-game {
+  background-color: var(--taya-cad) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.sim-topbar {
+  background-color: var(--taya-band) !important;
+  background-image: none !important;
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.sim-brand {
+  color: var(--taya-ink);
+}
+
+.sim-brand-badge {
+  background-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-brand small {
+  color: var(--taya-ink-muted) !important;
+}
+
+.sim-controls button {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary);
+}
+
+.sim-controls button:hover {
+  background-color: var(--taya-elevated);
+  border-color: var(--taya-bronze);
+  color: var(--taya-ink);
+}
+
+.sim-controls .sim-play {
+  background-color: var(--taya-slate);
+  border-color: var(--taya-slate);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-controls .sim-play:hover {
+  background-color: #7DBAA4;
+  border-color: #7DBAA4;
+  color: var(--taya-bronze-ink);
+}
+
+.sim-guided-tour-btn {
+  background-color: var(--taya-bronze) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-bronze) !important;
+  color: var(--taya-bronze-ink) !important;
+}
+
+.sim-stage-bar {
+  background-color: var(--taya-cad);
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.sim-stage-btn {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline);
+  color: var(--taya-ink-secondary);
+}
+
+.sim-stage-btn strong {
+  color: var(--taya-ink);
+}
+
+.sim-stage-btn small {
+  color: var(--taya-ink-muted) !important;
+}
+
+.sim-stage-icon {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-bronze);
+}
+
+.sim-stage-btn.active {
+  background-color: var(--taya-elevated) !important;
+  background-image: none !important;
+  border-color: var(--taya-bronze) !important;
+}
+
+.sim-stage-btn.active .sim-stage-icon {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-hud {
+  background-color: var(--taya-hairline);
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.sim-hud-item {
+  background-color: var(--taya-band);
+}
+
+.sim-hud-item span {
+  color: var(--taya-ink-muted);
+}
+
+.sim-hud-item strong {
+  color: var(--taya-ink);
+}
+
+.sim-hud-item.money strong { color: var(--taya-bronze); }
+.sim-hud-item.score strong { color: var(--taya-slate); }
+.sim-hud-item.esg strong { color: var(--taya-sage); }
+
+.sim-viewport-col {
+  background-color: var(--taya-cad);
+  border-right: 1px solid var(--taya-hairline);
+}
+
+.sim-onboarding-bar {
+  background-color: var(--taya-band) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-hairline);
+}
+
+.sim-onboard-label {
+  color: var(--taya-bronze);
+}
+
+.sim-onboard-step {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.sim-onboard-step:hover {
+  border-color: var(--taya-bronze);
+}
+
+.sim-onboard-step.is-done {
+  background-color: var(--taya-sage-surface);
+  border-color: var(--taya-sage);
+  color: var(--taya-sage);
+}
+
+.onboard-num {
+  background-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-onboard-step.is-done .onboard-num {
+  background-color: var(--taya-sage);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-onboard-arrow,
+.sim-onboard-dismiss {
+  color: var(--taya-ink-muted);
+}
+
+.sim-onboard-dismiss:hover {
+  background-color: var(--taya-elevated);
+  color: var(--taya-ink);
+}
+
+.sim-unified-toolbar,
+.sim-compare-bar,
+.sim-touch-controls,
+.sim-deck-quickpills {
+  background-color: var(--taya-band) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-hairline) !important;
+}
+
+.sim-topbar-modes {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+.sim-topbar-mode-btn {
+  color: var(--taya-ink-secondary);
+  background-color: transparent;
+}
+
+.sim-topbar-mode-btn:hover {
+  background-color: var(--taya-elevated);
+  color: var(--taya-ink);
+}
+
+.sim-topbar-mode-btn.active {
+  background-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-tool-pill,
+.sim-topbar-tool-btn,
+.quickpill-btn {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary);
+}
+
+.sim-tool-pill:hover,
+.sim-topbar-tool-btn:hover,
+.quickpill-btn:hover {
+  background-color: var(--taya-elevated);
+  border-color: var(--taya-bronze);
+  color: var(--taya-ink);
+}
+
+.sim-tool-pill.active,
+.sim-topbar-tool-btn.active,
+.quickpill-btn.active {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-tool-pill.quote,
+.quickpill-btn.quote {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-tool-pill.quote:hover,
+.quickpill-btn.quote:hover {
+  background-color: var(--taya-bronze-hover);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-view-popover[open] > summary {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-view-popover-panel {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.sim-view-popover-panel .sim-topbar-tools {
+  border-top: 1px solid var(--taya-hairline);
+}
+
+.sim-env-group {
+  color: var(--taya-ink-secondary);
+}
+
+.sim-compare-label,
+.quickpill-label {
+  color: var(--taya-ink);
+}
+
+.sim-cmp-btn.trad {
+  background-color: var(--taya-alert-surface);
+  border: 1px solid #6E3A32;
+  color: var(--taya-alert);
+}
+
+.sim-cmp-btn.trad:hover {
+  background-color: #3D2622;
+}
+
+.sim-cmp-btn.taya {
+  background-color: var(--taya-slate-surface);
+  border: 1px solid var(--taya-slate);
+  color: var(--taya-slate);
+}
+
+.sim-cmp-btn.taya:hover {
+  background-color: var(--taya-slate);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-room {
+  background-color: #111111;
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.sim-room-caption,
+.sim-cam-btn,
+.sim-interaction-prompt,
+.sim-room-message,
+.sim-obj-inspector,
+.sim-empty-guide {
+  background-color: var(--taya-cad) !important;
+  border: 1px solid var(--taya-hairline-strong) !important;
+  color: var(--taya-ink) !important;
+}
+
+.sim-cam-btn:hover {
+  border-color: var(--taya-bronze) !important;
+  color: var(--taya-bronze) !important;
+}
+
+.sim-cam-btn.active,
+.sim-empty-guide button:not(.alt) {
+  background-color: var(--taya-bronze) !important;
+  border-color: var(--taya-bronze) !important;
+  color: var(--taya-bronze-ink) !important;
+}
+
+.sim-empty-guide button.alt {
+  background-color: var(--taya-band) !important;
+  border-color: var(--taya-hairline-strong) !important;
+  color: var(--taya-ink) !important;
+}
+
+.sim-buff-badge {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-bronze);
+  color: var(--taya-bronze);
+}
+
+.sim-buff-badge.teal {
+  border-color: var(--taya-slate);
+  color: var(--taya-slate);
+}
+
+.sim-buff-badge.green {
+  border-color: var(--taya-sage);
+  color: var(--taya-sage);
+}
+
+.sim-room-message.quest-complete {
+  background-color: var(--taya-sage-surface) !important;
+  border-color: var(--taya-sage) !important;
+  color: var(--taya-sage) !important;
+}
+
+.sim-obj-inspector-title {
+  color: var(--taya-bronze);
+}
+
+.sim-obj-inspector button {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.sim-obj-inspector button:hover {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-dpad button {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.sim-dpad button:hover {
+  background-color: var(--taya-elevated);
+  border-color: var(--taya-bronze);
+}
+
+.sim-interact-btn {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-interact-btn:hover {
+  background-color: var(--taya-bronze-hover);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-controls-hint {
+  color: var(--taya-ink-muted);
+}
+
+.sim-message {
+  background-color: var(--taya-slate-surface);
+  border: 1px solid #365C4E;
+  color: var(--taya-slate);
+}
+
+.sim-message.error {
+  background-color: var(--taya-alert-surface);
+  border-color: #6E3A32;
+  color: var(--taya-alert);
+}
+
+/* Bottom Dock */
+.sim-bottom-dock {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.sim-dock-header {
+  background-color: var(--taya-cad);
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.sim-dock-funds {
+  background-color: var(--taya-sage-surface);
+  border: 1px solid var(--taya-sage);
+  color: var(--taya-sage);
+}
+
+.sim-dock-title {
+  color: var(--taya-ink-secondary);
+}
+
+.sim-dock-search {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.sim-dock-search::placeholder {
+  color: var(--taya-ink-muted);
+}
+
+.sim-dock-toggle-btn,
+.sim-dock-cat-btn {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary);
+}
+
+.sim-dock-toggle-btn:hover,
+.sim-dock-cat-btn:hover {
+  border-color: var(--taya-bronze);
+  color: var(--taya-ink);
+}
+
+.sim-dock-cat-btn.active {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-dock-cats {
+  background-color: var(--taya-band);
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.sim-dock-shelf {
+  background-color: var(--taya-cad);
+}
+
+.sim-dock-card {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.sim-dock-card:hover {
+  border-color: var(--taya-bronze);
+}
+
+.sim-dock-card.placed {
+  background-color: var(--taya-slate-surface);
+  border-color: var(--taya-slate);
+}
+
+.sim-dock-card-title {
+  color: var(--taya-ink);
+}
+
+.sim-dock-card-price {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-bronze);
+}
+
+.sim-dock-card.placed .sim-dock-card-price {
+  background-color: var(--taya-sage-surface);
+  border-color: var(--taya-sage);
+  color: var(--taya-sage);
+}
+
+/* Right-Side Deck (All 4 Tabs: Live, Hardscape, Shop, Build) */
+.sim-deck {
+  background-color: var(--taya-gallery);
+}
+
+.sim-deck-tabs {
+  background-color: var(--taya-cad);
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.sim-deck-tab {
+  color: var(--taya-ink-muted);
+  background-color: transparent;
+}
+
+.sim-deck-tab:hover {
+  color: var(--taya-ink);
+}
+
+.sim-deck-tab.active {
+  background-color: var(--taya-band);
+  color: var(--taya-bronze);
+  border-bottom: 1px solid var(--taya-bronze);
+}
+
+.sim-deck-panel {
+  background-color: var(--taya-gallery);
+}
+
+.sim-profile {
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.sim-portrait {
+  background-color: var(--taya-band) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.sim-profile input {
+  color: var(--taya-ink);
+  border-bottom: 1px solid var(--taya-hairline-strong);
+}
+
+.sim-profile small {
+  color: var(--taya-ink-muted);
+}
+
+.sim-need-head {
+  color: var(--taya-ink-secondary);
+}
+
+.sim-meter {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+.sim-meter-fill {
+  background-color: var(--taya-slate);
+}
+
+.sim-meter-fill.low {
+  background-color: var(--taya-alert) !important;
+  background-image: none !important;
+}
+
+.scenario-box,
+.build-settings-row,
+.hardscape-section,
+.sim-quest-card,
+.combo-tags-box,
+.partition-customizer-box {
+  background-color: var(--taya-band) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-hairline) !important;
+}
+
+.scenario-box label,
+.sim-quest-kicker,
+.combo-bonus-summary {
+  color: var(--taya-bronze);
+}
+
+.scenario-status-badge {
+  color: var(--taya-slate);
+}
+
+.scenario-box select,
+.build-field select {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.scenario-goals {
+  color: var(--taya-ink-secondary);
+}
+
+.scenario-goals li.done {
+  color: var(--taya-sage);
+}
+
+.scenario-goal-jump {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-bronze);
+  color: var(--taya-bronze);
+}
+
+.scenario-goal-jump:hover {
+  background-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.combo-chip {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary) !important;
+}
+
+.combo-chip.active {
+  background-color: var(--taya-bronze) !important;
+  background-image: none !important;
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink) !important;
+}
+
+.sim-quest-title,
+.sim-actions-head h4,
+.hardscape-section h4,
+.furn-catalog-box h4,
+.circular-market-head h4,
+.partition-head-row strong,
+.shop-item-info strong {
+  color: var(--taya-ink);
+}
+
+.sim-quest-description,
+.sim-quest-count,
+.sim-actions-head span,
+.build-field label,
+.dlc-pill-buff,
+.circular-market-desc,
+.shop-item-info small,
+.shop-channel-header,
+.build-furn-summary,
+.partition-cfg-label,
+.partition-hint-text {
+  color: var(--taya-ink-secondary);
+}
+
+.sim-actions-head {
+  flex-direction: column;
+  align-items: flex-start;
+  gap: 0.2rem;
+}
+
+.sim-quest-reward {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-bronze);
+  color: var(--taya-bronze);
+}
+
+.sim-quest-meter {
+  background-color: var(--taya-cad);
+}
+
+.sim-quest-meter-fill {
+  background-color: var(--taya-sage);
+}
+
+.sim-action,
+.dlc-pill-btn,
+.shop-item-card,
+.hardscape-btn,
+.shop-channel-btn,
+.shop-cat-pill,
+.partition-chip-btn {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.sim-action:hover:not(:disabled),
+.dlc-pill-btn:hover,
+.hardscape-btn:hover,
+.shop-channel-btn:hover,
+.shop-cat-pill:hover,
+.partition-chip-btn:hover {
+  background-color: var(--taya-elevated);
+  border-color: var(--taya-bronze);
+}
+
+.hardscape-btn.active,
+.shop-channel-btn.active,
+.shop-cat-pill.active,
+.partition-chip-btn.active {
+  background-color: var(--taya-bronze) !important;
+  border-color: var(--taya-bronze) !important;
+  color: var(--taya-bronze-ink) !important;
+}
+
+.mep-status-bar {
+  background-color: var(--taya-slate-surface);
+  border: 1px solid #365C4E;
+  color: var(--taya-slate);
+}
+
+.mep-status-bar.warn {
+  background-color: var(--taya-alert-surface);
+  border-color: #6E3A32;
+  color: var(--taya-alert);
+}
+
+.partition-dim-badge {
+  background-color: var(--taya-slate-surface);
+  border: 1px solid #365C4E;
+  color: var(--taya-slate);
+}
+
+.partition-hint-text kbd {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.partition-delete-row {
+  border-top: 1px solid var(--taya-hairline);
+}
+
+.btn-danger-outline {
+  color: var(--taya-alert) !important;
+  border-color: #6E3A32 !important;
+  background-color: var(--taya-alert-surface) !important;
+}
+
+.btn-danger-outline:hover {
+  border-color: var(--taya-alert) !important;
+  background-color: #3D2622 !important;
+}
+
+/* Override inline light styles injected by js/interactions.js */
+#btnQuickAddSolid,
+#btnQuickAddDoor {
+  background-color: var(--taya-elevated) !important;
+  color: var(--taya-ink) !important;
+  border: 1px solid var(--taya-hairline-strong) !important;
+}
+
+#btnQuickAddSolid:hover,
+#btnQuickAddDoor:hover {
+  border-color: var(--taya-bronze) !important;
+  color: var(--taya-bronze) !important;
+}
+
+.shop-item-info strong span[style] {
+  color: var(--taya-bronze) !important;
+}
+
+.shop-item-card.owned {
+  background-color: var(--taya-slate-surface);
+  border-color: var(--taya-slate);
+}
+
+.shop-buy-btn {
+  background-color: var(--taya-bronze);
+  border: 1px solid var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.shop-buy-btn:hover:not(.locked) {
+  background-color: var(--taya-bronze-hover);
+}
+
+.shop-buy-btn.owned {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary);
+}
+
+.shop-buy-btn.locked {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+  color: var(--taya-ink-muted);
+}
+
+.dlc-pill-btn.active,
+.dlc-pill-btn.active.work,
+.dlc-pill-btn.active.safe {
+  background-color: var(--taya-elevated);
+  border-color: var(--taya-bronze);
+}
+
+.dlc-status-tag {
+  background-color: var(--taya-band) !important;
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary) !important;
+}
+
+.dlc-pill-btn.active .dlc-status-tag,
+.dlc-pill-btn.active.work .dlc-status-tag,
+.dlc-pill-btn.active.safe .dlc-status-tag {
+  background-color: var(--taya-bronze) !important;
+  border-color: var(--taya-bronze) !important;
+  color: var(--taya-bronze-ink) !important;
+}
+
+.furn-catalog-box,
+.circular-market-box {
+  border-top: 1px solid var(--taya-hairline);
+}
+
+.circular-esg-pill,
+.circular-btn {
+  background-color: var(--taya-sage-surface);
+  border: 1px solid var(--taya-sage);
+  color: var(--taya-sage);
+}
+
+.circular-btn:hover {
+  background-color: var(--taya-sage);
+  color: var(--taya-bronze-ink);
+}
+
+.sync-calc-btn {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-bronze);
+  color: var(--taya-bronze);
+}
+
+.sync-calc-btn:hover {
+  background-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+/* ── 7. Modals & Guided Tour Dark Architecture ── */
+.sim-event-modal,
+.sim-quote-modal {
+  background-color: rgba(15, 15, 15, 0.86);
+}
+
+.sim-event-card,
+.sim-quote-dialog,
+.tour-presenter-card {
+  background-color: var(--taya-band) !important;
+  border: 1px solid var(--taya-bronze) !important;
+  color: var(--taya-ink);
+}
+
+.sim-event-kicker {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-bronze);
+  color: var(--taya-bronze);
+}
+
+.sim-event-card h4,
+.sim-quote-title,
+.tour-card-title {
+  color: var(--taya-ink);
+}
+
+.sim-event-card p,
+.tour-card-subtitle {
+  color: var(--taya-ink-secondary);
+}
+
+.sim-event-choice.primary {
+  background-color: var(--taya-bronze) !important;
+  background-image: none !important;
+  border: 1px solid var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.sim-event-choice.secondary {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.sim-quote-head,
+.tour-card-footer {
+  border-color: var(--taya-hairline);
+}
+
+.sim-quote-preview {
+  border: 1px solid var(--taya-hairline-strong);
+}
+
+.sim-quote-table th {
+  background-color: var(--taya-cad);
+  color: var(--taya-ink);
+  border-bottom: 1px solid var(--taya-hairline-strong);
+}
+
+.sim-quote-table td {
+  color: var(--taya-ink-secondary);
+  border-bottom: 1px solid var(--taya-hairline);
+}
+
+.sim-quote-table td strong {
+  color: var(--taya-ink);
+}
+
+#simQuoteSummaryBox > div {
+  background-color: var(--taya-cad) !important;
+  border: 1px solid var(--taya-hairline) !important;
+  color: var(--taya-ink-secondary) !important;
+}
+
+.tour-dock {
+  background-color: var(--taya-cad);
+  border-bottom: 1px solid var(--taya-bronze);
+  color: var(--taya-ink);
+}
+
+.tour-badge-tag,
+.tour-timer-box,
+.tour-stage-indicator {
+  color: var(--taya-bronze);
+  background-color: var(--taya-band);
+  border-color: var(--taya-hairline-strong);
+}
+
+.tour-step-pill {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink-secondary);
+}
+
+.tour-step-pill.active,
+.tour-ctrl-btn.primary {
+  background-color: var(--taya-bronze);
+  border-color: var(--taya-bronze);
+  color: var(--taya-bronze-ink);
+}
+
+.tour-step-pill.completed {
+  border-color: var(--taya-sage);
+  color: var(--taya-sage);
+}
+
+.tour-ctrl-btn {
+  background-color: var(--taya-band);
+  border: 1px solid var(--taya-hairline-strong);
+  color: var(--taya-ink);
+}
+
+.tour-progress-fill {
+  background-color: var(--taya-bronze) !important;
+  background-image: none !important;
+}
+
+.tour-card-age,
+.tour-speaking-indicator {
+  background-color: var(--taya-slate-surface);
+  color: var(--taya-slate);
+  border: 1px solid #365C4E;
+}
+
+.tour-speaking-label {
+  color: var(--taya-slate);
+}
+
+.wave-bar {
+  background-color: var(--taya-slate);
+}
+
+.tour-card-bullets {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+.tour-bullet-item,
+.tour-hint-text {
+  color: var(--taya-ink-secondary);
+}
+
+.tour-bullet-item strong,
+.tour-card-metrics .metric-item strong {
+  color: var(--taya-ink);
+}
+
+.tour-card-metrics .metric-item {
+  background-color: var(--taya-cad);
+  border: 1px solid var(--taya-hairline);
+}
+
+.tour-card-metrics .metric-item.highlight {
+  background-color: var(--taya-sage-surface);
+  border-color: var(--taya-sage);
+}
+
+.tour-card-metrics .metric-item small {
+  color: var(--taya-ink-muted);
+}
+
+/* ── 8. Pure White Contrast Footer (TAYA Kitchen Authentic) ── */
+.footer {
+  background-color: var(--taya-footer-bg) !important;
+  border-top: 1px solid #E5E5E5 !important;
+  color: var(--taya-footer-body);
+}
+
+.footer-brand h3 {
+  color: var(--taya-footer-bronze) !important;
+}
+
+.footer-competition h4,
+.footer-refs h4 {
+  color: var(--taya-footer-ink) !important;
+}
+
+.footer-brand p,
+.footer-competition p,
+.footer-refs li,
+.footer-bottom p {
+  color: var(--taya-footer-body) !important;
+}
+
+.footer-org-label,
+.footer-bottom p {
+  color: var(--taya-footer-muted) !important;
+}
+
+.footer-competition img {
+  filter: none !important;
+}
+
+.footer-bottom {
+  border-top: 1px solid #E5E5E5 !important;
+}
+
+/* ── 9. Focus Visibility (0 Box-Shadow) ── */
+:where(a, button, input, select, textarea, summary, [tabindex]:not([tabindex="-1"])):focus-visible {
+  outline: 2px solid var(--taya-bronze) !important;
+  outline-offset: 2px !important;
+  box-shadow: none !important;
+}
+
+/* ── 10. Responsive Polish (1080px / 768px / 390px) ── */
+@media (max-width: 1080px) {
+  .nav {
+    padding: 0 0.85rem;
+    gap: 0.65rem;
+  }
+  .nav-logo {
+    margin-right: auto;
+    font-size: 1rem;
+    flex-shrink: 0;
+  }
+  .nav-mobile-actions {
+    gap: 0.35rem;
+    flex-shrink: 0;
+  }
+  .nav-mobile-tour-btn,
+  .nav-mobile-sim-btn {
+    padding: 0.3rem 0.6rem !important;
+    font-size: 0.74rem !important;
+    min-height: 36px;
+  }
+  .nav-links {
+    background-color: var(--taya-cad) !important;
+    border-bottom: 1px solid var(--taya-hairline-strong) !important;
+  }
+}
+
+@media (max-width: 768px) {
+  .ba-slider-viewport .ba-badge {
+    max-width: 47%;
+    padding: 0.3rem 0.5rem;
+    bottom: 0.45rem;
+  }
+  .ba-slider-viewport .ba-badge strong {
+    font-size: 0.66rem;
+    white-space: normal;
+    overflow: visible;
+    text-overflow: clip;
+    line-height: 1.25;
+  }
+
+  .sim-topbar {
+    padding: 0.65rem 0.75rem;
+    gap: 0.45rem;
+  }
+  .sim-brand small {
+    display: none;
+  }
+  .sim-controls {
+    gap: 0.3rem;
+  }
+  .sim-controls button {
+    padding: 0.34rem 0.58rem;
+    font-size: 0.72rem;
+    min-height: 36px;
+  }
+  .sim-stage-bar {
+    grid-template-columns: repeat(3, 1fr) !important;
+    padding: 0.45rem 0.6rem;
+    gap: 0.35rem;
+  }
+  .sim-stage-btn {
+    padding: 0.45rem 0.4rem;
+    justify-content: center;
+    text-align: center;
+    min-height: 40px;
+  }
+  .sim-stage-icon,
+  .sim-stage-btn small {
+    display: none !important;
+  }
+  .sim-stage-btn strong {
+    font-size: 0.72rem;
+    line-height: 1.25;
+  }
+  .sim-hud-item {
+    padding: 0.45rem 0.35rem;
+  }
+  .sim-viewport-col {
+    padding: 0.75rem;
+    gap: 0.5rem;
+  }
+}
+
+@media (max-width: 420px) {
+  .nav {
+    padding: 0 0.65rem;
+    gap: 0.4rem;
+  }
+  .nav-logo {
+    font-size: 0.94rem;
+    gap: 0.35rem;
+  }
+  .nav-mobile-tour-btn,
+  .nav-mobile-sim-btn {
+    padding: 0.25rem 0.5rem !important;
+    font-size: 0.7rem !important;
+  }
+}
