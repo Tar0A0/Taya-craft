@@ -1622,15 +1622,15 @@ function renderGameRoom(now = performance.now()) {
     bgGrad.addColorStop(0, '#0c4a6e');
     bgGrad.addColorStop(1, '#082f49');
   } else if (isNight) {
-    bgGrad.addColorStop(0, '#1b2233');
-    bgGrad.addColorStop(1, '#0b0f1a');
+    bgGrad.addColorStop(0, '#181a52');
+    bgGrad.addColorStop(1, '#3a3f9e');
   } else if (isDusk) {
-    bgGrad.addColorStop(0, '#d39a6a');
-    bgGrad.addColorStop(0.55, '#a8674a');
-    bgGrad.addColorStop(1, '#5c3a2c');
+    bgGrad.addColorStop(0, '#ff9552');
+    bgGrad.addColorStop(0.55, '#ffb566');
+    bgGrad.addColorStop(1, '#ffdf9e');
   } else {
-    bgGrad.addColorStop(0, '#eef2f3');
-    bgGrad.addColorStop(1, '#d3dbdd');
+    bgGrad.addColorStop(0, '#8fd6ff');
+    bgGrad.addColorStop(1, '#d9f3ff');
   }
   roomCtx.fillStyle = bgGrad;
   roomCtx.fillRect(0, 0, W, H);

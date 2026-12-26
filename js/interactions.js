@@ -3055,14 +3055,6 @@ mm.add(
         scrub: canAnimate ? 0.15 : true
       }
     });
-
-    if (!canAnimate) return;
-
-    // Hero: the three room modules slide in along the aluminium rail, then drop onto it.
-    // This is the page's only entrance animation.
-    gsap.timeline({ delay: 0.15 })
-      .from('.hero-module', { x: () => window.innerWidth * 0.35, y: -10, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.14 })
-      .to('.hero-module', { y: 0, duration: 0.22, ease: 'power2.in', stagger: 0.14, clearProps: 'transform,opacity,visibility' }, 0.62);
   }
 );
 
@@ -3075,6 +3067,7 @@ tabs.forEach(tab => {
     panels.forEach(p => p.classList.remove('active'));
     tab.classList.add('active');
     tab.setAttribute('aria-selected', 'true');
+    document.getElementById('ageScene').dataset.stage = { young: 'starter' }[tab.dataset.tab] || tab.dataset.tab;
     const map = { young: 'panel-young', family: 'panel-family', senior: 'panel-senior' };
     const panel = document.getElementById(map[tab.dataset.tab]);
     if (panel && !reduceMotionMQ.matches) {

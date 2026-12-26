@@ -3,3 +3,5 @@ node_modules/
 
 # 其他暫存與工具
 .agents/
+# 美術算圖的暫存
+__pycache__/

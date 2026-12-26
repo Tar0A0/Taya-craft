@@ -168,7 +168,7 @@
 
 - **前端技術**：原生 HTML5、CSS3 (Variables、Grid、Flexbox)、Vanilla JavaScript (ES6+)。
 - **動態視覺庫**：GSAP 3.15 + ScrollTrigger。
-- **渲染架構**：雙 HTML5 Canvas 架構（房間主場景 + 3D 軌道扣合展示器），零重量級 3D 引擎依賴，加載飛快。
+- **渲染架構**：模擬器與軌道扣合展示器使用 HTML5 Canvas；標題畫面的房間使用原生 WebGL2，光影預先烘焙成貼圖。兩者都不依賴 3D 引擎；瀏覽器不支援 WebGL2 時改顯示同角度的靜態圖。
 - **自動化測試**：Playwright 測試框架，涵蓋端到端使用者旅程與穿透異常防護。
 
 ---
@@ -183,14 +183,18 @@ tayacraft-1.01/
 ├── code_artifact.md           # 2026 InnoConnect+ 完整提案計畫書 (商業分析與服務藍圖)
 ├── css/
 │   ├── main.css               # 色彩與字體變數、導覽列、區段框架、頁尾
-│   ├── sections.css           # 首頁鋁軌主視覺與各內容區段樣式
+│   ├── sections.css           # 標題畫面、主選單與各內容區段樣式
 │   └── components.css         # 3D 模擬艙、HUD 儀表板、彈窗、滑桿等元件樣式
 ├── js/
 │   ├── interactions.js        # 核心業務邏輯：遊戲狀態機、生活數值、事件、估價單與導航
+│   ├── world.js               # 標題畫面：可轉動的 3D 房間、三個階段換裝模組 (WebGL)
+│   ├── world/                 # 三個房間的模型與烘焙光影 (由 art/ 產生)
 │   ├── room-canvas.js         # 2.5D Isometric 渲染核心、深度排序、3D 爆炸圖視圖
 │   └── vendor/                # 第三方精簡函式庫 (GSAP 3.15, ScrollTrigger)
 ├── assets/
-│   └── images/                # 展示圖片、Before/After 對比圖、軌道結構與場景圖
+│   ├── game/                  # 房間、模組、人物與場景圖示 (由 art/ 算圖)
+│   └── images/                # 照片、Before/After 對比圖
+├── art/                       # 美術原始檔：Blender (bpy) 的 Python 建模與算圖腳本
 └── tests/
     ├── e2e.spec.js            # Playwright 核心端到端功能測試套件
     ├── e2e-runner.js          # 獨立 E2E 測試執行器 (免額外依賴 runner)
