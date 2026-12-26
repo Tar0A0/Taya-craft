@@ -21,7 +21,7 @@ const Room3D = (() => {
     bed: (w, d, i) => [w * (i ? 0.73 : 0.27), 0.98, 0.72, 90, 'lie']
   };
 
-  let renderer, scene, cam, hemi, sun, mats, lamps, floorAO, wallAO, sideAO, blobs, glows, grid, mark;
+  let renderer, scene, cam, hemi, sun, mats, lamps, floorAO, wallAO, sideAO, blobs, glows, grid, mark, bits = [], bitCount = 0;
   const SHARED_SEATS = new Set(['sofa', 'bed', 'dining-table']);
   let rug = null, shell = null, shellKey = '', layoutKey = '', ok = false, pr = 1, slow = 0, busyUntil = 0;
   const objects = new Map(), folk = new Map(), thumbs = new Map();
@@ -113,6 +113,10 @@ const Room3D = (() => {
       const s = new THREE.Sprite(new THREE.SpriteMaterial({ map: dot, transparent: true, depthWrite: false, depthTest: false, blending: THREE.AdditiveBlending }));
       s.renderOrder = 8; s.visible = false; scene.add(s); return s;
     });
+    bits = Array.from({ length: 48 }, () => {
+      const s = new THREE.Sprite(new THREE.SpriteMaterial({ transparent: true, depthWrite: false }));
+      s.visible = false; scene.add(s); return s;
+    });
     grid = new THREE.LineSegments(new THREE.BufferGeometry(), new THREE.LineBasicMaterial({ color: '#2f7de1', transparent: true, opacity: 0.3, depthWrite: false }));
     grid.renderOrder = 3; scene.add(grid);
     mark = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.4, depthWrite: false }));
@@ -201,18 +205,21 @@ const Room3D = (() => {
     const odd = (o.rot || 0) % 2 === 1, w = odd ? box.dy : box.dx, d = odd ? box.dx : box.dy, p = new Part();
     const make = M[o.id];
     const wallish = o.isDlc || o.isWall;
-    p.at(-w / 2, -d / 2, 0, 0, 1, q => (make ? make(q, w, d, { look, h: o.dz }) : q.box(0, 0, 0, w, d, o.dz || 0.6, look.body2)));
+    p.at(-w / 2, -d / 2, 0, 0, 1, q => (make ? make(q, w, d, { look, h: o.dz, st: stateOf(f, o.id) }) : q.box(0, 0, 0, w, d, o.dz || 0.6, look.body2)));
     const h = mesh(geo(p, { floor: (o.z || 0) < 0.1 && !o.isWall, wall: false }));
     h.half = [w / 2, d / 2];
     if (wallish) h.hung = true;
     return h;
   }
 
+  // 有幾段變化的家具（頻道、燈色、亮度）；貓跳台在逗貓時換成空的太空艙
+  const stateOf = (f, id) => (id === 'cat-tree' ? Number(f.people.some(p => p.act?.objId === id)) : f.itemState?.[id] || 0);
+
   function placeObjects(f, look, now) {
     const seen = new Set();
     for (const o of f.objs) {
       const box = snug(o), c = o.cfg;
-      const key = [f.stage, box.dx.toFixed(2), box.dy.toFixed(2), o.rot || 0, (o.z || 0) > 0.1, c ? [c.type, c.length, c.doorPos, c.doorStyle, f.wallMode] : ''].join();
+      const key = [f.stage, box.dx.toFixed(2), box.dy.toFixed(2), o.rot || 0, (o.z || 0) > 0.1, stateOf(f, o.id), c ? [c.type, c.length, c.doorPos, c.doorStyle, f.wallMode] : ''].join();
       let h = objects.get(o.id);
       if (!h || h.key !== key) {
         if (h) { scene.remove(h); free(h); }
@@ -235,7 +242,7 @@ const Room3D = (() => {
         }
       } else {
         put(h, box.x + box.dx / 2, box.y + box.dy / 2, z);
-        h.rotation.y = -(o.rot || 0) * Math.PI / 2;
+        h.rotation.set(0, -(o.rot || 0) * Math.PI / 2, 0); h.scale.y = 1;
       }
       const m = f.clash === o.id ? mats.clash : f.selected === o.id ? mats.select : f.hovered === o.id ? mats.hover : mats.toy;
       h.traverse(n => { if (n.isMesh && n.material !== mats.glass) n.material = m; });
@@ -310,7 +317,7 @@ const Room3D = (() => {
     const key = JSON.stringify(look);
     let g = folk.get(id);
     if (g && g.key === key) return g;
-    if (g) { scene.remove(g); free(g); }
+    if (g) { endShow(id); scene.remove(g); free(g); }
     g = new THREE.Group(); g.key = key; g.n = {};
     const parts = Models3D.person(look);
     for (const k in parts) { const h = mesh(geo(parts[k], { floor: false })); g.n[k] = h; g.add(h); }
@@ -322,56 +329,195 @@ const Room3D = (() => {
     scene.add(g); folk.set(id, g);
     return g;
   }
-  function placeFolk(f, now) {
-    const seen = new Set();
-    f.people.forEach((p, i) => {
-      const g = figure(p.id, p.look), n = g.n, still = f.calm;
-      seen.add(p.id);
-      let { x, y, angle } = p, z = 0, pose = 'stand';
-      const seatId = p.act?.objId || (p.act ? null : p.restAt), taken = f.people.slice(0, i).some(q => q.seated === seatId);
-      const seat = seatId && (!taken || SHARED_SEATS.has(seatId)) && SEATS[seatId], h = seat && objects.get(seatId);
-      p.seated = h ? seatId : null;
-      if (h) {
-        const [w, d] = h.half.map(v => v * 2);
-        const [sx, sy, sz, turn, ps] = seat(w, d, taken), a = (h.src.rot || 0) * Math.PI / 2, u = sx - w / 2, v = sy - d / 2;
-        x = h.box.x + h.box.dx / 2 + u * Math.cos(a) - v * Math.sin(a);
-        y = h.box.y + h.box.dy / 2 + u * Math.sin(a) + v * Math.cos(a);
-        z = sz; pose = ps; angle = turn * Math.PI / 180 + a;
-      }
-      const s = p.look.size || 1, walk = pose === 'stand' ? p.walk : 0, ph = p.phase, sit = pose !== 'stand';
-      const breath = still ? 0 : Math.sin(now / 520 + i) * 0.008;
-      const bob = Math.abs(Math.sin(ph)) * 0.035 * walk + breath * (1 - walk);
-      g.rotation.set(0, -angle, 0);
-      if (pose === 'lie') { g.rotation.order = 'YXZ'; g.rotation.z = Math.PI / 2; }
-      const drop = sit ? -0.3 * s : 0;                              // 坐下時以臀部對齊椅面
-      if (pose === 'lie') put(g, x - Math.cos(angle) * 0.0 + Math.cos(angle) * 0.35, y + Math.sin(angle) * 0.35, z); else put(g, x, y, z + drop + bob);
-      n.legL.visible = n.legR.visible = pose !== 'sit'; n.sitL.visible = n.sitR.visible = pose === 'sit';
-      n.legL.rotation.z = Math.sin(ph) * 0.6 * walk; n.legR.rotation.z = -Math.sin(ph) * 0.6 * walk;
-      const busy = p.act && !still ? Math.sin(now / 130 + i) * 0.22 : 0;
-      const raise = p.act && pose !== 'lie' ? 0.75 : 0;
-      n.armL.rotation.z = -Math.sin(ph) * 0.55 * walk + raise + busy; n.armR.rotation.z = Math.sin(ph) * 0.55 * walk + raise - busy;
-      n.head.rotation.y = still || walk > 0.2 ? 0 : Math.sin(now / 1400 + i * 2) * 0.16; n.eyes.rotation.y = n.head.rotation.y;
-      const shut = pose === 'lie' || (!still && (now + i * 900) % 3400 < 130);
-      n.eyes.scale.y = shut ? 0.16 : 1;
-      n.cane.visible = Boolean(p.look.cane) && pose === 'stand' && !p.act;
-      n.cane.rotation.z = Math.sin(ph) * 0.3 * walk;
-      const b = blobs[i];
-      b.visible = pose === 'stand'; put(b, x, y, 0.04); b.scale.setScalar(0.78 * s);
-      p.top = [x, y, pose === 'stand' ? 1.24 * s : z + (pose === 'lie' ? 0.35 : 0.95 * s)];
-    });
-    for (let i = f.people.length; i < blobs.length; i++) blobs[i].visible = false;
-    for (const [id, g] of folk) if (id !== 'cat' && id !== 'vac' && !seen.has(id)) { scene.remove(g); free(g); folk.delete(id); }
+  // ── 互動演出 ── 動作內容在 room3d-acts.js，這裡負責建立零件、擺姿勢、放小圖案
+  const shows = new Map(), pics = new Map();
+  const HAND = [0.155, -0.215], SHOULDER = 0.65;                  // 手掌相對肩膀的位置
+  function endShow(id) {
+    const s = shows.get(id);
+    if (!s) return;
+    scene.remove(s.group); free(s.group);
+    for (const m of s.props) { m.parent?.remove(m); free(m); }
+    shows.delete(id);
+  }
+  function startShow(id, key, A, an, g, look) {
+    endShow(id);
+    const s = { key, group: new THREE.Group(), parts: {}, props: [] };
+    A.parts?.(an.w, an.d, (name, fn) => { const m = mesh(geo(Acts3D.newPart(fn), { ao: false })); m.visible = false; s.parts[name] = m; s.group.add(m); }, look, an.h);
+    for (const [name, slot] of A.prop || []) {
+      const m = mesh(geo(Acts3D.newPart(Acts3D.PROPS[name]), { ao: false })); m.slot = slot;
+      (slot === 'R' ? g.n.armR : slot === 'L' ? g.n.armL : slot === 'H' ? g.n.head : g).add(m);
+      if (slot === 'R' || slot === 'L') m.position.set(HAND[0], HAND[1], slot === 'R' ? -0.022 : 0.022);
+      s.props.push(m);
+    }
+    scene.add(s.group); shows.set(id, s);
+    return s;
+  }
+  function picture(kind) {
+    if (!pics.has(kind)) {
+      const c = softCanvas(96, 96), g = c.getContext('2d'); g.fillStyle = g.strokeStyle = '#ffffff';
+      Acts3D.PICS[kind](g);
+      const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; pics.set(kind, t);
+    }
+    return pics.get(kind);
+  }
+  function emit(e, t, T, from, dir) {                              // 位置只由時間決定，暫停或降速都不會亂跳
+    const [w0, w1] = e.when || [0, 1], base = w0 * T;
+    for (let i = 0; i < e.n && bitCount < bits.length; i++) {
+      const c = (t - base) / e.life - i / e.n;
+      if (c < 0) continue;
+      const k = Math.floor(c), ph = c - k;
+      if (base + (k + i / e.n) * e.life >= w1 * T) continue;
+      const s = bits[bitCount++], a = i * 2.4 + k * 1.7, r = e.spread * (0.35 + 0.65 * ph), out = e.out || [0, 0], m = s.material;
+      const u = Math.cos(a) * r + out[0] * ph, v = Math.sin(a) * r * 0.7 + out[1] * ph;
+      put(s, from[0] + u * dir[0] - v * dir[1], from[1] + u * dir[1] + v * dir[0], from[2] + e.rise * (e.solid ? ph * ph : ph));
+      m.map = picture(e.k); m.color.set(e.many ? e.many[(i + k) % e.many.length] : e.col || '#ffffff');
+      m.depthTest = !e.top; s.renderOrder = e.top ? 9 : 6;
+      m.opacity = (e.solid ? 1 : Math.min(1, ph * 6) * (1 - ph * ph)) * Math.min(1, (T - t) * 5);
+      m.rotation = e.solid || e.k === 'puff' ? 0 : Math.sin(a + ph * 3) * 0.25;
+      s.scale.setScalar(e.size * (0.6 + 0.4 * Math.min(1, ph * 5)) * (e.k === 'puff' ? 0.7 + ph * 0.7 : 1));
+      s.visible = m.opacity > 0.02;
+    }
+  }
+  // 互動的對象：家具、會移動的掃地機與貓，或住戶自己
+  function anchorOf(f, id, p, solo) {
+    const h = objects.get(id);
+    if (h) return { host: h, x: h.box.x + h.box.dx / 2, y: h.box.y + h.box.dy / 2, z: h.src.z || 0, a: (h.src.rot || 0) * Math.PI / 2, w: h.half[0] * 2, d: h.half[1] * 2, h: h.src.dz };
+    if (id === 'robot-vac' && f.vac) return { host: folk.get('vac'), x: f.vac.x, y: f.vac.y, z: 0.03, a: 0, w: 0.42, d: 0.42, h: 0.14 };
+    if (id === 'house-cat' && f.cat) return { host: folk.get('cat'), x: f.cat.x, y: f.cat.y, z: f.cat.z, a: 0, w: 0, d: 0, h: 0.4 };
+    return solo ? { x: p.x, y: p.y, z: 0, a: p.angle, w: 0, d: 0, h: 0 } : null;
+  }
 
+  // 要站在哪裡：動作自己指定的位置 → 物品的左側或後側（鏡頭看得到臉）→ 都被占住就回傳 null
+  const isClear = (X, Y, objs, w, d, self, m = 0.14) => X > 0.3 && Y > 0.3 && X < w - 0.2 && Y < d - 0.2 && !objs.some(o => o.id !== self && !o.isWall && !o.isRoamer && (o.z || 0) < 0.3 && X > o.x - m && X < o.x + o.dx + m && Y > o.y - m && Y < o.y + o.dy + m);
+  function standAt(obj, objs, w, d, size = 1.2) {
+    const fits = (X, Y) => X > 0.6 && Y > 0.6 && X < w - 0.6 && Y < d - 0.7 && isClear(X, Y, objs, w, d, obj.id, 0.24);
+    const A = Acts3D.ACTS[obj.id], a = (obj.rot || 0) * Math.PI / 2, odd = (obj.rot || 0) % 2 === 1, cx = obj.x + obj.dx / 2, cy = obj.y + obj.dy / 2;
+    if (A?.at) {
+      const c = obj.id === 'house-cat' ? [0, 0] : odd ? [obj.dy, obj.dx] : [obj.dx, obj.dy], s = A.at(c[0], c[1], size);
+      if (s[0] > 0 && s[0] < c[0] && s[1] > 0 && s[1] < c[1]) return null;
+      const u = s[0] - c[0] / 2, v = s[1] - c[1] / 2, X = cx + u * Math.cos(a) - v * Math.sin(a), Y = cy + u * Math.sin(a) + v * Math.cos(a);
+      return fits(X, Y) ? { x: X, y: Y, angle: s[3] * Math.PI / 180 + a } : null;
+    }
+    if (!A?.side) return null;
+    // 桌上的小物：以承載它的桌子邊緣來算，太遠就搆不到
+    const top = obj.isSubgrid && (obj.z || 0) > 0.3 && objs.find(o => o !== obj && !o.isSubgrid && cx > o.x && cx < o.x + o.dx && cy > o.y && cy < o.y + o.dy), b = top || obj;
+    for (const [X, Y] of [[b.x - 0.46, cy + (top ? 0 : 0.1)], [cx, b.y - 0.46]]) if (Math.hypot(X - cx, Y - cy) < (top ? 1 : 9) && fits(X, Y)) return { x: X, y: Y, angle: Math.atan2(cy - Y, cx - X) };
+    return null;
+  }
+
+  function placeFolk(f, now, look) {
+    const seen = new Set();
+    bitCount = 0;
     const extra = (id, on, key, make) => {
       let g = folk.get(id);
       if (g && (!on || g.key !== key)) { scene.remove(g); free(g); folk.delete(id); g = null; }
       if (on && !g) { g = mesh(geo(make())); g.key = key; scene.add(g); folk.set(id, g); }
       return g;
     };
+    blobs[4].visible = blobs[5].visible = false;
     const cat = extra('cat', Boolean(f.cat), String(f.cat?.sleep), () => Models3D.catShape(new Part(), '#f0a04b', '#fff4e2', f.cat.sleep));
-    if (cat) { put(cat, f.cat.x, f.cat.y, f.cat.z); cat.rotation.y = -(f.cat.angle - Math.PI / 2); if (!f.calm) cat.scale.y = 1 + Math.sin(now / 700) * 0.018; const b = blobs[4]; b.visible = f.cat.z < 0.1; put(b, f.cat.x, f.cat.y, 0.041); b.scale.setScalar(0.62); }
+    if (cat) { put(cat, f.cat.x, f.cat.y, f.cat.z); cat.rotation.y = -(f.cat.angle - Math.PI / 2); cat.scale.y = f.calm ? 1 : 1 + Math.sin(now / 700) * 0.018; const b = blobs[4]; b.visible = f.cat.z < 0.1; put(b, f.cat.x, f.cat.y, 0.041); b.scale.setScalar(0.62); }
     const vac = extra('vac', Boolean(f.vac), '', () => { const p = new Part(); p.at(-0.21, -0.21, 0, 0, 1, q => M['robot-vac'](q, 0.42, 0.42)); return p; });
     if (vac) { put(vac, f.vac.x, f.vac.y, 0.03); vac.rotation.y = -Math.atan2(f.vac.vy, f.vac.vx); const b = blobs[5]; b.visible = true; put(b, f.vac.x, f.vac.y, 0.04); b.scale.setScalar(0.6); }
+
+    f.people.forEach((p, i) => {
+      const g = figure(p.id, p.look), n = g.n, still = f.calm, s = p.look.size || 1;
+      seen.add(p.id);
+      let { x, y, angle } = p, z = 0, pose = 'stand';
+      const seatId = p.act?.objId || (p.act ? null : p.restAt), taken = Boolean(seatId) && f.people.slice(0, i).some(q => q.seated === seatId), shared = !taken || SHARED_SEATS.has(seatId);
+      let A = p.act && Acts3D.ACTS[p.act.play];
+      const an = A && shared ? anchorOf(f, p.act.objId, p, A.free) : null;
+      if (!an) A = null;
+      const h = seatId && objects.get(seatId), seat = h && shared && SEATS[seatId];
+      const spot = A?.at ? A.at(an.w, an.d, s, taken) : seat ? seat(h.half[0] * 2, h.half[1] * 2, taken) : null;
+      p.seated = seat || A ? seatId : null;
+      if (spot) {
+        const c = an || anchorOf(f, seatId, p), u = spot[0] - c.w / 2, v = spot[1] - c.d / 2;
+        const X = c.x + u * Math.cos(c.a) - v * Math.sin(c.a), Y = c.y + u * Math.sin(c.a) + v * Math.cos(c.a), inside = spot[0] > 0 && spot[0] < c.w && spot[1] > 0 && spot[1] < c.d;
+        const clear = inside || isClear(X, Y, f.objs, f.w, f.d, seatId);
+        pose = spot[4] || 'stand';
+        if (clear) { x = X; y = Y; z = spot[2]; if (spot[3] !== null) angle = spot[3] * Math.PI / 180 + c.a; }        // 想站的地方被別的家具占住時，留在走到的位置面向家具
+        else { angle = Math.atan2(c.y - p.y, c.x - p.x); if (pose === 'ride') pose = 'stand'; }
+      }
+
+      // 這一格的姿勢：先是平常的站、走、坐，再交給該件家具的動作修改
+      const o = { L: 0, R: 0, Ly: 0, Ry: 0, nod: 0, look: null, lean: 0, sway: 0, hop: 0, spin: 0, turn: 0, side: 0, back: 0, squat: 0, reach: 0, tilt: 0, hold: true, shut: false, pedal: 0 };
+      let show = null, t = 0, T = 1, e = 0;
+      if (A) {
+        T = p.act.duration / 1000; t = still ? T * 0.55 : Math.max(0, now - p.act.startAt) / 1000;
+        const key = `${p.act.play}:${p.act.startAt}:${an.w.toFixed(2)}:${an.d.toFixed(2)}`;
+        show = shows.get(p.id);
+        if (!show || show.key !== key) show = startShow(p.id, key, A, an, g, look);
+        put(show.group, an.x, an.y, an.z); show.group.rotation.y = -an.a;
+        const host = an.host || { scale: {}, rotation: {}, position: {} };
+        A.go({
+          o, t, taken, q: Math.min(1, t / T), w: an.w, d: an.d, h: an.h, s, host,
+          set: (name, u, v, zz) => { const m = show.parts[name]; m.position.set(u - an.w / 2, zz, v - an.d / 2); m.visible = true; return m; },
+          shift: (u, v, dz) => { host.position.x += u * Math.cos(an.a) - v * Math.sin(an.a); host.position.z += u * Math.sin(an.a) + v * Math.cos(an.a); host.position.y += dz; },
+          raise: dz => { for (const q of objects.values()) { const b = q.box, cx = b.x + b.dx / 2, cy = b.y + b.dy / 2, H = an.host.box; if (q === an.host || q.src.isSubgrid && (q.src.z || 0) > 0.4 && cx > H.x && cx < H.x + H.dx && cy > H.y && cy < H.y + H.dy) q.position.y += dz; } },
+          spinHost: (r, squash = 0) => { if (r !== null) host.rotation.y = r; host.scale.y *= 1 + squash; }
+        });
+        e = still ? 1 : Math.min(1, t / 0.22, Math.max(0, T - t) / 0.22);
+        busyUntil = Math.max(busyUntil, now + 200);
+      } else if (shows.has(p.id)) { endShow(p.id); busyUntil = Math.max(busyUntil, now + 400); }
+
+      const walk = pose === 'stand' ? p.walk : 0, ph = p.phase, low = pose === 'sit' ? -0.3 * s : pose === 'floor' ? -0.27 * s : 0;
+      const breath = still ? 0 : Math.sin(now / 520 + i) * 0.008, bob = Math.abs(Math.sin(ph)) * 0.035 * walk + breath * (1 - walk);
+      const cs = Math.cos(angle), sn = Math.sin(angle);
+      const to = [x - cs * o.back * e - sn * o.side * e + (pose === 'lie' ? cs * 0.35 : 0), y - sn * o.back * e + cs * o.side * e + (pose === 'lie' ? sn * 0.35 : 0), pose === 'lie' ? z : z + low];
+      // 坐下、起身、換位置時滑過去，不要瞬間移動
+      const k = still || !g.at ? 1 : 1 - Math.exp(-f.dt * (p.walk > 0.2 ? 45 : 11));
+      g.at = g.at ? g.at.map((v, j) => v + (to[j] - v) * k) : to;
+      if (g.at.some((v, j) => Math.abs(v - to[j]) > 0.004)) busyUntil = Math.max(busyUntil, now + 120);
+      const gap = g.face === undefined ? 0 : Math.atan2(Math.sin(angle - g.face), Math.cos(angle - g.face));
+      g.face = g.face === undefined ? angle : g.face + gap * (still ? 1 : 1 - Math.exp(-f.dt * 16));
+      put(g, g.at[0], g.at[1], g.at[2] + (pose === 'lie' ? 0 : bob) + (o.hop + o.reach * 0.4 - o.squat) * e);
+      g.rotation.order = 'YXZ';
+      g.rotation.set(o.sway * e, -(g.face + o.spin + o.turn * e), pose === 'lie' ? Math.PI / 2 : o.lean * e);
+
+      n.legL.visible = n.legR.visible = pose !== 'sit'; n.sitL.visible = n.sitR.visible = pose === 'sit';
+      const legs = pose === 'floor' ? [1.42, 1.42] : pose === 'ride' ? [0.55 + 0.5 * Math.sin(o.pedal), 0.55 - 0.5 * Math.sin(o.pedal)] : [Math.sin(ph) * 0.6 * walk, -Math.sin(ph) * 0.6 * walk];
+      n.legL.rotation.set(0, pose === 'floor' ? -0.22 : 0, legs[0]); n.legR.rotation.set(0, pose === 'floor' ? 0.22 : 0, legs[1]);
+      const wave = p.act && !A && !still && pose !== 'lie' ? 0.75 + Math.sin(now / 130 + i) * 0.22 : 0;
+      const L = -Math.sin(ph) * 0.55 * walk + wave + o.L * e, R = Math.sin(ph) * 0.55 * walk + wave + o.R * e;
+      n.armL.rotation.set(0, o.Ly * e, L); n.armR.rotation.set(0, -o.Ry * e, R);
+      n.head.rotation.set(0, o.look !== null ? -o.look * e : still || walk > 0.2 ? 0 : Math.sin(now / 1400 + i * 2) * 0.16, o.nod * e);
+      n.eyes.rotation.copy(n.head.rotation); n.eyes.position.set(Math.sin(-o.nod * e) * 0.15, 0.79 + 0.15 * Math.cos(o.nod * e), 0);
+      const shut = pose === 'lie' || o.shut || (!still && (now + i * 900) % 3400 < 130);
+      n.eyes.scale.y = shut ? 0.16 : 1;
+      n.cane.visible = Boolean(p.look.cane) && pose === 'stand' && !p.act;
+      n.cane.rotation.z = Math.sin(ph) * 0.3 * walk;
+      const b = blobs[i];
+      b.visible = pose !== 'sit' && pose !== 'lie'; put(b, g.at[0], g.at[1], 0.04); b.scale.setScalar(0.78 * s);
+      p.top = [g.at[0], g.at[1], pose === 'lie' ? z + 0.35 : g.at[2] + (o.hop - o.squat) * e + 1.24 * s];
+
+      if (!show) return;
+      // 雙手之間的位置：由手臂抬起與內收的角度算出
+      const reach = HAND[0] * Math.cos(L) - HAND[1] * Math.sin(L), rise = HAND[0] * Math.sin(L) + HAND[1] * Math.cos(L), mid = [reach * Math.cos(o.Ly * e) + 0.03, SHOULDER + rise, 0];
+      for (const m of show.props) {
+        m.visible = m.slot === 'H' || o.hold;
+        if (m.slot === 'R') m.rotation.z = -R + o.tilt; else if (m.slot === 'L') m.rotation.z = -L; else if (m.slot === 'B') m.position.set(...mid);
+      }
+      if (still || !A.fx) return;
+      g.updateMatrixWorld(true);
+      const dirF = [Math.cos(an.a), Math.sin(an.a)], face = g.face + o.spin + o.turn * e, dirP = [Math.cos(face), Math.sin(face)];
+      for (const fx of A.fx) {
+        let from, dir = dirF;
+        if (fx.from === 'head') from = [p.top[0], p.top[1], p.top[2] + (pose === 'lie' ? 0.1 : -0.12)];
+        else if (fx.from === 'hand') {
+          const v = show.props.some(m => m.slot === 'B') || !show.props.some(m => m.slot === 'R') ? new THREE.Vector3(...mid) : n.armR.localToWorld(new THREE.Vector3(HAND[0], HAND[1], 0));
+          if (v.x === mid[0]) g.localToWorld(v);
+          from = [v.x, v.z, v.y]; dir = dirP;
+        } else {
+          const q = (fx.local || fx.from)(an.w, an.d, an.h), u = q[0] - an.w / 2, v = q[1] - an.d / 2, c = fx.from === 'host' ? [an.host.position.x, an.host.position.z] : [an.x, an.y];
+          from = [c[0] + u * dirF[0] - v * dirF[1], c[1] + u * dirF[1] + v * dirF[0], an.z + q[2]];
+        }
+        emit(fx, t, T, from, dir);
+      }
+    });
+    for (let i = f.people.length; i < 4; i++) blobs[i].visible = false;
+    for (const [id, g] of folk) if (id !== 'cat' && id !== 'vac' && !seen.has(id)) { endShow(id); scene.remove(g); free(g); folk.delete(id); }
+    for (let i = bitCount; i < bits.length; i++) bits[i].visible = false;
   }
 
   // ── 光線：日夜以平滑過渡切換 ──
@@ -399,16 +545,17 @@ const Room3D = (() => {
     const spots = [], at = (h, u, v, z) => { const [a, b] = [h.box.x + h.box.dx / 2, h.box.y + h.box.dy / 2]; return [a + u, b + v, (h.src.z || 0) + z]; };
     for (const h of objects.values()) {
       const o = h.src, id = o.id;
-      if (id === 'floor-lamp') spots.push([...at(h, 0, 0, 1.38), '#ffb35c', 26, 1.9]);
+      if (id === 'floor-lamp' && !stateOf(f, id)) spots.push([...at(h, 0, 0, 1.38), '#ffb35c', 26, 1.9]);
       if (id === 'night-chest') spots.push([...at(h, 0, -h.box.dy * 0.26, 0.95), '#ffb35c', 14, 1.3]);
       if (id === 'safe') spots.push([0.45, h.box.y + h.box.dy / 2, 0.75, '#ffb84d', 15, 1.5]);
       if (id === 'family') spots.push([h.box.x + h.box.dx - 0.42, 1.12, 1.5, '#ffbe6e', 16, 1.2]);
       if (id === 'work') spots.push([h.box.x + h.box.dx * 0.62, 0.55, 1.2, '#7fd0ff', 8, 1.3]);
-      if (id === 'neon-sign') spots.push([...at(h, 0, 0.35, 0.2), '#ff7ad0', 10, 1.9]);
+      if (id === 'neon-sign') spots.push([...at(h, 0, 0.35, 0.2), ['#ff7ad0', '#ff8a6a', '#4df0c0'][stateOf(f, id)], 10, 1.9]);
+      if (id === 'monitor-bar') spots.push([...at(h, 0, 0.2, 0.4), '#ffe2a0', [9, 5, 2][stateOf(f, id)], [1.4, 1, 0.6][stateOf(f, id)]]);
       if (id === 'rgb-pc-rig') spots.push([...at(h, 0, 0.3, 0.3), '#9a7bff', 8, 1.5]);
       if (id === 'aqua-tank') spots.push([...at(h, 0, 0.1, 0.3), '#5cf0c8', 7, 1.2]);
       if (id === 'figure-cab') spots.push([...at(h, 0, 0.35, 1.0), '#ffe0a0', 9, 1.7]);
-      if (id === 'track-spot') spots.push([...at(h, 0, 0.4, -0.15), '#ffd9a0', 14, 1.6]);
+      if (id === 'track-spot') spots.push([...at(h, 0, 0.4, -0.15), ['#ffd9a0', '#fff3dc', '#cfe4ff'][stateOf(f, id)], [14, 17, 20][stateOf(f, id)], 1.6]);
       if (id === 'projector' || id === 'tv') spots.push([...at(h, 0.3, 0, 0.8), '#8ad4ff', 8, 1.5]);
     }
     if (!spots.length) spots.push([w / 2, d / 2, 2.4, '#ffd9a8', 16, 0]);     // 空屋也留一盞頂燈
@@ -458,7 +605,7 @@ const Room3D = (() => {
     placeRug(f, look);
     const lk = f.objs.map(o => `${o.id}:${o.x.toFixed(2)}:${o.y.toFixed(2)}:${o.dx}:${o.dy}:${(o.z || 0) > 0.1}`).join('|');
     if (fresh || lk !== layoutKey) { paintContact(f); layoutKey = lk; }
-    placeFolk(f, now);
+    placeFolk(f, now, look);
     light(f, now);
     grid.visible = f.grid;
     const m = f.selected && objects.get(f.selected);
@@ -520,5 +667,5 @@ const Room3D = (() => {
   };
 
 
-  return { init, draw, thumb, periodOf, BACKDROP, get ok() { return ok; }, get canvas() { return renderer?.domElement; }, busy: now => now < busyUntil, debug: () => ({ renderer, scene, objects, pr, ms: draw.ms }) };
+  return { standAt, init, draw, thumb, periodOf, BACKDROP, get ok() { return ok; }, get canvas() { return renderer?.domElement; }, busy: now => now < busyUntil, debug: () => ({ renderer, scene, objects, pr, ms: draw.ms }) };
 })();

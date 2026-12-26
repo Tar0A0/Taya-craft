@@ -260,13 +260,19 @@ function saveSimState() {
   }
 }
 
-async function playSimSound(tone = 'tap') {
-  if (!simSoundEnabled || (typeof isTourActive !== 'undefined' && isTourActive && !tourSound)) return;
+async function openSimAudio() {
+  if (!simSoundEnabled || (typeof isTourActive !== 'undefined' && isTourActive && !tourSound)) return null;
   const AudioCtx = window.AudioContext || window.webkitAudioContext;
-  if (!AudioCtx) return;
+  if (!AudioCtx) return null;
   try {
     if (!simAudioContext) simAudioContext = new AudioCtx();
     if (simAudioContext.state === 'suspended') await simAudioContext.resume();
+    return simAudioContext;
+  } catch { return null; }
+}
+async function playSimSound(tone = 'tap') {
+  if (!await openSimAudio()) return;
+  try {
     const osc = simAudioContext.createOscillator();
     const gain = simAudioContext.createGain();
     const now = simAudioContext.currentTime;
@@ -426,11 +432,19 @@ function executeSimAction(action, objId) {
 
   let finalChanges = { ...action.changes };
   let finalCost = action.cost;
-  let feedbackText = action.text;
+  let feedbackText = action.item ? advanceItemState(action.item) : action.text;
   let tone = 'action';
   const isNight = simState.minutes >= 1320 || simState.minutes < 360;
 
-  if (action.id === 'work') {
+  if (action.item) {
+    // 每件物品照自己的數值；收納牆讓沙發和床的效果更好
+    if (['work', 'family', 'storage'].includes(action.item)) tone = 'buff';
+    if (isDlcActive('storage') && ['sofa', 'bed'].includes(action.item)) {
+      if (action.item === 'sofa') finalChanges = { fun: 38, social: 6, energy: 2 };
+      else finalChanges = { energy: 55, hunger: -7, hygiene: -2, fun: 6 };
+      feedbackText += '（房間收得整齊，效果更好）';
+    }
+  } else if (action.id === 'work') {
     if (isDlcActive('work')) {
       finalCost = -130;
       finalChanges = { energy: -7, hunger: -5, fun: 2, hygiene: -1 };
@@ -469,9 +483,9 @@ function executeSimAction(action, objId) {
 
   if (isNight) {
     if (isDlcActive('safe')) {
-      feedbackText += '（🛡️ SAFE DLC 夜間感應地燈自動護航）';
+      feedbackText += '（SAFE 地燈照亮走道）';
     } else {
-      feedbackText += '（⚠️ 夜間無引導照明，差點踢到家具桌角）';
+      feedbackText += '（夜裡沒有地燈，差點踢到桌角）';
       finalChanges.energy = (finalChanges.energy || 0) - 3;
     }
   }
@@ -485,38 +499,40 @@ function executeSimAction(action, objId) {
   simState.lastAction = feedbackText;
 
   activeInteraction = {
-    objId: objId || action.targetObj,
+    objId: action.item || objId || null,
     actionId: action.id,
+    play: action.item || PLAIN_ACTIONS[action.id],
+    label: action.label,
     startAt: performance.now(),
-    duration: 1200
+    duration: action.ms || 3600
   };
 
   // Spawn 3D Floating Text above character (Idea C)
   if (finalCost < 0) {
-    spawnFloatingText(`+§${Math.abs(finalCost)}`, simState.player.x, simState.player.y, 1.75, '#fde047');
+    spawnFloatingText(`+§${Math.abs(finalCost)}`, simState.player.x, simState.player.y, 2.35, '#fde047');
   }
   const mainGain = Object.entries(finalChanges).sort((a, b) => b[1] - a[1])[0];
   if (mainGain && mainGain[1] > 0) {
     const needMeta = simNeedData.find(n => n.id === mainGain[0]);
-    spawnFloatingText(`${needMeta ? needMeta.icon : '✨'}+${mainGain[1]}`, simState.player.x + 0.25, simState.player.y, 1.55, '#86efac');
+    spawnFloatingText(`${needMeta ? needMeta.label : '心情'} +${mainGain[1]}`, simState.player.x, simState.player.y, 2.1, '#86efac');
   }
 
   simState.actionCounter = (simState.actionCounter || 0) + 1;
   if (simState.actionCounter % 4 === 0) {
-    setTimeout(() => triggerLifeEvent(), 950);
+    setTimeout(() => triggerLifeEvent(), (action.ms || 1200) + 400);
   }
 
   const doneQuest = advanceSimQuest(action.id);
   saveSimState();
   renderSim();
-  playSimSound(tone);
+  if (action.snd) playItemSound(action.snd); else playSimSound(tone);
   showSimMessage(feedbackText);
 
   if (doneQuest) {
     playSimSound('buff');
     showRoomBanner(`🎉 完成委託「${doneQuest.title}」！獲得獎勵 § ${doneQuest.reward}`, true);
   } else {
-    showRoomBanner(`${action.icon} ${action.label} 完成！`);
+    showRoomBanner(action.item ? feedbackText : `${action.label}完成`);
   }
   return true;
 }
@@ -937,7 +953,7 @@ document.addEventListener('keydown', e => {
     e.preventDefault();
     const near = getNearestSceneObject();
     if (near) {
-      const act = simActions.find(a => a.id === near.action) || simActions[0];
+      const act = getItemAction(near);
       executeSimAction(act, near.id);
     }
   } else if ((e.key === 'r' || e.key === 'R') && (selectedObjectId || hoveredObject)) {
@@ -970,7 +986,7 @@ document.querySelectorAll('.sim-dpad button').forEach(btn => {
 document.getElementById('simInteract').addEventListener('click', () => {
   const near = getNearestSceneObject() || getSceneObjects()[0];
   if (near) {
-    const act = simActions.find(a => a.id === near.action) || simActions[0];
+    const act = getItemAction(near);
     walkAndPerformAction(act, near);
   }
 });

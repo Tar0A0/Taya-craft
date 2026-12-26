@@ -522,6 +522,19 @@ function getSceneObjects() { if (window._inFrameLoop && window._frameSceneObjs) 
   return list;
 }
 
+// 掃地機和貓會自己移動，不算擺設（不能拖曳、不占碰撞範圍），但可以點來互動
+function getRoamers() {
+  const list = [], { w, d } = getRoomDimensions(simState.profile?.area || 18);
+  const add = (id, label, action, x, y, z, size, dz) => list.push({ id, label, action, x: x - size / 2, y: y - size / 2, z, dx: size, dy: size, dz, ix: Math.max(0.75, Math.min(w - 0.75, x - 0.42)), iy: Math.max(1.15, Math.min(d - 0.65, y + 0.42)), isRoamer: true });
+  if (hasV4Item('robot-vac')) add('robot-vac', 'AI 掃地機器人', 'relax', robotVacState.x, robotVacState.y, 0, 0.42, 0.14);
+  const objs = getSceneObjects();
+  if (use3DRoom() && objs.length) {
+    const cat = findCatSpot(objs, w, d, simState.minutes >= 1200 || simState.minutes < 360);
+    if (cat) add('house-cat', '橘貓', 'chat', cat.x, cat.y, cat.z, 0.36, 0.45);
+  }
+  return list;
+}
+
 // Compute independent 3D sub-component geometry for Partition Wall Doorway & Door Leaf
 function getPartitionDoorSubbox(obj) {
   if (!obj || !isPartitionWall(obj.id)) return null;
@@ -1449,38 +1462,19 @@ function drawCharacterTag(iso, px, py, zTop, now, isMainPlayer, actState, agePro
   const headPt = iso.project(px, py, cz + (isMainPlayer ? 0.34 : 0.08));
   roomCtx.save();
   if (isInteracting && actState) {
-    const prog = Math.min(1, (now - actState.startAt) / actState.duration);
-    const actObj = isMainPlayer ? simActions.find(a => a.id === actState.actionId) : null;
-    const icon = actState.icon || (actObj ? actObj.icon : '⚡');
-    const bx = headPt.x, by = headPt.y - 24;
-    roomCtx.fillStyle = 'rgba(255, 255, 255, 0.95)';
-    roomCtx.beginPath();
-    roomCtx.arc(bx, by, 17, 0, Math.PI * 2);
-    roomCtx.fill();
-    roomCtx.strokeStyle = '#e2d9c8';
-    roomCtx.lineWidth = 3.2;
-    roomCtx.beginPath();
-    roomCtx.arc(bx, by, 17, 0, Math.PI * 2);
-    roomCtx.stroke();
-    roomCtx.strokeStyle = isMainPlayer ? '#527464' : '#e07a5f';
-    roomCtx.beginPath();
-    roomCtx.arc(bx, by, 17, -Math.PI / 2, -Math.PI / 2 + prog * Math.PI * 2);
-    roomCtx.stroke();
-    roomCtx.font = '14px sans-serif';
-    roomCtx.textAlign = 'center';
-    roomCtx.textBaseline = 'middle';
-    roomCtx.fillText(icon, bx, by + 1);
-
-    if (actState.label) {
-      roomCtx.font = '700 10.5px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
-      const lw = roomCtx.measureText(actState.label).width + 12;
-      roomCtx.fillStyle = isMainPlayer ? 'rgba(82, 116, 100, 0.92)' : 'rgba(180, 83, 9, 0.9)';
-      roomCtx.beginPath();
-      roomCtx.roundRect(bx - lw / 2, by - 36, lw, 16, 8);
-      roomCtx.fill();
-      roomCtx.fillStyle = '#ffffff';
-      roomCtx.fillText(actState.label, bx, by - 27);
-    }
+    const prog = Math.min(1, (now - actState.startAt) / actState.duration), text = actState.label || '';
+    roomCtx.font = '700 13px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
+    const w = roomCtx.measureText(text).width + 24, h = 27, x = headPt.x - w / 2, y = headPt.y - 36;
+    roomCtx.fillStyle = isMainPlayer ? '#1f2357' : '#ffffff';
+    roomCtx.beginPath(); roomCtx.roundRect(x, y, w, h, 13.5); roomCtx.fill();
+    roomCtx.beginPath(); roomCtx.moveTo(headPt.x - 6, y + h - 1); roomCtx.lineTo(headPt.x + 6, y + h - 1); roomCtx.lineTo(headPt.x, y + h + 6); roomCtx.fill();
+    roomCtx.save();
+    roomCtx.beginPath(); roomCtx.roundRect(x, y, w, h, 13.5); roomCtx.clip();
+    roomCtx.fillStyle = isMainPlayer ? '#ffc53d' : '#2f7de1'; roomCtx.fillRect(x, y + h - 4, w * prog, 4);
+    roomCtx.restore();
+    roomCtx.fillStyle = isMainPlayer ? '#ffffff' : '#1f2357';
+    roomCtx.textAlign = 'center'; roomCtx.textBaseline = 'middle';
+    roomCtx.fillText(text, headPt.x, y + h / 2 - 1);
   } else {
     roomCtx.font = '700 11px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
     roomCtx.textAlign = 'center';
@@ -1501,9 +1495,6 @@ function updateAutonomousCharacters(now, dt) {
   const { w: roomW, d: roomD } = getRoomDimensions(simState.profile?.area || 18);
   const activeCount = Math.max(0, Math.min(companionAgents.length, (simState.profile.people || 2) - 1));
   const sceneObjs = getSceneObjects();
-  const v4List = (typeof V4_SHOP_CATALOG !== 'undefined' && Array.isArray(simState.v4Items))
-    ? simState.v4Items.map(id => V4_SHOP_CATALOG.find(m => m.id === id)).filter(Boolean)
-    : [];
 
   for (let i = 0; i < activeCount; i++) {
     const comp = companionAgents[i];
@@ -1513,7 +1504,7 @@ function updateAutonomousCharacters(now, dt) {
       if (comp.activeAct.rewardMood) {
         simState.needs.social = clampNeed(simState.needs.social + 2);
         simState.needs.fun = clampNeed(simState.needs.fun + 2);
-        spawnFloatingText(comp.activeAct.popText || '💬+2', comp.x, comp.y, 1.55, '#fde047');
+        spawnFloatingText(comp.activeAct.popText || '社交 +2', comp.x, comp.y, 1.55, '#fde047');
       }
       comp.activeAct = null;
       comp.nextDecisionAt = now + 1100 + Math.random() * 1400;
@@ -1582,49 +1573,18 @@ function updateAutonomousCharacters(now, dt) {
       if (!comp.activeAct && now >= comp.nextDecisionAt) {
         const candidates = [];
 
-        // 1. Placed DLCs & Base Furniture
-        sceneObjs.forEach(obj => {
-          const actMap = {
-            work: { icon: '💻', label: '遠端協作中', popText: '✨協作+§6' },
-            family: { icon: '🍳', label: '備料料理中', popText: '🥪料理+飽足' },
-            storage: { icon: '📦', label: '整理收納櫃', popText: '✨整潔UP' },
-            shower: { icon: '🫧', label: '整理衛浴', popText: '🫧清爽' },
-            safe: { icon: '🛡️', label: '檢查感應燈', popText: '🛡️安全確認' },
-            sofa: { icon: '🛋️', label: '沙發閱讀放鬆', popText: '🎨心情+3' },
-            tv: { icon: '📺', label: '觀看影音節目', popText: '🎵娛樂+3' },
-            bed: { icon: '🛏️', label: '鋪床整理臥室', popText: '⚡舒適UP' },
-            cart: { icon: '☕', label: '沖泡手沖咖啡', popText: '☕香氣滿滿' },
-            plant: { icon: '🌿', label: '幫植栽澆水', popText: '🌿綠意療癒' }
-          };
-          const meta = actMap[obj.id] || { icon: '✨', label: '使用家具', popText: '✨+2' };
+        // 1. 房裡的每件物品都用自己的互動內容；別人正在用的先跳過
+        const inUse = new Set([activeInteraction, ...companionAgents.filter(c => c !== comp).map(c => c.activeAct || c.pendingAct)].map(a => a?.objId).filter(Boolean));
+        [...sceneObjs, ...getRoamers()].forEach(obj => {
+          const item = ITEM_ACTIONS[obj.id];
+          if (!item || inUse.has(obj.id)) return;
+          const spot = interactionSpot(obj);
           candidates.push({
-            objId: obj.id === 'bed' ? null : obj.id,
-            tx: Math.max(0.85, Math.min(roomW - 0.85, obj.ix)),
-            ty: Math.max(1.2, Math.min(roomD - 0.7, obj.iy)),
+            objId: obj.id, play: obj.id, label: item.label, tx: spot.x, ty: spot.y,
             lookX: obj.x + obj.dx * 0.5,
             lookY: obj.y + obj.dy * 0.5,
-            icon: meta.icon,
-            label: meta.label,
-            popText: meta.popText,
-            duration: 2600 + Math.random() * 900,
-            rewardMood: true
-          });
-        });
-
-        // 2. Placed V4 Shop Items
-        v4List.forEach(item => {
-          if (item.id === 'robot-vac') return;
-          const pos = getV4ItemPos(item);
-          candidates.push({
-            objId: item.id,
-            tx: Math.max(0.85, Math.min(roomW - 0.85, pos.x + item.dx * 0.5 + 0.55)),
-            ty: Math.max(1.2, Math.min(roomD - 0.7, pos.y + item.dy * 0.5 + 0.55)),
-            lookX: pos.x + item.dx * 0.5,
-            lookY: pos.y + item.dy * 0.5,
-            icon: item.icon,
-            label: `體驗${item.name.slice(0, 6)}`,
-            popText: `${item.icon}好喜歡!`,
-            duration: 2400 + Math.random() * 800,
+            popText: '心情 +2',
+            duration: item.ms,
             rewardMood: true
           });
         });
@@ -1637,21 +1597,21 @@ function updateAutonomousCharacters(now, dt) {
             ty: Math.max(1.2, Math.min(roomD - 0.7, simState.player.y + Math.sin(offsetAngle) * 0.85)),
             lookX: simState.player.x,
             lookY: simState.player.y,
-            icon: '👋',
+            play: 'plain-chat',
             label: `與${simState.name}寒暄`,
-            popText: '💬+3',
-            duration: 2100,
+            popText: '社交 +2',
+            duration: 2600,
             rewardMood: true
           });
         }
 
         // 4. Empty room exploration points (always available so companion moves even in an empty room!)
         const inspectSpots = [
-          { tx: roomW * 0.5, ty: 1.4, lookX: roomW * 0.5, lookY: 0.1, icon: '📐', label: '巡視預埋軌道牆' },
-          { tx: 1.35, ty: 1.55, lookX: 1.2, lookY: 0.1, icon: '☀️', label: '欣賞窗外採光' },
-          { tx: roomW * 0.32, ty: roomD * 0.62, lookX: roomW * 0.5, lookY: roomD * 0.5, icon: '🔍', label: '構思客廳擺設' },
-          { tx: roomW * 0.72, ty: roomD * 0.58, lookX: roomW - 0.5, lookY: roomD * 0.58, icon: '💭', label: '規劃臥室動線' },
-          { tx: roomW * 0.5, ty: roomD * 0.68, lookX: simState.player.x, lookY: simState.player.y, icon: '😊', label: '期待新家具到來' }
+          { tx: roomW * 0.5, ty: 1.4, lookX: roomW * 0.5, lookY: 0.1, label: '巡視預埋軌道牆' },
+          { tx: 1.35, ty: 1.55, lookX: 1.2, lookY: 0.1, label: '欣賞窗外採光' },
+          { tx: roomW * 0.32, ty: roomD * 0.62, lookX: roomW * 0.5, lookY: roomD * 0.5, label: '構思客廳擺設' },
+          { tx: roomW * 0.72, ty: roomD * 0.58, lookX: roomW - 0.5, lookY: roomD * 0.58, label: '規劃臥室動線' },
+          { tx: roomW * 0.5, ty: roomD * 0.68, lookX: simState.player.x, lookY: simState.player.y, label: '期待新家具到來' }
         ];
         inspectSpots.forEach(s => candidates.push({ ...s, duration: 2200, rewardMood: false }));
 
@@ -1716,7 +1676,7 @@ function drawRoomIn3D(iso, cam, now, dt, dim, objs, companionCount) {
     grid: plan || Boolean(active) || simState.showGrid === true, calm, live: !document.hidden && !simState.paused,
     lived, objs, people, outlets: WALL_OUTLETS, doorGeo: getPartitionDoorSubbox, lift: id => (calm ? 0 : getSnapLift(id, now)),
     clash: active?.isColliding ? active.id : null, selected: active?.id || selectedObjectId, hovered: hoveredObject?.id,
-    cat: lived ? findCatSpot(objs, dim.w, dim.d, night) : null, vac: hasV4Item('robot-vac') ? robotVacState : null
+    itemState: simState.itemState, cat: lived ? findCatSpot(objs, dim.w, dim.d, night) : null, vac: hasV4Item('robot-vac') ? robotVacState : null
   });
 
   // 模組卡上軌道時的扣合波紋
@@ -2276,7 +2236,7 @@ function renderGameRoom(now = performance.now()) {
   // 6. Draw 3D Floating Label over Hovered Furniture
   if (hoveredObject && hoveredObject.id !== selectedObjectId && !takingShot) {
     const o = hoveredObject;
-    drawRoomPill(iso.project(o.x + o.dx / 2, o.y + o.dy / 2, o.dz + 0.35), objectName(o), '#2b3245');
+    drawRoomPill(iso.project(o.x + o.dx / 2, o.y + o.dy / 2, (o.z || 0) + o.dz + 0.35), `${objectName(o)}${ITEM_ACTIONS[o.id] ? `｜${ITEM_ACTIONS[o.id].label}` : ''}`, '#2b3245');
   }
 
   // 7. Idea A: X-Ray Mode Technical Callout Tags
@@ -2405,7 +2365,7 @@ const keyDirectionMap = {
 function getNearestSceneObject() {
   let best = null;
   let bestDist = 1.65;
-  getSceneObjects().forEach(obj => {
+  [...getSceneObjects(), ...getRoamers()].forEach(obj => {
     const dist = Math.hypot(simState.player.x - obj.ix, simState.player.y - obj.iy);
     if (dist < bestDist) {
       best = obj;
@@ -2660,6 +2620,63 @@ function getDoorwayGeom(wall) {
 
 // Multi-segment Waypoint Pathfinding across rooms and doorways
 function findRoomPath(startX, startY, destX, destY) {
+  const legs = findWallPath(startX, startY, destX, destY), path = [];
+  let x = startX, y = startY;
+  legs.forEach(p => { path.push(...walkAroundFurniture(x, y, p.x, p.y)); ({ x, y } = path[path.length - 1]); });
+  return path;
+}
+
+// 直線被家具擋住時，用 0.15 公尺的格子找一條繞過去的路；終點站不下就停在最近的空位
+function walkAroundFurniture(x0, y0, x1, y1) {
+  const { w, d } = getRoomDimensions(simState.profile?.area || 18), R = 0.26, S = 0.15;
+  const boxes = getAllPhysicalObstacles().filter(b => !String(b.id).endsWith('-leaf'));
+  const open = (x, y, r = R) => x > 0.58 && y > 0.58 && x < w - 0.58 && y < d - 0.68 && !boxes.some(b => Math.hypot(x - Math.max(b.x, Math.min(b.x + b.dx, x)), y - Math.max(b.y, Math.min(b.y + b.dy, y))) < r);
+  const clear = (ax, ay, bx, by) => {
+    const n = Math.ceil(Math.hypot(bx - ax, by - ay) / 0.05);
+    for (let i = 1; i <= n; i++) if (!open(ax + (bx - ax) * i / n, ay + (by - ay) * i / n, 0.23)) return false;
+    return true;
+  };
+  if (clear(x0, y0, x1, y1)) return [{ x: x1, y: y1 }];
+  const W = Math.ceil(w / S), H = Math.ceil(d / S), at = i => [(i % W) * S, Math.floor(i / W) * S];
+  const nearest = (x, y) => {
+    let best = -1, bd = Infinity;
+    for (let i = 0; i < W * H; i++) { const [a, b] = at(i), q = Math.hypot(a - x, b - y); if (q < bd && open(a, b)) { bd = q; best = i; } }
+    return best;
+  };
+  const from = nearest(x0, y0), to = nearest(x1, y1);
+  if (from < 0 || to < 0) return [{ x: x1, y: y1 }];
+  const cost = new Float32Array(W * H).fill(Infinity), prev = new Int32Array(W * H).fill(-1), [tx, ty] = at(to), todo = [[0, from]];
+  cost[from] = 0;
+  while (todo.length) {
+    let k = 0;
+    for (let i = 1; i < todo.length; i++) if (todo[i][0] < todo[k][0]) k = i;
+    const [, i] = todo.splice(k, 1)[0];
+    if (i === to) break;
+    for (let dy = -1; dy <= 1; dy++) for (let dx = -1; dx <= 1; dx++) {
+      const cx = i % W + dx, cy = Math.floor(i / W) + dy, j = cy * W + cx, c = cost[i] + Math.hypot(dx, dy);
+      if (!dx && !dy || cx < 0 || cy < 0 || cx >= W || cy >= H || c >= cost[j]) continue;
+      const [a, b] = at(j);
+      if (!open(a, b)) continue;
+      cost[j] = c; prev[j] = i; todo.push([c + Math.hypot(a - tx, b - ty) / S, j]);
+    }
+  }
+  if (to !== from && prev[to] < 0) return [{ x: x1, y: y1 }];
+  const cells = [];
+  for (let i = to; i >= 0; i = prev[i]) cells.unshift({ x: at(i)[0], y: at(i)[1] });
+  if (open(x1, y1, 0.23)) cells.push({ x: x1, y: y1 });
+  // 拉直：看得到的最遠一點就直接走過去
+  const out = [];
+  let x = x0, y = y0;
+  for (let i = 0; i < cells.length; i++) {
+    let j = cells.length - 1;
+    while (j > i && !clear(x, y, cells[j].x, cells[j].y)) j--;
+    out.push(cells[j]); ({ x, y } = cells[j]); i = j;
+  }
+  return out;
+}
+
+// 牆與隔間：從門口或牆的末端繞過去
+function findWallPath(startX, startY, destX, destY) {
   ensureV4State();
   const partitions = Array.isArray(simState.hardscape?.partitions) ? simState.hardscape.partitions : [];
   const { w: roomW, d: roomD } = getRoomDimensions(simState.profile?.area || 18);
@@ -2827,6 +2844,12 @@ function resolveWallCollisions(curX, curY, nextX, nextY, radius = 0.22, roomW, r
     }
     return null;
   };
+
+  // 家具被搬到人物身上時，讓人物可以走出來（牆和柱子不放行）
+  if (collidesWithObstacle(curX, curY)?.isFurniture) {
+    const inside = obstacles.filter(b => b.isFurniture && Math.hypot(curX - Math.max(b.x, Math.min(b.x + b.dx, curX)), curY - Math.max(b.y, Math.min(b.y + b.dy, curY))) < radius);
+    inside.forEach(b => obstacles.splice(obstacles.indexOf(b), 1));
+  }
 
   const totalDist = Math.hypot(resX - curX, resY - curY);
   const stepSize = Math.max(0.04, radius * 0.4);
@@ -3045,6 +3068,7 @@ function gameFrameLoop(now) { if (!window._roomObs && typeof IntersectionObserve
     simState.player.targetY = null;
     simState.player.waypoints = [];
     simState.player.pendingAction = null;
+    activeInteraction = null;
     const len = Math.hypot(vx, vy);
     const curRDim = getRoomDimensions(simState.profile?.area || 18);
     const targetX = simState.player.x + (vx / len) * speed * dt;
@@ -3084,7 +3108,12 @@ function gameFrameLoop(now) { if (!window._roomObs && typeof IntersectionObserve
           const act = simState.player.pendingAction;
           simState.player.pendingAction = null;
           executeSimAction(act.action, act.objId); window._frameSceneObjs = null; window._frameSceneObjs = getSceneObjects();
+        } else if (simState.player.idleItem && !simState.paused) {
+          const id = simState.player.idleItem;
+          activeInteraction = { objId: id, play: id, label: ITEM_ACTIONS[id].label, startAt: now, duration: ITEM_ACTIONS[id].ms };
+          lastPlayerInputAt = now + ITEM_ACTIONS[id].ms;
         }
+        simState.player.idleItem = null;
       }
     } else {
       const curRDim = getRoomDimensions(simState.profile?.area || 18);
@@ -3102,8 +3131,10 @@ function gameFrameLoop(now) { if (!window._roomObs && typeof IntersectionObserve
           simState.player.targetX = null;
           simState.player.targetY = null;
           simState.player.waypoints = [];
+          simState.player.pendingAction = null;
+          simState.player.idleItem = null;
           playSimSound('tap');
-          showRoomBanner('🛑 前方遇牆壁阻擋！如為隔間房門，請先點擊門扇開門。');
+          showRoomBanner('前面被擋住了，走不過去。如果是房門，先點門把它打開。');
         }
       } else {
         simState.player.x = moved.x;
@@ -3117,7 +3148,8 @@ function gameFrameLoop(now) { if (!window._roomObs && typeof IntersectionObserve
     const objs = getSceneObjects();
     if (objs.length > 0 && Math.random() < 0.65) {
       const pick = objs[Math.floor(Math.random() * objs.length)];
-      const path = findRoomPath(simState.player.x, simState.player.y, pick.ix, pick.iy);
+      simState.player.idleItem = ITEM_ACTIONS[pick.id] && pick.id !== 'bed' ? pick.id : null;
+      const spot = interactionSpot(pick), path = findRoomPath(simState.player.x, simState.player.y, spot.x, spot.y);
       simState.player.waypoints = path.slice(1);
       simState.player.targetX = path[0].x;
       simState.player.targetY = path[0].y;
@@ -3149,10 +3181,10 @@ function gameFrameLoop(now) { if (!window._roomObs && typeof IntersectionObserve
 
   // Autonomous Robot Vacuum patrolling floor (會在地上自動移動的掃地機器人，遇牆壁碰撞箱自動彈跳轉向)
   if (typeof hasV4Item === 'function' && hasV4Item('robot-vac') && typeof robotVacState === 'object') {
-    const rv = robotVacState;
+    const rv = robotVacState, called = activeInteraction?.objId === 'robot-vac';       // 被叫住時原地打轉
     const curRDim = getRoomDimensions(simState.profile?.area || 18);
-    const nX = rv.x + rv.vx * dt;
-    const nY = rv.y + rv.vy * dt;
+    const nX = rv.x + (called ? 0 : rv.vx * dt);
+    const nY = rv.y + (called ? 0 : rv.vy * dt);
     const moved = resolveWallCollisions(rv.x, rv.y, nX, nY, 0.18, curRDim.w, curRDim.d);
     if (moved.collided) {
       if (moved.slideAxis === 'x') {
@@ -3172,7 +3204,7 @@ function gameFrameLoop(now) { if (!window._roomObs && typeof IntersectionObserve
   const promptEl = document.getElementById('simInteractionPrompt');
   if (promptEl) {
     if (roomKeys.size > 0 || simState.player.targetX !== null) lastWalkAt = now;
-    const s = nearObj && now - lastWalkAt < 5000 ? `按 E 互動：${objectName(nearObj)}` : '';
+    const s = nearObj && now - lastWalkAt < 5000 ? `${matchMedia('(pointer: coarse)').matches ? '點家具可以' : '按 E '}${ITEM_ACTIONS[nearObj.id] ? `${ITEM_ACTIONS[nearObj.id].label}（${objectName(nearObj)}）` : `看看${objectName(nearObj)}`}` : '';
     if (promptEl.textContent !== s) promptEl.textContent = s;
   }
 
@@ -3180,7 +3212,7 @@ function gameFrameLoop(now) { if (!window._roomObs && typeof IntersectionObserve
     // 縮圖和房間共用同一個 WebGL 畫布，補完縮圖要重畫一次房間
     if (fillThumbs()) window._lastRoomIdleKey = null;
     const isIdle = simState.paused && roomKeys.size === 0 && simState.player.targetX === null && !draggingFloorObj && !draggingModule && !cameraDragging && Math.abs(targetYaw - currentYaw) < 0.001 && !activeInteraction && snapRings.length === 0 && snapDropEffects.length === 0 && dustParticles.length === 0 && floatingTexts.length === 0 && !pathCheckAnim && now >= trackPulseUntil && now >= renovShakeUntil && !roomView.settling && !(room3DOn && Room3D.busy(now));
-    const idleKey = isIdle ? `${roomCanvas.clientWidth}x${roomCanvas.clientHeight}:${roomView.zoom}:${document.getElementById('simGame').className}:${simState.stage}:${simState.minutes}:${simState.wallMode}:${simState.xrayMode}:${simState.showGrid}:${simState.showHitbox}:${selectedObjectId}:${hoveredObject?.id}:${hoveredSubpart}:${simState.profile?.area}:${simState.hardscape?.shape}:${simState.hardscape?.floorMat}:${simState.hardscape?.wallMat}:${simState.hardscape?.pillar}:${simState.hardscape?.blindsOpen}:${simState.hardscape?.blueprintMode}:${(simState.hardscape?.partitions || []).map(p => `${p.id}${p.x}${p.y}${p.length}${p.orient}${p.type}${p.doorOpen}${p.doorStyle}${p.doorPos}`).join(',')}:${Object.values(simState.dlcs || {}).join(',')}:${Object.values(simState.trackPos || {}).join(',')}:${(simState.furniture || []).join(',')}:${(simState.v4Items || []).join(',')}:${JSON.stringify(simState.v4Positions)}:${JSON.stringify(simState.rotatedItems)}` : '';
+    const idleKey = isIdle ? `${roomCanvas.clientWidth}x${roomCanvas.clientHeight}:${roomView.zoom}:${document.getElementById('simGame').className}:${simState.stage}:${simState.minutes}:${simState.wallMode}:${simState.xrayMode}:${simState.showGrid}:${simState.showHitbox}:${selectedObjectId}:${hoveredObject?.id}:${hoveredSubpart}:${simState.profile?.area}:${simState.hardscape?.shape}:${simState.hardscape?.floorMat}:${simState.hardscape?.wallMat}:${simState.hardscape?.pillar}:${simState.hardscape?.blindsOpen}:${simState.hardscape?.blueprintMode}:${(simState.hardscape?.partitions || []).map(p => `${p.id}${p.x}${p.y}${p.length}${p.orient}${p.type}${p.doorOpen}${p.doorStyle}${p.doorPos}`).join(',')}:${Object.values(simState.dlcs || {}).join(',')}:${Object.values(simState.trackPos || {}).join(',')}:${(simState.furniture || []).join(',')}:${(simState.v4Items || []).join(',')}:${JSON.stringify(simState.v4Positions)}:${JSON.stringify(simState.rotatedItems)}:${JSON.stringify(simState.itemState)}` : '';
     if (!isIdle || idleKey !== window._lastRoomIdleKey) {
       window._lastRoomIdleKey = idleKey;
       renderGameRoom(now);
@@ -3314,6 +3346,11 @@ function getCanvasMouse3D(event) {
     });
   }
 
+  getRoamers().forEach(o => {
+    const c = iso.project(o.x + o.dx / 2, o.y + o.dy / 2, o.z + o.dz / 2);
+    if (Math.hypot(sx - c.x, sy - c.y) < 24) { hit = o; hitSubpart = null; }
+  });
+
   return { sx, sy, hit, hitSubpart, floor: iso.unprojectFloor(sx, sy) };
 }
 
@@ -3438,8 +3475,9 @@ function fillObjInspector() {
         interactBtn.title = '點擊切換隔間門開關狀態';
       }
     } else {
-      interactBtn.textContent = '⚡ 互動';
-      interactBtn.title = '派遣角色走過去互動';
+      const item = getItemAction(obj);
+      interactBtn.textContent = item.label;
+      interactBtn.title = `讓${simState.name}走過去${item.label}`;
     }
   }
   const rotBtn = document.getElementById('btnInspectRotate');
@@ -3698,7 +3736,7 @@ document.getElementById('btnInspectInteract')?.addEventListener('click', () => {
     showRoomBanner(`🚪 已${pCfg.doorOpen ? '敞開隔間房門（便於走動）' : '闔上隔間房門（保留獨立隱私）'}！`);
     return;
   }
-  const act = simActions.find(a => a.id === obj.action) || simActions[0];
+  const act = getItemAction(obj);
   walkAndPerformAction(act, obj);
 });
 document.getElementById('btnInspectRotate')?.addEventListener('click', rotateSelectedObject);
@@ -4072,7 +4110,7 @@ roomCanvas.addEventListener('click', event => {
       renderV4Panels();
       return;
     }
-    const act = simActions.find(a => a.id === res.hit.action) || simActions[0];
+    const act = getItemAction(res.hit);
     walkAndPerformAction(act, res.hit);
   } else if (res.floor) {
     selectedObjectId = null;
@@ -4085,33 +4123,44 @@ roomCanvas.addEventListener('click', event => {
     simState.player.targetX = path[0].x;
     simState.player.targetY = path[0].y;
     simState.player.pendingAction = null;
+    activeInteraction = null;
     playSimSound('tap');
   }
 });
 
+// 走到哪裡互動：立體畫面用動作指定的站位，否則用家具正前方
+function interactionSpot(obj) {
+  const { w, d } = getRoomDimensions(simState.profile?.area || 18);
+  return use3DRoom() && Room3D.standAt(obj, getSceneObjects(), w, d) || { x: obj.ix, y: obj.iy };
+}
+
 function walkAndPerformAction(action, targetObj = null) {
-  const objs = getSceneObjects();
-  const obj = targetObj || objs.find(o => o.id === action.targetObj) || objs[0];
+  const objs = [...getSceneObjects(), ...getRoamers()];
+  // 快速行動：先找指定的家具，再找用途相同的，都沒有就在原地做
+  const obj = targetObj || objs.find(o => o.id === action.targetObj && ITEM_ACTIONS[o.id]?.kind === action.id) || objs.find(o => ITEM_ACTIONS[o.id]?.kind === action.id);
   if (!obj) {
     executeSimAction(action, null);
     return;
   }
+  if (!action.item && ITEM_ACTIONS[obj.id]?.kind === action.id) action = getItemAction(obj);
+  activeInteraction = null;
   lastPlayerInputAt = performance.now();
   const lookX = obj.x + obj.dx * 0.5;
   const lookY = obj.y + obj.dy * 0.5;
-  const dist = Math.hypot(simState.player.x - obj.ix, simState.player.y - obj.iy);
+  const spot = interactionSpot(obj);
+  const dist = Math.hypot(simState.player.x - spot.x, simState.player.y - spot.y);
   if (dist < 0.35) {
     simState.player.targetAngle = Math.atan2(lookY - simState.player.y, lookX - simState.player.x);
     executeSimAction(action, obj.id);
   } else {
-    const path = findRoomPath(simState.player.x, simState.player.y, obj.ix, obj.iy);
+    const path = findRoomPath(simState.player.x, simState.player.y, spot.x, spot.y);
     simState.player.waypoints = path.slice(1);
     simState.player.targetX = path[0].x;
     simState.player.targetY = path[0].y;
     simState.player.lookAtX = lookX;
     simState.player.lookAtY = lookY;
     simState.player.pendingAction = { action, objId: obj.id };
-    showSimMessage(`🚶 ${simState.name} 正前往「${obj.label}」準備執行「${action.label}」…`);
+    showSimMessage(`${simState.name}走向${objectName(obj)}，準備${action.label}。`);
   }
 }
 

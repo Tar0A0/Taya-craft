@@ -82,7 +82,8 @@
 
 ### 1. 3D 空間配置與生活模擬艙 (TAYA LIFE 3D)
 純前端打造的模擬市民 (The Sims) 風格空間模擬器，包含：
-- **純 Canvas 2.5D Isometric 渲染引擎**：自製等距立體投影 (`room-canvas.js`)，支援家具深度排序、光影材質渲染、碰撞體積 (Hitbox) 計算。
+- **立體房間**：以 Three.js (WebGL) 即時繪製 (`room3d*.js`)，名稱、提示與碰撞箱由 Canvas 2D 圖層疊加 (`room-canvas.js`)；瀏覽器不支援 WebGL 時改用原本的 Canvas 2.5D 繪圖。
+- **每件物品各自的互動**：39 件物品與橘貓各有專屬動作、道具、特效、音效與數值 (`item-actions.js`、`room3d-acts.js`)。
 - **模擬市民建造模式**：
   - ✂️ **剖面模式 (Cutaway)**：自動切除前方視角牆體，保留後牆與操作視野。
   - 🧱 **全牆模式 (Full)**：升起四面完整牆壁，檢視全封閉格局。
@@ -184,13 +185,19 @@ tayacraft-1.01/
 ├── css/
 │   ├── main.css               # 色彩與字體變數、導覽列、區段框架、頁尾
 │   ├── sections.css           # 標題畫面、主選單與各內容區段樣式
+│   ├── game.css               # 模擬器畫面內的介面樣式
 │   └── components.css         # 3D 模擬艙、HUD 儀表板、彈窗、滑桿等元件樣式
 ├── js/
 │   ├── interactions.js        # 核心業務邏輯：遊戲狀態機、生活數值、事件、估價單與導航
 │   ├── world.js               # 標題畫面：可轉動的 3D 房間、三個階段換裝模組 (WebGL)
 │   ├── world/                 # 三個房間的模型與烘焙光影 (由 art/ 產生)
-│   ├── room-canvas.js         # 2.5D Isometric 渲染核心、深度排序、3D 爆炸圖視圖
-│   └── vendor/                # 第三方精簡函式庫 (GSAP 3.15, ScrollTrigger)
+│   ├── item-actions.js        # 每件物品的互動內容、數值與音效
+│   ├── room-canvas.js         # 鏡頭、尋路、碰撞、標示圖層、3D 爆炸圖與 Canvas 備援繪圖
+│   ├── room3d.js              # 立體房間繪製、光影與互動演出 (WebGL)
+│   ├── room3d-acts.js         # 互動的姿勢、道具與特效
+│   ├── room3d-models.js       # 家具與人物模型
+│   ├── room3d-kit.js          # 模型的基本形狀工具
+│   └── vendor/                # 第三方精簡函式庫 (Three.js, GSAP 3.15, ScrollTrigger)
 ├── assets/
 │   ├── game/                  # 房間、模組、人物與場景圖示 (由 art/ 算圖)
 │   └── images/                # 照片、Before/After 對比圖
