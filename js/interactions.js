@@ -3115,21 +3115,56 @@ document.querySelectorAll('.sim-stage-btn').forEach(btn => {
   });
 });
 
-const sections = document.querySelectorAll('section[id]');
-const navAnchors = document.querySelectorAll('.nav-links a:not(.nav-cta-pill)');
+// Category navigation: highlight the current category, and list its items in the bar under the nav
+const chapterSections = [...document.querySelectorAll('section[data-chapter]')];
+const chapterNavItems = [...document.querySelectorAll('.nav-links > li[data-chapter]')];
+const chapterBar = document.getElementById('chapterBar');
+const chapterBarName = document.getElementById('chapterBarName');
+const chapterBarItems = document.getElementById('chapterBarItems');
+let currentChapter = null;
+let currentItem = null;
+
+function updateChapterNav() {
+  const line = nav.offsetHeight + 110; // just below the nav and category bar
+  let chapter = '';
+  chapterSections.forEach(sec => {
+    if (sec.getBoundingClientRect().top <= line) chapter = sec.dataset.chapter;
+  });
+  if (chapter !== currentChapter) {
+    currentChapter = chapter;
+    currentItem = null;
+    chapterBar.hidden = !chapter;
+    chapterBarItems.replaceChildren();
+    chapterNavItems.forEach(li => {
+      const on = li.dataset.chapter === chapter;
+      li.querySelector('a').classList.toggle('is-current', on);
+      if (!on) return;
+      chapterBarName.textContent = li.dataset.name;
+      li.querySelectorAll('.nav-sub a').forEach(a => chapterBarItems.append(a.cloneNode(true)));
+    });
+    chapterBarItems.scrollLeft = 0;
+  }
+  let active = null;
+  chapterBarItems.querySelectorAll('a').forEach(a => {
+    const target = document.querySelector(a.hash);
+    if (target && target.getBoundingClientRect().top <= line) active = a;
+  });
+  if (active !== currentItem) {
+    currentItem?.removeAttribute('aria-current');
+    active?.setAttribute('aria-current', 'true');
+    currentItem = active;
+    if (active) chapterBarItems.scrollLeft = active.offsetLeft - chapterBarItems.offsetLeft - 16;
+  }
+}
+
 window.addEventListener('scroll', () => {
   if (window._navScrollRaf) return;
   window._navScrollRaf = requestAnimationFrame(() => {
     window._navScrollRaf = 0;
-    let current = '';
-    sections.forEach(sec => {
-      if (window.scrollY >= sec.offsetTop - 140) current = sec.getAttribute('id');
-    });
-    navAnchors.forEach(a => {
-      a.classList.toggle('is-current', a.getAttribute('href') === '#' + current);
-    });
+    updateChapterNav();
   });
 }, { passive: true });
+updateChapterNav();
 
 // ─── 9. PONYTAIL SELF-CHECK INVARIANT VERIFICATION ───
 function runSelfCheck() {
