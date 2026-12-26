@@ -998,7 +998,7 @@ function draw3DFurnitureObject(iso, obj, now, isNight) {
         ? '✨ 穿透拱門'
         : (isOpen ? '🚪 點擊門扇：關門' : '🚪 點擊門扇：開門');
       roomCtx.save();
-      roomCtx.font = '700 11px "Noto Sans TC", sans-serif';
+      roomCtx.font = '700 11px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
       const tw = roomCtx.measureText(badgeText).width;
       const bw = tw + 16, bh = 22;
       roomCtx.fillStyle = isDoorHovered ? 'rgba(6, 95, 70, 0.94)' : 'rgba(15, 23, 42, 0.86)';
@@ -1375,7 +1375,7 @@ function draw3DCharacter(iso, px, py, now, isMainPlayer = true, compAgent = null
     const actObj = isMainPlayer ? simActions.find(a => a.id === actState.actionId) : null;
     const icon = actState.icon || (actObj ? actObj.icon : '⚡');
     const bx = headPt.x, by = headPt.y - 24;
-    roomCtx.fillStyle = 'rgba(255, 254, 250, 0.95)';
+    roomCtx.fillStyle = 'rgba(255, 255, 255, 0.95)';
     roomCtx.beginPath();
     roomCtx.arc(bx, by, 17, 0, Math.PI * 2);
     roomCtx.fill();
@@ -1394,7 +1394,7 @@ function draw3DCharacter(iso, px, py, now, isMainPlayer = true, compAgent = null
     roomCtx.fillText(icon, bx, by + 1);
 
     if (actState.label) {
-      roomCtx.font = '700 10.5px "Noto Sans TC", sans-serif';
+      roomCtx.font = '700 10.5px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
       const lw = roomCtx.measureText(actState.label).width + 12;
       roomCtx.fillStyle = isMainPlayer ? 'rgba(82, 116, 100, 0.92)' : 'rgba(180, 83, 9, 0.9)';
       roomCtx.beginPath();
@@ -1404,7 +1404,7 @@ function draw3DCharacter(iso, px, py, now, isMainPlayer = true, compAgent = null
       roomCtx.fillText(actState.label, bx, by - 27);
     }
   } else {
-    roomCtx.font = '700 11px "Noto Sans TC", sans-serif';
+    roomCtx.font = '700 11px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
     roomCtx.textAlign = 'center';
     const tagText = ageProfile.title;
     const tw = roomCtx.measureText(tagText).width + 12;
@@ -1629,8 +1629,8 @@ function renderGameRoom(now = performance.now()) {
     bgGrad.addColorStop(0.55, '#a8674a');
     bgGrad.addColorStop(1, '#5c3a2c');
   } else {
-    bgGrad.addColorStop(0, '#f4efe5');
-    bgGrad.addColorStop(1, '#e2d8c6');
+    bgGrad.addColorStop(0, '#eef2f3');
+    bgGrad.addColorStop(1, '#d3dbdd');
   }
   roomCtx.fillStyle = bgGrad;
   roomCtx.fillRect(0, 0, W, H);
@@ -1897,7 +1897,7 @@ function renderGameRoom(now = performance.now()) {
     if (isCollidingNow) {
       const topPt = iso.project(activeInspectObj.x + activeInspectObj.dx * 0.5, activeInspectObj.y + activeInspectObj.dy * 0.5, 0.85);
       roomCtx.save();
-      roomCtx.font = '700 11px "Noto Sans TC", sans-serif';
+      roomCtx.font = '700 11px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
       roomCtx.fillStyle = '#ef4444';
       roomCtx.textAlign = 'center';
       roomCtx.fillText('⚠️ 碰撞衝突：已貼齊鄰近模組/結構邊界', topPt.x, topPt.y);
@@ -2090,15 +2090,15 @@ function renderGameRoom(now = performance.now()) {
       hoveredObject.dz + 0.35
     );
     roomCtx.save();
-    roomCtx.font = '700 12px "Noto Sans TC", sans-serif';
+    roomCtx.font = '700 12px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
     roomCtx.textAlign = 'center';
     const label = `🖱️ ${hoveredObject.label}`;
     const w = roomCtx.measureText(label).width + 18;
-    roomCtx.fillStyle = 'rgba(152, 99, 63, 0.94)';
+    roomCtx.fillStyle = 'rgba(30, 91, 75, 0.95)';
     roomCtx.beginPath();
     roomCtx.roundRect(pt.x - w / 2, pt.y - 22, w, 24, 8);
     roomCtx.fill();
-    roomCtx.fillStyle = '#fffefa';
+    roomCtx.fillStyle = '#ffffff';
     roomCtx.fillText(label, pt.x, pt.y - 6);
     roomCtx.restore();
   }
@@ -2113,7 +2113,7 @@ function renderGameRoom(now = performance.now()) {
     xTags.forEach(t => {
       const pt = iso.project(Math.min(t.x, roomW - 0.8), t.y, t.z);
       roomCtx.save();
-      roomCtx.font = '700 10.5px "Noto Sans TC", sans-serif';
+      roomCtx.font = '700 10.5px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
       const w = roomCtx.measureText(t.text).width + 14;
       roomCtx.fillStyle = t.col;
       roomCtx.beginPath();
@@ -2135,7 +2135,7 @@ function renderGameRoom(now = performance.now()) {
       1.85
     );
     roomCtx.save();
-    roomCtx.font = '800 12px "Noto Sans TC", sans-serif';
+    roomCtx.font = '800 12px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
     const txt = `↔️ 軌道滑移定位：${val.toFixed(1)}m (放開即自動咬合鎖定)`;
     const w = roomCtx.measureText(txt).width + 18;
     roomCtx.fillStyle = '#0284c7';
@@ -2176,7 +2176,7 @@ function renderGameRoom(now = performance.now()) {
     roomCtx.globalAlpha = t < 0.7 ? 1 : Math.max(0, 1 - (t - 0.7) / 0.3);
     roomCtx.translate(pt.x, pt.y);
     roomCtx.scale(pop, pop);
-    roomCtx.font = '800 13px "Noto Sans TC", sans-serif';
+    roomCtx.font = '800 13px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
     roomCtx.textAlign = 'center';
     roomCtx.lineJoin = 'round';
     roomCtx.strokeStyle = 'rgba(36, 28, 20, 0.85)';
@@ -2844,7 +2844,7 @@ function draw3DHitbox(iso, box, opts = {}) {
   // Label badge
   if (opts.showBadge && opts.label) {
     const topCenter = iso.project(box.x + box.dx * 0.5, box.y + box.dy * 0.5, z + dz + 0.16);
-    roomCtx.font = '700 10.5px "Inter", "Noto Sans TC", sans-serif';
+    roomCtx.font = '700 10.5px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
     const text = opts.label;
     const tw = roomCtx.measureText(text).width;
     const bw = tw + 14, bh = 20;
@@ -4265,6 +4265,8 @@ const snapCtx = snapCanvas ? snapCanvas.getContext('2d') : null;
 let snapCurrentMod = 'work';
 let snapExploded = false;
 const snapAnimState = { progress: 1, yaw: 0.68 }; // Driven by GSAP tweens!
+// The model only redraws on change, so redraw once the web font for its labels is ready
+document.fonts?.ready.then(() => { window._lastSnapHash = null; });
 let snapDragging = false;
 let snapDragStartX = 0;
 
@@ -4309,21 +4311,25 @@ const snapModulesData = {
 
 function renderSnap3DModel() { if (!window._snapObs && typeof IntersectionObserver !== 'undefined' && snapCanvas) { window._snapVis = true; (window._snapObs = new IntersectionObserver(e => { window._snapVis = e[0].isIntersecting; })).observe(snapCanvas); } if (window._snapVis === false) { requestAnimationFrame(renderSnap3DModel); return; } const sh = `${snapCurrentMod}:${snapAnimState.yaw.toFixed(4)}:${snapAnimState.progress.toFixed(4)}`; if (sh === window._lastSnapHash) { requestAnimationFrame(renderSnap3DModel); return; } window._lastSnapHash = sh;
   if (!snapCtx || !snapCanvas) return;
-  const W = snapCanvas.width;
-  const H = snapCanvas.height;
+  // Backing store is 2x the logical size so the model stays sharp on high-density screens
+  const W = snapCanvas.width / 2;
+  const H = snapCanvas.height / 2;
+  snapCtx.setTransform(2, 0, 0, 2, 0, 0);
   snapCtx.clearRect(0, 0, W, H);
 
-  const iso = createIsoProjector(snapCtx, {
-    yaw: snapAnimState.yaw,
-    pitch: 0.52,
-    scale: 68,
-    cx: 2.2,
-    cy: 2.0,
-    ox: W * 0.48,
-    oy: H * 0.62
-  });
-
   const gap = (1 - snapAnimState.progress) * 0.95;
+
+  // Fit the whole assembly in the frame at any rotation or explosion distance
+  const view = { yaw: snapAnimState.yaw, pitch: 0.52, scale: 1, cx: 2.2, cy: 2.0, ox: 0, oy: 0 };
+  const probe = createIsoProjector(snapCtx, view);
+  const depth = 2.4 + gap * 2.9;
+  const corners = [0.6, 3.8].flatMap(x => [0.2, depth].flatMap(y => [0, 2.55].map(z => probe.project(x, y, z))));
+  const xs = corners.map(p => p.x), ys = corners.map(p => p.y);
+  const minX = Math.min(...xs), maxX = Math.max(...xs), minY = Math.min(...ys), maxY = Math.max(...ys);
+  view.scale = Math.min(84, (W - 70) / (maxX - minX), (H - 36) / (maxY - minY));
+  view.ox = W / 2 - view.scale * (minX + maxX) / 2;
+  view.oy = H / 2 - view.scale * (minY + maxY) / 2;
+  const iso = createIsoProjector(snapCtx, view);
 
   // LAYER 01: 3D Structural Wall & Studs
   const yL1 = 0.2;
@@ -4372,7 +4378,7 @@ function renderSnap3DModel() { if (!window._snapObs && typeof IntersectionObserv
   if (gap > 0.08) {
     snapCtx.save();
     snapCtx.setLineDash([5, 4]);
-    snapCtx.strokeStyle = '#98633f';
+    snapCtx.strokeStyle = '#1e5b4b';
     snapCtx.lineWidth = 1.5;
     [1.25, 3.0].forEach(gx => {
       const p1 = iso.project(gx, yL1 + 0.28, 1.1);
@@ -4391,10 +4397,13 @@ function renderSnap3DModel() { if (!window._snapObs && typeof IntersectionObserv
     { label: 'L03 自鎖卡扣', x: 2.95, y: yL3 + 0.1, z: 1.42, col: '#d97706' },
     { label: 'L04 3D DLC 模組', x: 2.1, y: yL4 + 0.5, z: 1.85, col: '#527464' }
   ];
+  // Keep labels from covering each other
+  callouts.forEach(c => { const p = iso.project(c.x, c.y, c.z); c.px = p.x; c.py = Math.max(14, p.y); });
+  callouts.sort((a, b) => a.py - b.py).forEach((c, i, all) => { if (i) c.py = Math.max(c.py, all[i - 1].py + 24); });
   callouts.forEach(c => {
-    const pt = iso.project(c.x, c.y, c.z);
+    const pt = { x: c.px, y: c.py };
     snapCtx.save();
-    snapCtx.font = '700 11px "Inter", "Noto Sans TC", sans-serif';
+    snapCtx.font = '700 11px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
     const w = snapCtx.measureText(c.label).width + 12;
     snapCtx.fillStyle = c.col;
     snapCtx.beginPath();

@@ -1607,7 +1607,7 @@ function renderV4Panels() {
   const scenBadge = document.getElementById('scenarioStatusBadge');
   if (scenBadge) {
     scenBadge.textContent = allDone ? '🎉 委託達標！' : '進行中';
-    scenBadge.style.color = allDone ? 'var(--green)' : 'var(--amber)';
+    scenBadge.style.color = allDone ? 'var(--green)' : 'var(--brand)';
   }
 
   // C. Hardscape & MEP Status
@@ -1733,7 +1733,7 @@ function renderV4Panels() {
   }
   if (mepBadge) {
     mepBadge.textContent = mep.ok ? '⚡ 供電完美' : `⚠️ 扣減 ${mep.penalty} 分`;
-    mepBadge.style.color = mep.ok ? 'var(--teal)' : 'var(--amber-dark)';
+    mepBadge.style.color = mep.ok ? 'var(--steel)' : 'var(--brand-dark)';
   }
   const racewayBtn = document.getElementById('btnBuyCableRaceway');
   if (racewayBtn) {
@@ -2475,8 +2475,8 @@ function openQuoteModal() {
     box.innerHTML = `
       <div style="display:flex; justify-content:space-between; flex-wrap:wrap; gap:0.5rem; margin-bottom:0.65rem; font-size:0.8rem; color:var(--text-secondary);">
         <span>📐 <strong>格局規模：</strong>${simState.profile.area} 坪 (${simState.hardscape.shape === 'lshape' ? 'L型畸零格局' : simState.hardscape.shape === 'balcony' ? '陽台外推格局' : '標準矩形'})</span>
-        <span>🏆 <strong>空間綜合評分：</strong><strong style="color:var(--teal);">${getSpaceScore()} 分</strong></span>
-        <span>✨ <strong>觸發 Combo：</strong><strong style="color:var(--amber);">${comboStr}</strong></span>
+        <span>🏆 <strong>空間綜合評分：</strong><strong style="color:var(--steel);">${getSpaceScore()} 分</strong></span>
+        <span>✨ <strong>觸發 Combo：</strong><strong style="color:var(--brand);">${comboStr}</strong></span>
       </div>
       <table class="sim-quote-table">
         <thead>
@@ -2488,7 +2488,7 @@ function openQuoteModal() {
       </table>
       <div style="display:flex; justify-content:space-between; align-items:center; padding:0.65rem 0.85rem; background:var(--surface); border-radius:10px; font-size:0.85rem;">
         <span>🌱 <strong>ESG 循環減碳貢獻：</strong>累計減碳 ${simState.esgScore || 30} kg CO₂e</span>
-        <strong style="font-size:1.05rem; color:var(--amber);">🧾 裝潢配置總估值：§ ${totalSpent}（剩餘可用預算 § ${simState.money}）</strong>
+        <strong style="font-size:1.05rem; color:var(--brand);">🧾 裝潢配置總估值：§ ${totalSpent}（剩餘可用預算 § ${simState.money}）</strong>
       </div>
     `;
   }
@@ -2708,7 +2708,7 @@ function renderSimDockShelf(cat = currentDockCat, query = currentDockSearch) {
       priceBadgeText = pCfg.doorOpen ? '🚪 門已開 (點擊關門)' : '🔒 門已關 (點擊開門)';
       priceBadgeStyle = pCfg.doorOpen
         ? 'color:var(--green-dark); background:var(--green-bg); border-color:var(--green); font-size:0.62rem; font-weight:800;'
-        : 'color:var(--amber-dark); background:var(--amber-bg); border-color:var(--amber-border); font-size:0.62rem; font-weight:800;';
+        : 'color:var(--brand-dark); background:var(--brand-bg); border-color:var(--brand-border); font-size:0.62rem; font-weight:800;';
     }
 
     card.title = `${item.name}\n${item.desc}\n${placed ? (isDoorPartition ? '（點擊直接切換開門／關門，並可拖曳移位或按 R 旋轉）' : '（已放置於房間，點擊選取）') : `（點擊購買 §${item.price} 並放置）`}`;
@@ -2891,7 +2891,7 @@ function updateLifecycleCalc() {
   const savingsPct = (Math.abs(savings) / tradTotal * 100).toFixed(1);
   const savingsText = amount => savings === 0
     ? '兩方案在此期間的累計支出相同'
-    : `${savings > 0 ? '⚡ 累計少支出' : '初期多支出'} NT$ ${Math.abs(Math.round(amount)).toLocaleString()}（約 ${savingsPct}%）`;
+    : `${savings > 0 ? '累計少支出' : '初期多支出'} NT$ ${Math.abs(Math.round(amount)).toLocaleString()}（約 ${savingsPct}%）`;
 
   document.getElementById('calcTradRenovations').textContent = upgrades ? `1 次初裝＋${upgrades} 次全面翻修` : '1 次初裝';
   document.getElementById('calcTayaRenovations').textContent = upgrades ? `1 次初裝＋${upgrades} 次模組升級` : '1 次初裝';
@@ -3056,122 +3056,13 @@ mm.add(
       }
     });
 
-    // 6. DLC Progress Bars using GPU-composited scaleX
-    document.querySelectorAll('.dlc-progress .bar').forEach(bar => {
-      const targetScale = (parseFloat(bar.dataset.width) || 100) / 100;
-      gsap.set(bar, { width: '100%', transformOrigin: 'left center', scaleX: canAnimate ? 0 : targetScale });
-    });
-    if (canAnimate) {
-      ScrollTrigger.create({
-        trigger: '.dlc-grid',
-        start: 'top 82%',
-        once: true,
-        onEnter: () => {
-          document.querySelectorAll('.dlc-progress .bar').forEach(bar => {
-            const targetScale = (parseFloat(bar.dataset.width) || 100) / 100;
-            gsap.to(bar, { scaleX: targetScale, duration: 1.2, ease: "power3.out" });
-          });
-        }
-      });
-    }
-
-    // 9. Benefit Stat Counters with GSAP snap (instant fallback under reduceMotion)
-    document.querySelectorAll('.counter').forEach(counter => {
-      const target = parseInt(counter.dataset.target, 10);
-      if (!canAnimate) {
-        counter.textContent = target;
-        return;
-      }
-      ScrollTrigger.create({
-        trigger: counter,
-        start: 'top 86%',
-        once: true,
-        onEnter: () => {
-          gsap.to(counter, {
-            innerText: target,
-            duration: 1.6,
-            ease: "power2.out",
-            snap: { innerText: 1 },
-            onUpdate: () => { counter.textContent = Math.round(parseFloat(counter.textContent)); }
-          });
-        }
-      });
-    });
-
     if (!canAnimate) return;
 
-    // 1. Hero Timeline with position parameters ("<0.12") instead of manual delays
-    const heroTl = gsap.timeline({ defaults: { ease: "power3.out", duration: 0.72 } });
-    heroTl
-      .from('.hero-badge', { y: 20, autoAlpha: 0 }, 0.1)
-      .from('.hero h1', { y: 30, autoAlpha: 0, duration: 0.85 }, "<0.12")
-      .from('.hero-chinese', { y: 20, autoAlpha: 0 }, "<0.14")
-      .from('.hero-tagline', { y: 20, autoAlpha: 0 }, "<0.12")
-      .from('.hero-sub', { y: 16, autoAlpha: 0 }, "<0.1")
-      .from('.hero-cta-group', { y: 16, autoAlpha: 0 }, "<0.1")
-      .from('.hero-spec-strip .hero-spec-item', { y: 14, autoAlpha: 0, stagger: 0.08 }, "<0.12")
-      .from('.hero-showcase-card', { x: 28, autoAlpha: 0, duration: 0.9 }, 0.22);
-
-    // 2. Subtle Hero Showcase Image Parallax Scrub
-    gsap.to('#heroBgImg', {
-      yPercent: 6,
-      scale: 1.05,
-      ease: "none",
-      scrollTrigger: { trigger: '.hero', start: 'top top', end: 'bottom top', scrub: 1 }
-    });
-
-    // 3. Section headers reveal as one unit (one calm motion per section, not per element)
-    gsap.utils.toArray('.section-header-split').forEach(el => {
-      gsap.from(el.children, {
-        y: 24,
-        autoAlpha: 0,
-        duration: 0.7,
-        stagger: 0.12,
-        ease: "power3.out",
-        scrollTrigger: { trigger: el, start: 'top 85%', once: true }
-      });
-    });
-
-    // 3b. Game console settles into place once, like a module locking onto the track
-    gsap.from('.sim-game', {
-      y: 40, scale: 0.98, autoAlpha: 0, duration: 0.9, ease: "power3.out",
-      scrollTrigger: { trigger: '.sim-game', start: 'top 85%', once: true }
-    });
-
-    // 3c. Hero showcase gently tilts toward the pointer (user-driven motion, fine pointers only)
-    const showcase = document.querySelector('.hero-showcase-card');
-    if (showcase && window.matchMedia('(pointer: fine)').matches) {
-      gsap.set(showcase, { transformPerspective: 900 });
-      const rotX = gsap.quickTo(showcase, 'rotationX', { duration: 0.6, ease: "power3.out" });
-      const rotY = gsap.quickTo(showcase, 'rotationY', { duration: 0.6, ease: "power3.out" });
-      showcase.addEventListener('pointermove', e => {
-        const r = showcase.getBoundingClientRect();
-        rotY(gsap.utils.mapRange(0, r.width, -4, 4, e.clientX - r.left));
-        rotX(gsap.utils.mapRange(0, r.height, 3, -3, e.clientY - r.top));
-      });
-      showcase.addEventListener('pointerleave', () => { rotX(0); rotY(0); });
-    }
-
-    // 4. ScrollTrigger.batch() for all grid cards (high performance, zero layout thrashing, safe fromTo with clearProps)
-    ScrollTrigger.batch('.dlc-card, .pain-card, .arch-card, .benefit-card, .step-box', {
-      interval: 0.08,
-      batchMax: 4,
-      start: 'top 88%',
-      once: true,
-      onEnter: batch => {
-        gsap.fromTo(batch,
-          { y: 32, autoAlpha: 0 },
-          {
-            y: 0,
-            autoAlpha: 1,
-            stagger: 0.08,
-            duration: 0.55,
-            ease: "power2.out",
-            clearProps: "all"
-          }
-        );
-      }
-    });
+    // Hero: the three room modules slide in along the aluminium rail, then drop onto it.
+    // This is the page's only entrance animation.
+    gsap.timeline({ delay: 0.15 })
+      .from('.hero-module', { x: () => window.innerWidth * 0.35, y: -10, autoAlpha: 0, duration: 0.8, ease: 'power3.out', stagger: 0.14 })
+      .to('.hero-module', { y: 0, duration: 0.22, ease: 'power2.in', stagger: 0.14, clearProps: 'transform,opacity,visibility' }, 0.62);
   }
 );
 

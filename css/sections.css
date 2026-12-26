@@ -1,0 +1,573 @@
+/* TAYACRAFT: page sections (everything except the simulator and the guided tour) */
+
+/* Buttons */
+.hero-cta-tour,
+.hero-cta,
+.concept-to-game-btn,
+.insight-to-game-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+  min-height: 48px;
+  padding: 0.6rem 1.4rem;
+  border: 1.5px solid var(--brand);
+  border-radius: var(--radius-control);
+  font: 700 1rem/1.4 var(--font-sans);
+  text-decoration: none;
+  cursor: pointer;
+}
+
+.hero-cta-tour,
+.insight-to-game-btn,
+.btn-sync-calc-sim { background: var(--brand); color: #fff; }
+
+.hero-cta-tour:hover,
+.insight-to-game-btn:hover,
+.btn-sync-calc-sim:hover { background: var(--brand-dark); }
+
+.hero-cta:not(.btn-sync-calc-sim) { background: #fff; color: var(--brand); }
+
+.hero-cta:not(.btn-sync-calc-sim):hover { background: var(--brand-bg); }
+
+/* Segmented choices share one look */
+.age-tab,
+.ba-quick-btn,
+.calc-btn,
+.snap-view-btn {
+  min-height: 44px;
+  padding: 0.4rem 1rem;
+  border: 1px solid var(--alu);
+  border-radius: var(--radius-control);
+  background: #fff;
+  color: var(--text-secondary);
+  font: 600 0.95rem/1.4 var(--font-sans);
+  cursor: pointer;
+}
+
+.age-tab:hover,
+.ba-quick-btn:hover,
+.calc-btn:hover,
+.snap-view-btn:hover { border-color: var(--brand); color: var(--brand); }
+
+.age-tab.active,
+.ba-quick-btn.active,
+.calc-btn.active,
+.snap-view-btn.active { background: var(--brand); border-color: var(--brand); color: #fff; }
+
+/* ── Hero: life-stage rooms hung on one aluminium rail ── */
+.hero {
+  --rail-top: calc(var(--nav-height) + clamp(2.75rem, 11vh, 7rem));
+  --rail-h: 30px;
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(#fafbfb, #e9edee);
+  padding: var(--rail-top) clamp(1.15rem, 3vw, 2rem) clamp(3rem, 7vh, 5rem);
+}
+
+.hero-rail,
+.hero-modules::before {
+  height: var(--rail-h);
+  /* extruded profile: top lip, groove, lower lip */
+  background: linear-gradient(
+    #f4f6f7 0 2px, #c9d0d3 2px 9px, #aab3b7 9px 10px,
+    #7e898e 10px 12px, #929ca1 12px 18px, #dfe4e6 18px 20px,
+    #c3cacd 20px 28px, #98a2a7 28px 30px);
+  box-shadow: 0 7px 10px -4px rgba(28, 43, 51, 0.28);
+}
+
+.hero-rail { position: absolute; inset: var(--rail-top) 0 auto; }
+
+.hero-rail-mark {
+  position: absolute;
+  left: max(clamp(1.15rem, 3vw, 2rem), calc((100vw - 1200px) / 2));
+  top: 20px;
+  font-size: 7px;
+  line-height: 8px;
+  font-weight: 700;
+  color: #4e5b61;
+}
+
+.hero-content {
+  position: relative;
+  max-width: 1200px;
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.15fr);
+  gap: clamp(2rem, 4vw, 4rem);
+}
+
+.hero-copy-col { padding-top: calc(var(--rail-h) + clamp(2.5rem, 7vh, 4.75rem)); }
+
+.hero h1 { font-size: clamp(1.75rem, 3.35vw, 3rem); font-weight: 900; line-height: 1.32; }
+
+.hero-sub { margin: 1.4rem 0 2rem; max-width: 33em; color: var(--text-secondary); font-size: 1.08rem; }
+
+.hero-cta-group { display: flex; flex-wrap: wrap; gap: 0.75rem; }
+
+.hero-facts { display: flex; flex-wrap: wrap; gap: 1rem 2.5rem; margin-top: 2.25rem; }
+
+.hero-facts dt { color: var(--text-muted); font-size: 0.92rem; }
+
+.hero-facts dd { font-size: 1.2rem; font-weight: 800; }
+
+.hero-facts small { margin-left: 0.5rem; color: var(--text-muted); font-size: 0.85rem; font-weight: 500; }
+
+.hero-modules { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(0.5rem, 1.2vw, 1rem); }
+
+.hero-module {
+  --stage: var(--work);
+  position: relative;
+  display: block;
+  align-self: start;
+  padding: calc(var(--rail-h) + 14px) 0 0;
+  border: 0;
+  background: none;
+  color: var(--text-primary);
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+
+.hero-module.is-family { --stage: var(--family); }
+
+.hero-module.is-life { --stage: var(--life); }
+
+/* the two hooks that clip over the rail */
+.hero-module::before,
+.hero-module::after {
+  content: '';
+  position: absolute;
+  top: -5px;
+  width: 20px;
+  height: calc(var(--rail-h) + 24px);
+  border-radius: 4px 4px 2px 2px;
+  background: linear-gradient(90deg, #5d6a70, #87939a 35%, #6b787e);
+  box-shadow: 0 3px 5px rgba(28, 43, 51, 0.3);
+}
+
+.hero-module::before { left: 16%; }
+
+.hero-module::after { right: 16%; }
+
+.module-photo {
+  display: block;
+  aspect-ratio: 322 / 600;
+  border-top: 8px solid var(--stage);
+  border-radius: 4px;
+  background: #ecebea url('../assets/images/image3.jpeg') 0 50% / 308% auto no-repeat;
+  box-shadow: 0 14px 26px -10px rgba(28, 43, 51, 0.35);
+  transition: box-shadow 0.2s;
+}
+
+.is-family .module-photo { background-position: 50% 50%; }
+
+.is-life .module-photo { background-position: 100% 50%; }
+
+.module-age,
+.module-name,
+.module-dlc { display: block; }
+
+.module-age { margin-top: 0.9rem; font-size: 1.2rem; font-weight: 800; line-height: 1.4; }
+
+.module-name { font-size: 1rem; line-height: 1.5; }
+
+.module-dlc { color: var(--stage); font-size: 0.9rem; font-weight: 700; }
+
+.hero-module:hover .module-photo { box-shadow: 0 0 0 3px var(--stage), 0 14px 26px -10px rgba(28, 43, 51, 0.35); }
+
+.hero-module:hover .module-age { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 5px; }
+
+/* ── Concept ── */
+.dlc-grid,
+.benefits-grid,
+.pain-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: clamp(1.5rem, 4vw, 3.5rem); }
+
+.dlc-card { --stage: var(--work); display: flex; flex-direction: column; align-items: flex-start; padding-top: 1.4rem; border-top: 8px solid var(--stage); }
+
+.dlc-card.teal { --stage: var(--family); }
+
+.dlc-card.green { --stage: var(--life); }
+
+.dlc-name { color: var(--stage); font-size: 1.6rem; font-weight: 900; }
+
+.dlc-age { font-weight: 700; }
+
+.dlc-label { color: var(--text-muted); font-size: 0.95rem; }
+
+.dlc-modules { list-style: none; width: 100%; margin: 1.1rem 0 1.5rem; }
+
+.dlc-modules li { padding: 0.65rem 0; border-top: 1px solid var(--card-border); color: var(--text-secondary); }
+
+.concept-to-game-btn { margin-top: auto; border-color: var(--stage); background: transparent; color: var(--stage); }
+
+.concept-to-game-btn:hover { background: var(--stage); color: #fff; }
+
+.vr-feature,
+.track-system,
+.circular-economy { display: grid; grid-template-columns: 1.15fr 1fr; gap: clamp(1.5rem, 5vw, 4.5rem); align-items: center; }
+
+.vr-feature,
+.circular-economy { margin-top: clamp(3.5rem, 7vw, 6rem); }
+
+.vr-feature img,
+.track-system img,
+.circular-economy img,
+.insight-image img { display: block; width: 100%; border-radius: var(--radius-sm); }
+
+.vr-text h3,
+.track-info h3,
+.circular-info h3,
+.blueprint-title,
+.snap-sim-header h3,
+.calc-header h3,
+.ba-compare-title { font-size: clamp(1.35rem, 2.3vw, 1.75rem); font-weight: 800; }
+
+.vr-text p,
+.track-info p,
+.circular-info p { margin-top: 0.9rem; color: var(--text-secondary); }
+
+/* ── Insight ── */
+.insight-layout { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(1.5rem, 4vw, 3.5rem); align-items: center; }
+
+.age-tabs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 0.5rem; margin-bottom: 1.75rem; }
+
+.age-tab { padding-inline: 0.4rem; }
+
+.age-panel { display: none; }
+
+.age-panel.active { display: block; }
+
+.age-panel h4 { font-size: 1.5rem; font-weight: 800; margin-bottom: 1rem; }
+
+.insight-compare-grid { display: grid; gap: 1.25rem; }
+
+.insight-compare-grid h5 { font-size: 1rem; font-weight: 700; margin-bottom: 0.35rem; }
+
+.pain-points h5 { color: var(--danger); }
+
+.solution-points h5 { color: var(--brand); }
+
+.pain-list,
+.solution-list { list-style: none; display: grid; gap: 0.25rem; }
+
+.pain-list li,
+.solution-list li { position: relative; padding-left: 1.4rem; color: var(--text-secondary); }
+
+.pain-list li::before,
+.solution-list li::before { position: absolute; left: 0; font-weight: 700; }
+
+.pain-list li::before { content: '✕'; color: var(--danger); font-size: 0.8em; top: 0.15em; }
+
+.solution-list li::before { content: '✓'; color: var(--brand); }
+
+.insight-action-bar { display: grid; justify-items: start; gap: 0.75rem; margin-top: 1.5rem; }
+
+.insight-action-hint { color: var(--text-secondary); font-size: 0.95rem; }
+
+.insight-quote,
+.core-problem { margin-top: clamp(3rem, 6vw, 5rem); }
+
+.insight-quote p,
+.core-problem p { font-size: clamp(1.3rem, 2.8vw, 2.1rem); font-weight: 800; line-height: 1.5; text-wrap: balance; }
+
+/* ── Problem: before / after ── */
+.ba-compare-header { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 1rem 2rem; margin-bottom: 1.25rem; }
+
+.ba-compare-hint { color: var(--text-secondary); }
+
+.ba-quick-btns { display: flex; gap: 0.5rem; }
+
+.ba-slider-viewport { position: relative; aspect-ratio: 16 / 8.6; border-radius: var(--radius-sm); overflow: hidden; background: var(--text-primary); user-select: none; -webkit-user-select: none; }
+
+.ba-img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; pointer-events: none; }
+
+.ba-before-clip { position: absolute; inset: 0; will-change: clip-path; }
+
+.ba-badge { position: absolute; bottom: 1rem; max-width: 44%; padding: 0.55rem 0.95rem; border-radius: var(--radius-sm); color: #fff; line-height: 1.5; pointer-events: none; }
+
+.ba-badge strong,
+.ba-badge span { display: block; }
+
+.ba-badge span { font-size: 0.9rem; }
+
+.ba-badge-before { left: 1rem; background: rgba(110, 42, 27, 0.92); }
+
+.ba-badge-after { right: 1rem; background: rgba(20, 68, 57, 0.92); }
+
+.ba-divider { position: absolute; inset-block: 0; z-index: 4; width: 4px; background: #fff; transform: translateX(-50%); pointer-events: none; }
+
+.ba-handle { position: absolute; top: 50%; left: 50%; display: grid; place-items: center; width: 56px; height: 56px; border-radius: 50%; background: #fff; color: var(--brand); font-size: 1.5rem; transform: translate(-50%, -50%); box-shadow: 0 3px 14px rgba(0, 0, 0, 0.35); }
+
+.ba-range-input { position: absolute; inset: 0; z-index: 6; width: 100%; height: 100%; opacity: 0; cursor: ew-resize; }
+
+.ba-slider-viewport:has(.ba-range-input:focus-visible) { outline: 3px solid var(--brand); outline-offset: 3px; }
+
+.ba-metrics-strip { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 1rem clamp(1rem, 3vw, 2.5rem); margin-top: 1.5rem; }
+
+.ba-metric-label { display: block; color: var(--text-muted); font-size: 0.92rem; }
+
+.ba-metric-val span { display: block; }
+
+.ba-metric-val .old { color: var(--danger); font-weight: 500; text-decoration: line-through; }
+
+.ba-metric-val .new { color: var(--brand); font-size: 1.1rem; font-weight: 800; }
+
+.pain-grid { margin-top: clamp(3rem, 6vw, 4.5rem); }
+
+.pain-icon { display: block; margin-bottom: 0.75rem; color: var(--danger); }
+
+.pain-icon .ui-icon { width: 2.1rem; height: 2.1rem; }
+
+.pain-card h4,
+.benefit-card h4,
+.arch-card h4 { font-size: 1.2rem; font-weight: 800; margin-bottom: 0.4rem; }
+
+.pain-card p,
+.arch-card p { color: var(--text-secondary); }
+
+/* ── Prototype ── */
+.blueprint-desc { max-width: 46em; margin-top: 0.6rem; color: var(--text-secondary); }
+
+/* four real steps in order, joined by one line */
+.blueprint-journey-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); margin-top: 2.25rem; }
+
+.blueprint-card { position: relative; padding: 0 clamp(1rem, 2vw, 1.75rem) 0 0; }
+
+.blueprint-card::before { content: ''; position: absolute; top: 19px; left: 0; right: 0; height: 4px; background: var(--alu); }
+
+.blueprint-card:last-child::before { right: auto; width: 40px; }
+
+.blueprint-card-step { position: relative; display: flex; align-items: center; margin-bottom: 1rem; }
+
+.blueprint-phase-num { display: grid; place-items: center; width: 42px; height: 42px; border-radius: 50%; background: var(--brand); color: #fff; font-size: 1.1rem; font-weight: 800; }
+
+.blueprint-channel-pill { padding: 0 0.7rem; background: var(--surface); color: var(--text-secondary); font-size: 0.92rem; font-weight: 600; }
+
+.blueprint-step-title { font-size: 1.15rem; font-weight: 800; }
+
+.blueprint-touchpoint { margin: 0.6rem 0; }
+
+.blueprint-touchpoint strong { display: block; font-weight: 700; line-height: 1.6; }
+
+.bp-label,
+.bp-label-back { display: block; color: var(--text-muted); font-size: 0.88rem; }
+
+.blueprint-user-action,
+.blueprint-backstage p { color: var(--text-secondary); font-size: 0.95rem; }
+
+.blueprint-backstage { margin-top: 0.8rem; }
+
+.track-system { margin-top: clamp(3.5rem, 7vw, 6rem); }
+
+.track-architecture { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 2rem clamp(1.25rem, 2.5vw, 2.25rem); margin-top: clamp(2.5rem, 5vw, 4rem); }
+
+.arch-card p { font-size: 0.95rem; }
+
+.arch-specs { display: grid; margin-top: 0.8rem; color: var(--brand); font-size: 0.92rem; font-weight: 600; }
+
+.snap-simulator,
+.lifecycle-calculator { margin-top: clamp(3.5rem, 7vw, 6rem); padding: clamp(1.25rem, 3.5vw, 2.75rem); border-radius: var(--radius-lg); background: #fff; }
+
+.snap-sim-header p,
+.calc-subtitle { max-width: 46em; margin-top: 0.4rem; color: var(--text-secondary); }
+
+.snap-unlock-grid { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 0.6rem; margin: 1.5rem 0; }
+
+.unlock-card { display: grid; grid-template-columns: auto 1fr; column-gap: 0.8rem; align-items: center; padding: 0.9rem 1rem; border: 1px solid var(--card-border); border-radius: var(--radius-md); background: #fff; color: var(--text-primary); font: inherit; text-align: left; cursor: pointer; }
+
+.unlock-icon { grid-row: span 2; color: var(--brand); line-height: 0; }
+
+.unlock-name { font-size: 1.02rem; font-weight: 800; }
+
+.unlock-dlc { color: var(--text-muted); font-size: 0.88rem; line-height: 1.4; }
+
+.unlock-desc { display: none; }
+
+.unlock-card:hover { border-color: var(--brand); }
+
+.unlock-card.active { border-color: var(--brand); background: var(--brand-bg); box-shadow: inset 0 0 0 1px var(--brand); }
+
+.snap-stage { display: grid; grid-template-columns: 1.3fr 1fr; gap: clamp(1.25rem, 3vw, 2.5rem); align-items: center; }
+
+.snap-visual-box { overflow: hidden; border-radius: var(--radius-md); background: var(--surface-subtle); }
+
+.snap-3d-canvas { display: block; width: 100%; aspect-ratio: 16 / 10; cursor: grab; }
+
+.snap-3d-canvas:active { cursor: grabbing; }
+
+.snap-view-toolbar { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0.5rem; padding: 0.75rem; }
+
+.snap-view-group { display: flex; gap: 0.5rem; }
+
+.snap-status-panel { display: grid; gap: 0.7rem; }
+
+.snap-status-badge { color: var(--steel); font-size: 0.95rem; font-weight: 700; }
+
+.snap-status-badge.locked { color: var(--brand); }
+
+.snap-mod-title { font-size: 1.35rem; font-weight: 800; }
+
+.snap-mod-desc,
+.snap-mod-note { color: var(--text-secondary); }
+
+.snap-mod-note { font-size: 0.92rem; }
+
+.snap-data-table { display: grid; }
+
+.snap-data-cell { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid var(--card-border); }
+
+.snap-data-cell span { color: var(--text-secondary); white-space: nowrap; }
+
+.snap-data-cell strong { font-weight: 700; text-align: right; }
+
+/* ── Benefits ── */
+.benefit-icon { display: none; }
+
+.benefit-card { display: flex; flex-direction: column; }
+
+.stat-row { display: contents; }
+
+.stat-item { order: -1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 0.5rem; margin-bottom: 0.6rem; }
+
+.stat-number { color: var(--brand); font-size: clamp(3.2rem, 6vw, 4.75rem); font-weight: 900; line-height: 1.1; font-variant-numeric: tabular-nums; }
+
+.stat-label { font-weight: 700; }
+
+.stat-desc { color: var(--text-secondary); }
+
+/* ── 30-year calculator ── */
+.calc-filter-row { display: grid; gap: 0.9rem; margin: 1.75rem 0 2.25rem; }
+
+.filter-group { display: grid; grid-template-columns: 8.5em 1fr; align-items: center; gap: 0.4rem 1rem; }
+
+.filter-label { font-weight: 700; }
+
+.filter-btn-group { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+
+.calc-dual-grid { display: grid; grid-template-columns: 1fr 1fr; gap: clamp(1rem, 2.5vw, 2rem); }
+
+.calc-card { display: flex; flex-direction: column; gap: 1rem; padding: clamp(1.15rem, 2.5vw, 1.9rem); border-radius: var(--radius-md); background: var(--surface-subtle); }
+
+.calc-card.tayacraft { background: var(--brand-bg); }
+
+.calc-card-head { display: flex; align-items: start; justify-content: space-between; gap: 1rem; }
+
+.calc-card-head h4 { font-size: 1.3rem; font-weight: 800; }
+
+.calc-card-sub { display: block; color: var(--text-secondary); font-size: 0.92rem; }
+
+.calc-card-badge { flex-shrink: 0; font-size: 0.95rem; font-weight: 700; line-height: 1.9; color: var(--danger); }
+
+.tayacraft .calc-card-badge { color: var(--brand); }
+
+.calc-cost-label { display: block; color: var(--text-secondary); font-size: 0.95rem; }
+
+.calc-cost-number { display: block; font-size: clamp(1.9rem, 4vw, 2.9rem); font-weight: 900; line-height: 1.25; white-space: nowrap; font-variant-numeric: tabular-nums; color: var(--danger); }
+
+.tayacraft .calc-cost-number { color: var(--brand); }
+
+.calc-savings-callout { font-weight: 700; color: var(--brand-dark); }
+
+.calc-detail-list { list-style: none; margin-top: auto; }
+
+.calc-detail-list li { display: flex; justify-content: space-between; gap: 1rem; padding: 0.6rem 0; border-top: 1px solid rgba(28, 43, 51, 0.14); }
+
+.calc-detail-list span { flex-shrink: 0; color: var(--text-secondary); }
+
+.calc-detail-list strong { font-weight: 700; text-align: right; }
+
+.calc-charts-block { display: grid; grid-template-columns: 1fr 1fr; gap: 1.5rem clamp(1rem, 2.5vw, 2rem); margin-top: 2rem; }
+
+.calc-bar-title { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 0 1rem; font-weight: 700; }
+
+.calc-bar-title span:last-child { color: var(--brand); }
+
+.calc-bar-legend { margin-bottom: 0.5rem; color: var(--text-secondary); font-size: 0.95rem; }
+
+.calc-bar-track { height: 18px; border-radius: 3px; overflow: hidden; background: var(--surface); }
+
+.calc-bar-track-sub { margin-top: 6px; }
+
+.calc-bar-fill-trad,
+.calc-bar-fill-taya { height: 100%; transform-origin: left center; }
+
+.calc-bar-fill-trad { background: var(--danger); }
+
+.calc-bar-fill-taya { background: var(--brand); will-change: transform; }
+
+.calc-assumption-note { max-width: 60em; margin: 1.5rem 0; color: var(--text-secondary); font-size: 0.92rem; }
+
+/* ── Circular economy: a real sequence, so it is numbered ── */
+.cycle-steps { list-style: none; counter-reset: step; margin-top: 1.25rem; }
+
+.cycle-steps li { counter-increment: step; display: grid; grid-template-columns: 2.4rem 1fr; padding: 0.8rem 0; border-top: 1px solid var(--card-border); }
+
+.cycle-steps li::before { content: counter(step); grid-row: span 2; color: var(--brand); font-size: 1.5rem; font-weight: 900; line-height: 1.2; }
+
+.cycle-steps strong { font-weight: 800; }
+
+.cycle-steps span { color: var(--text-secondary); }
+
+/* ── Tablet ── */
+@media (max-width: 1024px) {
+  .hero-content { grid-template-columns: minmax(0, 1fr); gap: 0; }
+  /* copy first, then the rail sits directly above the modules */
+  .hero { padding-top: calc(var(--nav-height) + clamp(2rem, 6vw, 4rem)); }
+  .hero-copy-col { padding: 0 0 3rem; }
+  .hero h1 { font-size: clamp(1.75rem, 6.2vw, 3rem); }
+  .hero-rail { display: none; }
+  .hero-modules { position: relative; }
+  .hero-modules::before { content: ''; position: absolute; inset: 0 calc(50% - 50vw) auto; }
+  .insight-layout,
+  .vr-feature,
+  .track-system,
+  .circular-economy,
+  .snap-stage { grid-template-columns: minmax(0, 1fr); }
+  .blueprint-journey-grid,
+  .track-architecture,
+  .snap-unlock-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .blueprint-journey-grid { row-gap: 2.25rem; }
+  .blueprint-card:nth-child(2)::before { right: auto; width: 40px; }
+}
+
+/* ── Phone ── */
+@media (max-width: 720px) {
+  .dlc-grid,
+  .benefits-grid,
+  .pain-grid,
+  .track-architecture,
+  .calc-dual-grid,
+  .calc-charts-block { grid-template-columns: minmax(0, 1fr); }
+  .dlc-grid,
+  .benefits-grid { gap: 2.5rem; }
+  .hero-cta-group > * { flex: 1 1 auto; }
+  .module-age { font-size: 1.02rem; }
+  .module-name { font-size: 0.92rem; }
+  .module-dlc { font-size: 0.82rem; }
+  .hero-module::before,
+  .hero-module::after { width: 13px; }
+  .pain-card { display: grid; grid-template-columns: 3rem 1fr; }
+  .insight-to-game-btn,
+  .concept-to-game-btn { width: 100%; }
+  .ba-quick-btns { width: 100%; }
+  .ba-quick-btn { flex: 1; }
+  .ba-slider-viewport { aspect-ratio: 4 / 3; }
+  .ba-badge { padding: 0.3rem 0.65rem; font-size: 0.92rem; }
+  .ba-badge span { display: none; }
+  .ba-metrics-strip { grid-template-columns: 1fr 1fr; }
+  .filter-group { grid-template-columns: 1fr; }
+  .calc-btn { flex: 1 1 auto; }
+  /* steps run down the page, line on the left */
+  .blueprint-journey-grid { grid-template-columns: 1fr; row-gap: 0; }
+  .blueprint-card { padding: 0 0 2rem 3.6rem; }
+  .blueprint-card::before,
+  .blueprint-card:nth-child(2)::before { inset: 0 auto 0 19px; width: 4px; }
+  .blueprint-card:last-child::before { display: none; }
+  .blueprint-card-step { margin: 0 0 0.25rem -3.6rem; min-height: 42px; }
+  .unlock-card { grid-template-columns: 1fr; gap: 0.2rem; }
+  .unlock-icon { grid-row: auto; margin-bottom: 0.3rem; }
+  .snap-view-toolbar > .snap-view-btn { width: 100%; }
+  .snap-view-group { width: 100%; }
+  .snap-view-group .snap-view-btn { flex: 1; padding-inline: 0.4rem; }
+}
