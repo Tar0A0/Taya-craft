@@ -17,6 +17,7 @@
 <link rel="preload" as="image" href="assets/game/room-starter.webp" fetchpriority="high">
 <link rel="stylesheet" href="css/main.css">
 <link rel="stylesheet" href="css/components.css">
+<link rel="stylesheet" href="css/game.css">
 <link rel="stylesheet" href="css/sections.css">
 </head>
 <body>
@@ -34,7 +35,7 @@
     <li data-chapter="build" data-name="軌道與服務"><a href="#prototype">軌道與服務</a>
       <ul class="nav-sub"><li><a href="#prototype">鋁軌怎麼裝</a></li><li><a href="#snapSimulator">拆解模型</a></li><li><a href="#serviceBlueprint">服務四階段</a></li></ul>
     </li>
-    <li data-chapter="play" data-name="試玩"><a href="#game" class="nav-cta-pill">試玩 3D 模擬器</a></li>
+    <li data-chapter="play" data-name="試玩"><a href="#simGame" class="nav-cta-pill">試玩 3D 模擬器</a></li>
     <li data-chapter="value" data-name="30 年效益"><a href="#benefits">30 年效益</a>
       <ul class="nav-sub"><li><a href="#benefits">三方效益</a></li><li><a href="#lifecycleCalculator">30 年試算</a></li><li><a href="#circularEconomy">舊模組回收</a></li></ul>
     </li>
@@ -47,7 +48,7 @@
   </ul>
   <div class="nav-mobile-actions">
     <button type="button" class="nav-mobile-tour-btn" data-trigger-guided-tour="true" aria-label="啟動 3 分鐘導覽">3 分鐘導覽</button>
-    <a href="#game" class="nav-mobile-sim-btn">3D 模擬</a>
+    <a href="#simGame" class="nav-mobile-sim-btn">3D 模擬</a>
     <button class="hamburger" id="hamburger" aria-label="切換選單" aria-expanded="false" aria-controls="navLinks">
       <span></span><span></span><span></span>
     </button>
@@ -139,9 +140,9 @@
     </li>
     <li class="menu-tile" data-chapter="play">
       <img src="assets/game/gamepad.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
-      <a class="menu-name" href="#game">試玩</a>
+      <a class="menu-name" href="#simGame">試玩</a>
       <p>自己動手擺一間房間。</p>
-      <ul><li><a href="#game">3D 模擬器</a></li></ul>
+      <ul><li><a href="#simGame">3D 模擬器</a></li></ul>
     </li>
     <li class="menu-tile" data-chapter="value">
       <img src="assets/game/coins.webp" alt="" width="480" height="480" loading="lazy" decoding="async">
@@ -696,7 +697,7 @@
     </div>
 
     <div class="section-next">
-    <a href="#game">下一類：試玩 3D 模擬器</a>
+    <a href="#simGame">下一類：試玩 3D 模擬器</a>
   </div>
   </div>
 </section>
@@ -708,568 +709,544 @@
     <div>
       <h2 class="section-title">在 3D 房間裡先試裝一遍</h2>
     </div>
-    <p class="section-subtitle">支援「畸零格局／輕隔間／材質分區／水電插座」、「20+ 款 3D 主題家具（電競RGB、公仔展示櫃、掃地機器人、貓跳台）」、「二手拍賣＆盲盒」、「動線測試＆空間 Combo 加成」與「估價單匯出」。</p>
+    <p class="section-subtitle">拖家具、滑軌道模組、換格局和牆面，看看三個人生階段住起來差在哪。滿意了就匯出估價單。</p>
   </div>
 
-  <div class="sim-game" aria-label="TAYACRAFT 3D 生活與空間建造模擬遊戲">
-    <!-- 頂部控制列 -->
-    <div class="sim-topbar">
-      <div class="sim-brand">
-        <div>
-          TAYA LIFE 3D
-          <small>空間裝修與生活模擬</small>
-        </div>
+  <div class="sim-game" id="simGame" data-period="day" aria-label="TAYACRAFT 3D 生活與空間建造模擬遊戲">
+    <svg class="sim-icon-sprite" aria-hidden="true">
+      <symbol id="gi-play" viewBox="0 0 24 24"><path d="M7 4.5v15l12-7.5z" fill="currentColor"/></symbol>
+      <symbol id="gi-pause" viewBox="0 0 24 24"><path d="M8 5v14M16 5v14" stroke-width="4"/></symbol>
+      <symbol id="gi-tour" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5z" fill="currentColor"/></symbol>
+      <symbol id="gi-event" viewBox="0 0 24 24"><path d="M13 2 4 14h7l-1 8 9-12h-7z"/></symbol>
+      <symbol id="gi-sound" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM16.5 9a4 4 0 0 1 0 6M19 6.5a8 8 0 0 1 0 11"/></symbol>
+      <symbol id="gi-mute" viewBox="0 0 24 24"><path d="M4 9v6h4l5 4V5L8 9zM17 9.5l5 5M22 9.5l-5 5"/></symbol>
+      <symbol id="gi-reset" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.5-5.8M4 4v4.5h4.5"/></symbol>
+      <symbol id="gi-full" viewBox="0 0 24 24"><path d="M4 9V4h5M20 9V4h-5M4 15v5h5M20 15v5h-5"/></symbol>
+      <symbol id="gi-rotate" viewBox="0 0 24 24"><path d="M3 12c0-3 4-5 9-5s9 2 9 5-4 5-9 5M12 17l3-3M12 17l3 3"/></symbol>
+      <symbol id="gi-time" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 1 1 9.5 4a6.5 6.5 0 0 0 10.5 10.5z"/></symbol>
+      <symbol id="gi-xray" viewBox="0 0 24 24"><path d="M4 8V4h4M20 8V4h-4M4 16v4h4M20 16v4h-4M3 12h18"/></symbol>
+      <symbol id="gi-plan" viewBox="0 0 24 24"><path d="M4 4h16v16H4zM4 11h8M12 4v10M12 18v2"/></symbol>
+      <symbol id="gi-in" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6M11 8v6"/></symbol>
+      <symbol id="gi-out" viewBox="0 0 24 24"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4M8 11h6"/></symbol>
+      <symbol id="gi-view" viewBox="0 0 24 24"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></symbol>
+      <symbol id="gi-live" viewBox="0 0 24 24"><path d="M12 20s-8-4.6-8-10.2A4.4 4.4 0 0 1 12 7a4.4 4.4 0 0 1 8 2.8C20 15.4 12 20 12 20z"/></symbol>
+      <symbol id="gi-hard" viewBox="0 0 24 24"><path d="M4 5h16v14H4zM4 9.7h16M4 14.3h16M9 5v4.7M15 9.7v4.6M9 14.3V19"/></symbol>
+      <symbol id="gi-shop" viewBox="0 0 24 24"><path d="M5 9h14l-1 11H6zM8.5 9V7.5a3.5 3.5 0 0 1 7 0V9"/></symbol>
+      <symbol id="gi-rail" viewBox="0 0 24 24"><path d="M3 8h18M3 12h18M7 12v6M17 12v6M5 18h4M15 18h4M12 4v4"/></symbol>
+      <symbol id="gi-cam" viewBox="0 0 24 24"><path d="M4 7h3.5L9 5h6l1.5 2H20v12H4z"/><circle cx="12" cy="13" r="3.5"/></symbol>
+      <symbol id="gi-path" viewBox="0 0 24 24"><circle cx="6" cy="18" r="2"/><circle cx="18" cy="6" r="2"/><path d="M8 18h7a3 3 0 0 0 0-6H9a3 3 0 0 1 0-6h7"/></symbol>
+      <symbol id="gi-hammer" viewBox="0 0 24 24"><path d="m13 7-9 9 3 3 9-9M12 6l3-3 6 6-3 3z"/></symbol>
+      <symbol id="gi-coin" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M14.5 9c-.6-.8-1.5-1-2.5-1-1.3 0-2.5.6-2.5 1.9 0 2.8 5.2 1.3 5.2 4.2 0 1.3-1.3 1.9-2.7 1.9-1.1 0-2.1-.3-2.7-1.1"/></symbol>
+      <symbol id="gi-star" viewBox="0 0 24 24"><path d="m12 3 2.7 5.7 6.3.8-4.6 4.3 1.2 6.2L12 17l-5.6 3 1.2-6.2L3 9.5l6.3-.8z"/></symbol>
+      <symbol id="gi-leaf" viewBox="0 0 24 24"><path d="M5 19C4 9 11 4 20 4c0 9-4 15-12 14M5 20c1-5 4-8 8-10"/></symbol>
+      <symbol id="gi-smile" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8.5 14.5a4.5 4.5 0 0 0 7 0M9 9.5v.5M15 9.5v.5"/></symbol>
+      <symbol id="gi-clock" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></symbol>
+      <symbol id="gi-close" viewBox="0 0 24 24"><path d="m6 6 12 12M18 6 6 18"/></symbol>
+      <symbol id="gi-search" viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5"/><path d="m20 20-4.3-4.3"/></symbol>
+    </svg>
+
+    <!-- 遊戲畫面：立體房間在底層，文字與名牌圖層疊在上面 -->
+    <div class="sim-room" id="simRoom" aria-label="3D 互動居家空間">
+      <canvas id="simRoomGL" aria-hidden="true"></canvas>
+      <canvas class="sim-room-canvas" id="simRoomCanvas" width="880" height="550" tabindex="0" role="application" aria-label="3D 居家模擬地圖；點擊家具互動、按住牆上 DLC 沿軌道滑動、按住桌上小物可自由微調座標與堆疊"></canvas>
+
+      <!-- 選取家具後，操作列會浮在那件家具上方 -->
+      <div class="sim-obj-inspector" id="simObjInspector" role="toolbar" aria-label="3D 家具操作工具列">
+        <span class="sim-obj-inspector-title" id="simInspectorTitle">已選取家具</span>
+        <button type="button" id="btnInspectInteract" title="派角色走過去互動">⚡ 互動</button>
+        <button type="button" id="btnInspectRotate" title="旋轉 90° (快捷鍵 R)">↻ 旋轉 90° (R)</button>
+        <button type="button" id="btnInspectJumpTab" title="打開這件物品所屬的分頁與分類">前往分頁</button>
+        <button type="button" class="danger" id="btnInspectRemove" title="拆卸或回收變現">拆卸／回收</button>
+        <button type="button" class="close" id="btnInspectClose" aria-label="關閉選取"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-close"/></svg></button>
+      </div>
+    </div>
+
+    <!-- 上方：人生階段、狀態、時間控制 -->
+    <div class="hud-top">
+      <div class="sim-stage-bar" role="tablist" aria-label="人生階段情境切換">
+        <button type="button" class="sim-stage-btn active" role="tab" aria-selected="true" data-stage="starter" id="stageBtnStarter" title="小宅高效辦公與電競娛樂，推薦 WORK DLC">
+          <img src="assets/game/who_starter.webp" alt="" width="96" height="96" decoding="async">
+          <strong>25~40歲 建立生活</strong>
+        </button>
+        <button type="button" class="sim-stage-btn" role="tab" aria-selected="false" data-stage="family" id="stageBtnFamily" title="伴侶親子共煮與高密度收納，推薦 FAMILY + STORAGE">
+          <img src="assets/game/who_family.webp" alt="" width="96" height="96" decoding="async">
+          <strong>40~65歲 家庭轉換</strong>
+        </button>
+        <button type="button" class="sim-stage-btn" role="tab" aria-selected="false" data-stage="senior" id="stageBtnSenior" title="夜間感應引導與防撞安全護航，推薦 SAFE DLC">
+          <img src="assets/game/who_senior.webp" alt="" width="96" height="96" decoding="async">
+          <strong>65歲+ 樂齡安老</strong>
+        </button>
+      </div>
+      <div class="sim-hud" aria-live="polite">
+        <div class="sim-hud-item time" title="遊戲日程與現在時間"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-clock"/></svg><strong id="simDay">第 1 天</strong><strong id="simClock">08:30 ☀️</strong></div>
+        <div class="sim-hud-item money" title="可用預算" aria-live="polite" aria-atomic="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-coin"/></svg><span class="visually-hidden">可用預算</span><strong id="simMoney">§ 800</strong></div>
+        <div class="sim-hud-item score" title="空間評分" aria-live="polite" aria-atomic="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-star"/></svg><span class="visually-hidden">空間評分</span><strong id="simSpaceScore">78 分</strong></div>
+        <div class="sim-hud-item esg" title="ESG 減碳累積" aria-live="polite" aria-atomic="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-leaf"/></svg><span class="visually-hidden">ESG 減碳累積</span><strong id="simEsgScore">30 kg</strong></div>
+        <div class="sim-hud-item mood" title="居民心情"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-smile"/></svg><span class="visually-hidden">居民心情</span><strong id="simMood">愉快 ✨</strong></div>
       </div>
       <div class="sim-controls">
-        <button class="sim-guided-tour-btn" id="btnSimGuidedTour" type="button" title="一鍵啟動 3 分鐘人生旅程導覽">
-          <svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><polygon points="10 8 16 12 10 16 10 8" fill="currentColor" stroke="none"/></svg>
-          <span>3 分鐘導覽</span>
-        </button>
-        <button class="sim-play" id="simToggle" type="button" aria-pressed="false" aria-label="開始生活">▶ 開始生活</button>
-        <button id="simSpeed" type="button" aria-label="切換遊戲速度">速度 1×</button>
-        <button id="simTriggerEvent" type="button" title="立即體驗人生轉折突發事件" aria-label="觸發人生突發事件">人生突發事件</button>
-        <button id="simSound" type="button" aria-label="切換音效" aria-pressed="true">♫ 音效開</button>
-        <button id="simReset" type="button" aria-label="重新開始模擬">↺ 重新開始</button>
+        <button class="sim-play" id="simToggle" type="button" aria-pressed="false" aria-label="開始生活"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-play"/></svg><span>開始生活</span></button>
+        <button id="simSpeed" type="button" aria-label="切換遊戲速度" title="切換遊戲速度">1×</button>
+        <button id="simTriggerEvent" type="button" title="人生突發事件：立即體驗一次人生轉折" aria-label="觸發人生突發事件"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-event"/></svg></button>
+        <button id="btnSimGuidedTour" type="button" title="3 分鐘導覽" aria-label="啟動 3 分鐘人生旅程導覽"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-tour"/></svg></button>
+        <button id="simSound" type="button" title="音效" data-short="音效" aria-label="切換音效" aria-pressed="true"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-sound"/></svg></button>
+        <button id="btnTogglePanoramic" type="button" title="全螢幕" aria-label="切換全螢幕"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-full"/></svg></button>
+        <button id="simReset" type="button" data-short="重來" title="重新開始：清空房間，從空屋開始" aria-label="重新開始模擬"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-reset"/></svg></button>
       </div>
     </div>
 
-    <!-- 人生階段一鍵切換列 -->
-    <div class="sim-stage-bar" role="tablist" aria-label="人生階段情境切換">
-      <button type="button" class="sim-stage-btn active" role="tab" aria-selected="true" data-stage="starter" id="stageBtnStarter">
-        <span class="sim-stage-icon" aria-hidden="true">
-          <svg class="ui-icon" viewBox="0 0 24 24"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
-        </span>
-        <div>
-          <strong>25~40歲 建立生活</strong>
-          <small>小宅高效辦公與電競娛樂，推薦 WORK DLC</small>
+    <!-- 左側：視角與檢視工具 -->
+    <div class="hud-left sim-cam-controls" role="group" aria-label="視角與檢視">
+      <button type="button" class="sim-cam-btn" id="simCamRotate" title="切換 4 向視角（也可以按住空白處左右拖曳）"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-rotate"/></svg><span>旋轉</span></button>
+      <button type="button" class="sim-cam-btn" id="simCamTime" title="快速切換白天／黃昏／深夜"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-time"/></svg><span>日夜</span></button>
+      <button type="button" class="sim-cam-btn" id="simCamXray" title="軌道 X 光透視：看牆內預埋的鋁合金軌道、水電匯流槽與自鎖卡扣"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-xray"/></svg><span>透視</span></button>
+      <button type="button" class="sim-cam-btn" id="simCamBlueprint" title="切換 3D 視角 / 2D 平面藍圖"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-plan"/></svg><span>藍圖</span></button>
+      <button type="button" class="sim-cam-btn" id="simZoomIn" title="放大"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-in"/></svg><span>放大</span></button>
+      <button type="button" class="sim-cam-btn" id="simZoomOut" title="縮小"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-out"/></svg><span>縮小</span></button>
+      <details class="sim-view-popover">
+        <summary class="sim-cam-btn" title="牆面、光線與輔助線"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-view"/></svg><span>檢視</span></summary>
+        <div class="sim-view-popover-panel">
+          <div class="sim-topbar-modes" role="group" aria-label="牆面剖切模式">
+            <button type="button" class="sim-topbar-mode-btn active" id="btnWallModeCutaway" title="切牆模式：自動剖切前方牆體與隔間，保留背牆與視野">剖面</button>
+            <button type="button" class="sim-topbar-mode-btn" id="btnWallModeFull" title="全牆模式：完整升起所有四面牆壁">全牆</button>
+            <button type="button" class="sim-topbar-mode-btn" id="btnWallModeNone" title="去牆模式：降下所有牆壁至踢腳板高度">去牆</button>
+          </div>
+          <div class="sim-env-group">
+            <label for="simTimeSlider">光影時刻（<span id="simTimePeriodLabel">☀️ 白天</span>）</label>
+            <input type="range" id="simTimeSlider" min="0" max="1410" step="30" value="510" title="拖曳切換白天、黃昏與深夜" />
+          </div>
+          <div class="sim-env-group">
+            <label for="simBlindsSlider">百葉窗開合（<span id="simBlindsValLabel">80%</span>）</label>
+            <input type="range" id="simBlindsSlider" min="0" max="100" step="10" value="80" title="調整百葉窗，改變陽光進光量" />
+          </div>
+          <div class="sim-topbar-tools">
+            <button type="button" class="sim-topbar-tool-btn" id="btnToggleGrid" title="開關 0.5m 建築地面參考網格">建築網格</button>
+            <button type="button" class="sim-topbar-tool-btn" id="btnToggleHitbox" title="切換顯示牆壁與結構 3D 碰撞箱 (Hitbox)">碰撞箱</button>
+            <button type="button" class="sim-topbar-tool-btn" id="btnToggleDpad" title="顯示方向鍵，用按的移動角色">方向鍵</button>
+          </div>
         </div>
-      </button>
-      <button type="button" class="sim-stage-btn" role="tab" aria-selected="false" data-stage="family" id="stageBtnFamily">
-        <span class="sim-stage-icon" aria-hidden="true">
-          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M3 9l9-7 9 7v11a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><polyline points="9 22 9 12 15 12 15 22"/></svg>
-        </span>
-        <div>
-          <strong>40~65歲 家庭轉換</strong>
-          <small>伴侶親子共煮與高密度收納，推薦 FAMILY + STORAGE</small>
-        </div>
-      </button>
-      <button type="button" class="sim-stage-btn" role="tab" aria-selected="false" data-stage="senior" id="stageBtnSenior">
-        <span class="sim-stage-icon" aria-hidden="true">
-          <svg class="ui-icon" viewBox="0 0 24 24"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/><path d="m9 12 2 2 4-4"/></svg>
-        </span>
-        <div>
-          <strong>65歲+ 樂齡安老</strong>
-          <small>夜間感應引導與防撞安全護航，推薦 SAFE DLC</small>
-        </div>
-      </button>
+      </details>
     </div>
 
-    <!-- HUD 狀態列 -->
-    <div class="sim-hud" aria-live="polite">
-      <div class="sim-hud-item"><span>遊戲日程</span><strong id="simDay">第 1 天</strong></div>
-      <div class="sim-hud-item"><span>現在時間</span><strong id="simClock">08:30 ☀️</strong></div>
-      <div class="sim-hud-item money" aria-live="polite" aria-atomic="true"><span>可用預算</span><strong id="simMoney">§ 800</strong></div>
-      <div class="sim-hud-item score" aria-live="polite" aria-atomic="true"><span>空間評分</span><strong id="simSpaceScore">78 分</strong></div>
-      <div class="sim-hud-item esg" aria-live="polite" aria-atomic="true"><span>ESG 減碳累積</span><strong id="simEsgScore">🌱 30 kg</strong></div>
-      <div class="sim-hud-item"><span>居民心情</span><strong id="simMood">愉快 ✨</strong></div>
+    <!-- 右側：四個分頁，按下後面板從旁邊滑出 -->
+    <div class="hud-right sim-deck-tabs" role="tablist" aria-label="功能分頁">
+      <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="live" id="tabBtnLive" aria-label="生活＆劇本"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-live"/></svg><span>生活<i>＆劇本</i></span></button>
+      <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="hardscape" id="tabBtnHardscape" aria-label="硬裝＆水電"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-hard"/></svg><span>硬裝<i>＆水電</i></span></button>
+      <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="shop" id="tabBtnShop" aria-label="商城＆盲盒"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-shop"/></svg><span>商城<i>＆盲盒</i></span></button>
+      <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="build" id="tabBtnBuild" aria-label="軌道＆循環"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-rail"/></svg><span>軌道<i>＆循環</i></span></button>
     </div>
 
-    <!-- 新手 3 步快速上手引導條 (不遮擋畫布、點擊可直接執行對應動作) -->
-    <div class="sim-onboarding-bar" id="simOnboardingBar" role="region" aria-label="模擬器 3 步快速上手指南">
-      <span class="sim-onboard-label">新手 3 步上手：</span>
-      <button type="button" class="sim-onboard-step" data-sim-onboard="snap">
-        <span class="onboard-num">1</span>
-        <span>點選「⚡ TAYA 軌道快拆」一鍵佈置</span>
-      </button>
-      <span class="sim-onboard-arrow" aria-hidden="true">→</span>
-      <button type="button" class="sim-onboard-step" data-sim-onboard="canvas">
-        <span class="onboard-num">2</span>
-        <span>拖曳牆上 DLC 滑軌或點擊家具互動</span>
-      </button>
-      <span class="sim-onboard-arrow" aria-hidden="true">→</span>
-      <button type="button" class="sim-onboard-step" data-sim-onboard="quote">
-        <span class="onboard-num">3</span>
-        <span>匯出「截圖＆BOM 估價單」</span>
-      </button>
-      <button type="button" class="sim-onboard-dismiss" id="btnDismissSimOnboard" aria-label="隱藏上手提示" title="隱藏提示">✕</button>
+    <!-- 左下：房間資訊與新手提示 -->
+    <div class="hud-corner-left">
+      <div class="sim-onboarding-bar" id="simOnboardingBar" role="region" aria-label="模擬器 3 步快速上手指南">
+        <div class="sim-onboard-head">
+          <strong class="sim-onboard-label" id="simOnboardTitle">這是示範屋，隨便改</strong>
+          <button type="button" class="sim-onboard-dismiss" id="btnDismissSimOnboard" aria-label="隱藏上手提示" title="隱藏提示"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-close"/></svg></button>
+        </div>
+        <button type="button" class="sim-onboard-step" data-sim-onboard="canvas"><span class="onboard-num">1</span><span>拖一件家具，換個位置</span></button>
+        <button type="button" class="sim-onboard-step" data-sim-onboard="snap"><span class="onboard-num">2</span><span>按「TAYA 軌道快拆」裝模組</span></button>
+        <button type="button" class="sim-onboard-step" data-sim-onboard="quote"><span class="onboard-num">3</span><span>匯出截圖和估價單</span></button>
+        <button type="button" class="sim-onboard-clear" data-sim-onboard="reset">清空，從空屋開始</button>
+      </div>
+      <div class="sim-touch-controls" aria-label="角色移動與互動控制">
+        <div class="sim-dpad" aria-label="方向控制">
+          <button type="button" data-direction="up" aria-label="向上">▲</button>
+          <button type="button" data-direction="left" aria-label="向左">◀</button>
+          <button type="button" data-direction="down" aria-label="向下">▼</button>
+          <button type="button" data-direction="right" aria-label="向右">▶</button>
+        </div>
+        <button class="sim-interact-btn" id="simInteract" type="button">E 互動</button>
+      </div>
+      <span class="sim-room-caption" id="simRoomCaption">18 坪 · 標準矩形格局</span>
+      <div class="sim-buff-tags" id="simBuffTags"></div>
     </div>
 
-    <!-- 遊戲主體：左 3D 房間視窗 + 右 四分頁整合控制艙 -->
-    <div class="sim-layout">
-      <div class="sim-viewport-col">
-        <!-- 整合型單一主工具列：左側換裝診斷＆估價單，右側牆面視角與收納式光影/輔助檢視選單 -->
-        <div class="sim-compare-bar sim-unified-toolbar" id="simTopBar">
-          <div class="sim-compare-actions">
-            <button type="button" class="sim-cmp-btn trad" id="btnDemoTradRenov">傳統打牆裝修</button>
-            <button type="button" class="sim-cmp-btn taya" id="btnDemoTayaSnap">⚡ TAYA 軌道快拆</button>
-            <button type="button" class="sim-tool-pill" id="btnPathCheck" title="派小人從玄關大門走往床、書桌、衛浴，檢測動線是否卡死">動線檢查</button>
-            <button type="button" class="sim-tool-pill quote" id="btnExportQuote" title="切換視角拍照並生成裝潢購物車估價單">截圖＆估價單</button>
-          </div>
+    <!-- 右下：裝修對照、動線檢查與估價單 -->
+    <div class="hud-corner-right sim-compare-actions" id="simTopBar">
+      <button type="button" class="sim-cmp-btn taya" id="btnDemoTayaSnap"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-rail"/></svg><span>TAYA 軌道快拆</span></button>
+      <button type="button" class="sim-cmp-btn trad" id="btnDemoTradRenov"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-hammer"/></svg><span>傳統打牆裝修</span></button>
+      <button type="button" class="sim-tool-pill" id="btnPathCheck" title="派小人從玄關大門走往床、書桌、衛浴，檢測動線是否卡死"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-path"/></svg><span>動線檢查</span></button>
+      <button type="button" class="sim-tool-pill quote" id="btnExportQuote" title="拍下目前的房間並生成裝潢購物車估價單"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-cam"/></svg><span>截圖＆估價單</span></button>
+    </div>
 
-          <div class="sim-toolbar-right">
-            <div class="sim-topbar-modes" role="group" aria-label="牆面剖切模式">
-              <button type="button" class="sim-topbar-mode-btn active" id="btnWallModeCutaway" title="切牆模式：自動剖切前方牆體與隔間，保留背牆與視野">剖面</button>
-              <button type="button" class="sim-topbar-mode-btn" id="btnWallModeFull" title="全牆模式：完整升起所有四面牆壁">全牆</button>
-              <button type="button" class="sim-topbar-mode-btn" id="btnWallModeNone" title="去牆模式：降下所有牆壁至踢腳板高度">去牆</button>
-            </div>
-            <button type="button" class="sim-tool-pill" id="simCamBlueprint" title="切換 3D 等距視角 / 2D 平面藍圖視角">2D 藍圖</button>
+    <!-- 提示文字 -->
+    <div class="sim-room-message" id="simRoomMessage" role="status" aria-live="polite"></div>
+    <div class="hud-lines">
+      <div class="sim-message" id="simMessage" role="status" aria-live="polite"></div>
+      <span class="sim-interaction-prompt" id="simInteractionPrompt"></span>
+    </div>
 
-            <details class="sim-view-popover">
-              <summary class="sim-tool-pill">⚙ 光影與檢視</summary>
-              <div class="sim-view-popover-panel">
-                <div class="sim-env-bar">
-                  <div class="sim-env-group">
-                    <label for="simTimeSlider">光影時刻 (<span id="simTimePeriodLabel">☀️ 白天</span>)</label>
-                    <input type="range" id="simTimeSlider" min="0" max="1410" step="30" value="510" title="拖曳切換白天、黃昏與深夜" />
-                  </div>
-                  <div class="sim-env-group">
-                    <label for="simBlindsSlider">百葉窗開合 (<span id="simBlindsValLabel">80%</span>)</label>
-                    <input type="range" id="simBlindsSlider" min="0" max="100" step="10" value="80" title="調整落地百葉窗角度，改變陽光進光量" />
-                  </div>
-                </div>
-                <div class="sim-topbar-tools">
-                  <button type="button" class="sim-topbar-tool-btn active" id="btnToggleGrid" title="開關 0.5m 建築地面參考網格">建築網格</button>
-                  <button type="button" class="sim-topbar-tool-btn" id="btnToggleHitbox" title="切換顯示牆壁與結構 3D 碰撞箱 (Hitbox)">碰撞箱 (Hitbox)</button>
-                  <button type="button" class="sim-topbar-tool-btn" id="btnTogglePanoramic" title="切換全景大視野（隱藏右側控制艙，改以底部商品抽屜操作）">全景大視野</button>
-                </div>
-              </div>
-            </details>
-          </div>
+    <!-- 空屋快速開始（房間沒有家具時顯示） -->
+    <div class="sim-empty-guide" id="simEmptyGuide">
+      <span>這裡還是空屋，要從哪裡開始？</span>
+      <button type="button" id="btnQuickStarterKit">一鍵裝上「TAYA 軌道＋基礎家具」</button>
+      <button type="button" class="alt" id="btnQuickOpenShop">開商城，自己從零擺</button>
+    </div>
+
+    <!-- 底部：家具快捷欄 -->
+    <div class="sim-bottom-dock" id="simBottomDock">
+      <div class="sim-dock-header">
+        <div class="sim-dock-funds" id="simDockFunds" title="可用預算">§ 800</div>
+        <div class="sim-dock-cats" id="simDockCats">
+          <button type="button" class="sim-dock-cat-btn active" data-cat="all">全部</button>
+          <button type="button" class="sim-dock-cat-btn" data-cat="track">軌道模組</button>
+          <button type="button" class="sim-dock-cat-btn" data-cat="comfort">舒適起居</button>
+          <button type="button" class="sim-dock-cat-btn" data-cat="appliance">廚房家電</button>
+          <button type="button" class="sim-dock-cat-btn" data-cat="work">工作電競</button>
+          <button type="button" class="sim-dock-cat-btn" data-cat="decor">裝飾綠化</button>
+          <button type="button" class="sim-dock-cat-btn" data-cat="structure">隔間結構</button>
         </div>
+        <label class="sim-dock-find"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-search"/></svg><input type="text" class="sim-dock-search" id="simDockSearch" placeholder="搜尋家具" aria-label="搜尋家具或隔間" /></label>
+        <button type="button" class="sim-dock-toggle-btn" id="btnToggleDockShelf">收起</button>
+      </div>
+      <div class="sim-dock-shelf" id="simDockShelf"><!-- 由 renderSimDockShelf 產生卡片 --></div>
+    </div>
 
-        <!-- 行動裝置快速分頁跳轉列 (桌面版右側分頁已常駐顯示，僅於窄螢幕顯示) -->
-        <div class="sim-deck-quickpills" aria-label="右側功能分頁快速切換">
-          <span class="quickpill-label">快速分頁：</span>
-          <button type="button" class="quickpill-btn active" data-jump-deck="live">生活＆劇本</button>
-          <button type="button" class="quickpill-btn" data-jump-deck="hardscape">硬裝＆水電</button>
-          <button type="button" class="quickpill-btn" data-jump-deck="shop">商城＆盲盒</button>
-          <button type="button" class="quickpill-btn" data-jump-deck="build">軌道＆循環</button>
-          <button type="button" class="quickpill-btn quote" id="btnQuickQuoteModal" title="開啟 3D 空間截圖與裝潢購物清單估價單">裝潢估價單</button>
-        </div>
+    <!-- 人生轉折突發事件 -->
+    <div class="sim-event-modal" id="simEventModal" role="dialog" aria-modal="true" aria-labelledby="simEventTitle">
+      <div class="sim-event-card">
+        <span class="sim-event-kicker" id="simEventKicker">⚡ 人生階段突發事件 · LIFE EVENT</span>
+        <h4 id="simEventTitle">遠距工作專案暴增！</h4>
+        <p id="simEventDesc">臨時在狹小的餐桌上彎腰用筆電加班，導致腰痠背痛、效率大減！</p>
+        <div class="sim-event-choices" id="simEventChoices"></div>
+      </div>
+    </div>
 
-        <div class="sim-room" id="simRoom" data-period="day" aria-label="3D 互動居家空間">
-          <canvas class="sim-room-canvas" id="simRoomCanvas" width="880" height="550" tabindex="0" role="application" aria-label="3D 居家模擬地圖；點擊家具互動、按住牆上 DLC 沿軌道滑動、按住桌上小物可自由微調座標與堆疊"></canvas>
-
-          <div class="sim-room-hud-top">
-            <div class="sim-room-badges">
-              <span class="sim-room-caption" id="simRoomCaption">18 坪 · 標準矩形格局</span>
-              <div class="sim-buff-tags" id="simBuffTags"></div>
-            </div>
-            <div class="sim-cam-controls">
-              <button type="button" class="sim-cam-btn" id="simCamXray" title="透視牆內預埋鋁合金軌道、水電匯流槽與自鎖卡扣">軌道 X 光透視</button>
-              <button type="button" class="sim-cam-btn" id="simCamRotate" title="切換 4 向視角（亦可在空白處按住滑鼠拖曳旋轉）">旋轉視角</button>
-              <button type="button" class="sim-cam-btn" id="simCamTime" title="快速切換白天／黃昏／深夜燈光秀">日夜燈光</button>
-            </div>
-          </div>
-
-          <div class="sim-room-message" id="simRoomMessage" role="status" aria-live="polite"></div>
-
-          <!-- 人生轉折突發事件彈窗 -->
-          <div class="sim-event-modal" id="simEventModal" role="dialog" aria-modal="true" aria-labelledby="simEventTitle">
-            <div class="sim-event-card">
-              <span class="sim-event-kicker" id="simEventKicker">⚡ 人生階段突發事件 · LIFE EVENT</span>
-              <h4 id="simEventTitle">遠距工作專案暴增！</h4>
-              <p id="simEventDesc">臨時在狹小的餐桌上彎腰用筆電加班，導致腰痠背痛、效率大減！</p>
-              <div class="sim-event-choices" id="simEventChoices"></div>
-            </div>
-          </div>
-
-          <!-- 空屋快速開始引導列 (當房間為 0 家具時自動顯示) -->
-          <div class="sim-empty-guide" id="simEmptyGuide">
-            <span>目前為空屋狀態！你可以：</span>
-            <button type="button" id="btnQuickStarterKit">⚡ 一鍵體驗「TAYA 軌道＋基礎家具組」</button>
-            <button type="button" class="alt" id="btnQuickOpenShop">開啟商城從零自由擺設</button>
-          </div>
-
-          <!-- 3D 物件選取浮動工具列 (點擊任一 3D 家具時顯示：互動 / 旋轉 90° / 跳轉分頁 / 回收) -->
-          <div class="sim-obj-inspector" id="simObjInspector" role="toolbar" aria-label="3D 家具操作工具列">
-            <span class="sim-obj-inspector-title" id="simInspectorTitle">已選取家具</span>
-            <button type="button" id="btnInspectInteract" title="派角色走過去互動">⚡ 互動</button>
-            <button type="button" id="btnInspectRotate" title="旋轉 90° (快捷鍵 R)">↻ 旋轉 90° (R)</button>
-            <button type="button" id="btnInspectJumpTab" title="在右側控制艙中跳轉至此物件所屬分頁與分類">前往分頁</button>
-            <button type="button" class="danger" id="btnInspectRemove" title="拆卸或回收變現">拆卸／回收</button>
-            <button type="button" id="btnInspectClose" aria-label="關閉選取">✕</button>
-          </div>
-
-          <div class="sim-room-hud-bottom">
-            <span class="sim-interaction-prompt" id="simInteractionPrompt">按住任意 3D 家具可直接拖曳移位 · 按 R 鍵旋轉 90° · 點擊家具派角色互動</span>
-          </div>
-        </div>
-
-        <div class="sim-touch-controls" aria-label="角色移動與互動控制">
-          <div class="sim-dpad" aria-label="方向控制">
-            <button type="button" data-direction="up" aria-label="向上">▲</button>
-            <button type="button" data-direction="left" aria-label="向左">◀</button>
-            <button type="button" data-direction="down" aria-label="向下">▼</button>
-            <button type="button" data-direction="right" aria-label="向右">▶</button>
-          </div>
-          <span class="sim-controls-hint">點擊家具互動 · 拖曳 DLC 滑軌移位 · 拖曳桌上小物自由堆疊</span>
-          <button class="sim-interact-btn" id="simInteract" type="button">E 互動</button>
-        </div>
-
-        <!-- 底部橫向家具商品欄 / 建築抽屜 (預設收合以保持視覺清爽，點擊或全景模式可展開) -->
-        <div class="sim-bottom-dock collapsed" id="simBottomDock">
-          <div class="sim-dock-header">
-            <div class="sim-dock-funds" id="simDockFunds">§ 800</div>
-            <span class="sim-dock-title">建造與購買快捷目錄 (點擊直接放置至房間)</span>
-            <input type="text" class="sim-dock-search" id="simDockSearch" placeholder="搜尋家具/隔間..." />
-            <button type="button" class="sim-dock-toggle-btn" id="btnToggleDockShelf">展開商品欄 ▲</button>
-          </div>
-          <div class="sim-dock-cats" id="simDockCats">
-            <button type="button" class="sim-dock-cat-btn active" data-cat="all">全部</button>
-            <button type="button" class="sim-dock-cat-btn" data-cat="structure">隔間＆結構</button>
-            <button type="button" class="sim-dock-cat-btn" data-cat="appliance">廚房＆家電</button>
-            <button type="button" class="sim-dock-cat-btn" data-cat="comfort">舒適＆起居</button>
-            <button type="button" class="sim-dock-cat-btn" data-cat="work">工作＆電競</button>
-            <button type="button" class="sim-dock-cat-btn" data-cat="decor">裝飾＆綠化</button>
-            <button type="button" class="sim-dock-cat-btn" data-cat="track">⚡ TAYA 軌道DLC</button>
-          </div>
-          <div class="sim-dock-shelf" id="simDockShelf">
-            <!-- 由 renderSimDockShelf 動態生成卡片 -->
-          </div>
-        </div>
-
-        <div class="sim-message" id="simMessage" role="status" aria-live="polite">歡迎來到 TAYA LIFE 3D！可在右側切換「關卡劇本」、「硬裝材質與輕隔間」或至「主題商城＆二手盲盒」添購裝備。</div>
+    <!-- 滑出的功能面板 -->
+    <aside class="sim-deck" id="simDeck" aria-label="功能面板">
+      <div class="sim-deck-head">
+        <strong id="simDeckTitle">生活＆劇本</strong>
+        <button type="button" id="btnCloseDeck" aria-label="關閉面板"><svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-close"/></svg></button>
       </div>
 
-      <!-- 右側：四分頁深度控制艙 -->
-      <aside class="sim-deck">
-        <div class="sim-deck-tabs" role="tablist">
-          <button type="button" class="sim-deck-tab active" role="tab" aria-selected="true" data-deck-tab="live" id="tabBtnLive">生活＆劇本</button>
-          <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="hardscape" id="tabBtnHardscape">硬裝＆水電</button>
-          <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="shop" id="tabBtnShop">商城＆盲盒</button>
-          <button type="button" class="sim-deck-tab" role="tab" aria-selected="false" data-deck-tab="build" id="tabBtnBuild">軌道＆循環</button>
+      <!-- 分頁 1：生活互動 ＆ 挑戰劇本關卡 -->
+      <div class="sim-deck-panel active" id="deckPanelLive">
+        <!-- 劇本與挑戰委託選擇器 -->
+        <div class="scenario-box">
+          <div class="scenario-box-head">
+            <label for="scenarioSelect">挑戰劇本／委託模式</label>
+            <span id="scenarioStatusBadge" class="scenario-status-badge">進行中</span>
+          </div>
+          <select id="scenarioSelect">
+            <option value="sandbox">自由沙盒模式 (無限制自由設計)</option>
+            <option value="micro5">關卡1：極限 5 坪套房改造 (預算§380 · 承重柱限制)</option>
+            <option value="streamer">關卡2：委託人A 硬核實況主 (需極致電競角+吸音牆)</option>
+            <option value="catlover">關卡3：委託人B 收藏家與貓奴 (展示櫃+貓跳台+全木地板)</option>
+            <option value="moving">關卡4：無痛搬家挑戰 (鎖定舊家具不可賣 · 評分達88)</option>
+          </select>
+          <ul class="scenario-goals" id="scenarioGoalsList"></ul>
         </div>
 
-        <!-- 分頁 1：生活互動 ＆ 挑戰劇本關卡 -->
-        <div class="sim-deck-panel active" id="deckPanelLive">
-          <!-- 劇本與挑戰委託選擇器 -->
-          <div class="scenario-box">
-            <div class="scenario-box-head">
-              <label for="scenarioSelect">挑戰劇本／委託模式</label>
-              <span id="scenarioStatusBadge" class="scenario-status-badge">進行中</span>
+        <!-- 空間 Combo 加成即時標籤 -->
+        <div>
+          <div class="sim-actions-head">
+            <h4>✨ 空間加乘 (Room Combos)</h4>
+            <span id="comboBonusSummary" class="combo-bonus-summary">目前加成 +0 分</span>
+          </div>
+          <div class="combo-tags-box" id="comboTagsBox"></div>
+        </div>
+
+        <div class="sim-profile">
+          <div class="sim-portrait" id="simPortrait" aria-hidden="true">😄</div>
+          <div class="sim-profile-body">
+            <input id="simName" aria-label="角色名字" maxlength="18" value="小日" />
+            <small id="simStageLabel">25~40歲 建立生活階段 · 18 坪住宅</small>
+          </div>
+        </div>
+
+        <div class="sim-needs-grid" id="simNeeds"></div>
+
+        <div class="sim-quest-card" id="simQuestCard" aria-live="polite">
+          <div>
+            <span class="sim-quest-kicker">✦ 每日小委託 · DAILY QUEST</span>
+            <strong class="sim-quest-title" id="simQuestTitle">讀取今日委託…</strong>
+            <div class="sim-quest-description" id="simQuestDescription"></div>
+          </div>
+          <span class="sim-quest-reward" id="simQuestReward"></span>
+          <div class="sim-quest-progress">
+            <div class="sim-quest-meter" role="progressbar" aria-label="任務進度" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
+              <div class="sim-quest-meter-fill" id="simQuestMeter"></div>
             </div>
-            <select id="scenarioSelect">
-              <option value="sandbox">自由沙盒模式 (無限制自由設計)</option>
-              <option value="micro5">關卡1：極限 5 坪套房改造 (預算§380 · 承重柱限制)</option>
-              <option value="streamer">關卡2：委託人A 硬核實況主 (需極致電競角+吸音牆)</option>
-              <option value="catlover">關卡3：委託人B 收藏家與貓奴 (展示櫃+貓跳台+全木地板)</option>
-              <option value="moving">關卡4：無痛搬家挑戰 (鎖定舊家具不可賣 · 評分達88)</option>
+            <span class="sim-quest-count" id="simQuestCount">0 / 1</span>
+          </div>
+        </div>
+
+        <div>
+          <div class="sim-actions-head">
+            <h4>點擊執行生活行動</h4>
+            <span>賺取資金添購家具</span>
+          </div>
+          <div class="sim-actions" id="simActions"></div>
+        </div>
+      </div>
+
+      <!-- 分頁 2：進階空間與硬裝系統 (畸零格局、輕隔間、結構柱、材質塗裝、水電插座) -->
+      <div class="sim-deck-panel" id="deckPanelHardscape">
+        <div class="build-settings-row">
+          <div class="build-field">
+            <label for="plannerArea">住宅坪數規模</label>
+            <select id="plannerArea">
+              <option value="5">5 坪｜極限微型套房</option>
+              <option value="12">12 坪｜都會小宅</option>
+              <option value="18" selected>18 坪｜標準兩房</option>
+              <option value="25">25 坪｜家庭三房</option>
+              <option value="32">32 坪｜寬敞大宅</option>
             </select>
-            <ul class="scenario-goals" id="scenarioGoalsList"></ul>
           </div>
-
-          <!-- 空間 Combo 加成即時標籤 -->
-          <div>
-            <div class="sim-actions-head">
-              <h4>✨ 空間加乘 (Room Combos)</h4>
-              <span id="comboBonusSummary" class="combo-bonus-summary">目前加成 +0 分</span>
-            </div>
-            <div class="combo-tags-box" id="comboTagsBox"></div>
-          </div>
-
-          <div class="sim-profile">
-            <div class="sim-portrait" id="simPortrait" aria-hidden="true">😄</div>
-            <div class="sim-profile-body">
-              <input id="simName" aria-label="角色名字" maxlength="18" value="小日" />
-              <small id="simStageLabel">25~40歲 建立生活階段 · 18 坪住宅</small>
-            </div>
-          </div>
-
-          <div class="sim-needs-grid" id="simNeeds"></div>
-
-          <div class="sim-quest-card" id="simQuestCard" aria-live="polite">
-            <div>
-              <span class="sim-quest-kicker">✦ 每日小委託 · DAILY QUEST</span>
-              <strong class="sim-quest-title" id="simQuestTitle">讀取今日委託…</strong>
-              <div class="sim-quest-description" id="simQuestDescription"></div>
-            </div>
-            <span class="sim-quest-reward" id="simQuestReward"></span>
-            <div class="sim-quest-progress">
-              <div class="sim-quest-meter" role="progressbar" aria-label="任務進度" aria-valuemin="0" aria-valuemax="1" aria-valuenow="0">
-                <div class="sim-quest-meter-fill" id="simQuestMeter"></div>
-              </div>
-              <span class="sim-quest-count" id="simQuestCount">0 / 1</span>
-            </div>
-          </div>
-
-          <div>
-            <div class="sim-actions-head">
-              <h4>點擊執行生活行動</h4>
-              <span>賺取資金添購家具</span>
-            </div>
-            <div class="sim-actions" id="simActions"></div>
+          <div class="build-field">
+            <label for="plannerPeople">同住家庭人數</label>
+            <select id="plannerPeople">
+              <option value="1">1 人｜獨居生活</option>
+              <option value="2" selected>2 人｜伴侶同住</option>
+              <option value="3">3 人｜核心小家庭</option>
+              <option value="4">4 人｜三代同堂</option>
+            </select>
           </div>
         </div>
 
-        <!-- 分頁 2：進階空間與硬裝系統 (畸零格局、輕隔間、結構柱、材質塗裝、水電插座) -->
-        <div class="sim-deck-panel" id="deckPanelHardscape">
-          <div class="build-settings-row">
-            <div class="build-field">
-              <label for="plannerArea">住宅坪數規模</label>
-              <select id="plannerArea">
-                <option value="5">5 坪｜極限微型套房</option>
-                <option value="12">12 坪｜都會小宅</option>
-                <option value="18" selected>18 坪｜標準兩房</option>
-                <option value="25">25 坪｜家庭三房</option>
-                <option value="32">32 坪｜寬敞大宅</option>
-              </select>
-            </div>
-            <div class="build-field">
-              <label for="plannerPeople">同住家庭人數</label>
-              <select id="plannerPeople">
-                <option value="1">1 人｜獨居生活</option>
-                <option value="2" selected>2 人｜伴侶同住</option>
-                <option value="3">3 人｜核心小家庭</option>
-                <option value="4">4 人｜三代同堂</option>
-              </select>
-            </div>
+        <div class="hardscape-section">
+          <h4><span>房型格局與畸零地設定</span><small>考驗空間利用</small></h4>
+          <div class="hardscape-grid" id="layoutShapeBtns">
+            <button type="button" class="hardscape-btn active" data-shape="rect">標準矩形</button>
+            <button type="button" class="hardscape-btn" data-shape="lshape">L型畸零格局</button>
+            <button type="button" class="hardscape-btn" data-shape="balcony">陽台外推</button>
+          </div>
+        </div>
+
+        <div class="hardscape-section">
+          <h4><span>輕隔間牆與結構限制</span><small class="text-danger-muted">可自由複數建造 · 拆牆付清運費</small></h4>
+          <div class="hardscape-grid hardscape-grid-2">
+            <button type="button" class="hardscape-btn" id="btnAddSolidPartition">+ 新增純隔間牆 (§40)</button>
+            <button type="button" class="hardscape-btn" id="btnAddDoorPartition">+ 新增房門隔間牆 (§60)</button>
+          </div>
+          <div class="hardscape-grid hardscape-grid-2">
+            <button type="button" class="hardscape-btn active" id="btnTogglePillar">承重柱＆管道間</button>
+            <button type="button" class="hardscape-btn" id="btnToggleWalkup">無電梯公寓(+15%搬運費)</button>
           </div>
 
-          <div class="hardscape-section">
-            <h4><span>房型格局與畸零地設定</span><small>考驗空間利用</small></h4>
-            <div class="hardscape-grid" id="layoutShapeBtns">
-              <button type="button" class="hardscape-btn active" data-shape="rect">標準矩形</button>
-              <button type="button" class="hardscape-btn" data-shape="lshape">L型畸零格局</button>
-              <button type="button" class="hardscape-btn" data-shape="balcony">陽台外推</button>
+          <!-- 自訂隔間牆長度大小、方位與門扇設定面板 -->
+          <div class="partition-customizer-box" id="partitionCustomizerBox" style="display:none;">
+            <div class="partition-head-row">
+              <strong>實體隔間牆規格與門扇設定</strong>
+              <span class="sim-badge partition-dim-badge" id="partitionDimBadge">隔間 #1 · 縱向</span>
             </div>
-          </div>
-
-          <div class="hardscape-section">
-            <h4><span>輕隔間牆與結構限制</span><small class="text-danger-muted">可自由複數建造 · 拆牆付清運費</small></h4>
-            <div class="hardscape-grid hardscape-grid-2">
-              <button type="button" class="hardscape-btn" id="btnAddSolidPartition">+ 新增純隔間牆 (§40)</button>
-              <button type="button" class="hardscape-btn" id="btnAddDoorPartition">+ 新增房門隔間牆 (§60)</button>
-            </div>
-            <div class="hardscape-grid hardscape-grid-2">
-              <button type="button" class="hardscape-btn active" id="btnTogglePillar">承重柱＆管道間</button>
-              <button type="button" class="hardscape-btn" id="btnToggleWalkup">無電梯公寓(+15%搬運費)</button>
-            </div>
-
-            <!-- 自訂隔間牆長度大小、方位與門扇設定面板 -->
-            <div class="partition-customizer-box" id="partitionCustomizerBox" style="display:none;">
-              <div class="partition-head-row">
-                <strong>實體隔間牆規格與門扇設定</strong>
-                <span class="sim-badge partition-dim-badge" id="partitionDimBadge">隔間 #1 · 縱向</span>
+            
+            <!-- 複數隔間牆切換標籤列 -->
+            <div class="partition-cfg-row">
+              <div class="partition-cfg-label">
+                <span>目前編輯之隔間牆段</span>
+                <small>點擊切換選取／新增</small>
               </div>
-              
-              <!-- 複數隔間牆切換標籤列 -->
-              <div class="partition-cfg-row">
-                <div class="partition-cfg-label">
-                  <span>目前編輯之隔間牆段</span>
-                  <small>點擊切換選取／新增</small>
-                </div>
-                <div class="partition-selector-bar" id="partitionWallSelectorBar"></div>
-              </div>
+              <div class="partition-selector-bar" id="partitionWallSelectorBar"></div>
+            </div>
 
-              <!-- 牆面種類切換：純實心牆 vs 房門牆面 -->
+            <!-- 牆面種類切換：純實心牆 vs 房門牆面 -->
+            <div class="partition-cfg-row">
+              <span class="partition-cfg-label">隔間牆面型態</span>
+              <div class="partition-btn-row">
+                <button type="button" class="partition-chip-btn partition-type-btn active" data-type="solid">純實心牆 (無門)</button>
+                <button type="button" class="partition-chip-btn partition-type-btn" data-type="door">房門隔間牆 (含門)</button>
+              </div>
+            </div>
+
+            <div class="partition-hint-text">
+              <b>自選擺放位置</b>：可在 3D 畫面直接按住隔間牆拖曳到任意位置，或按鍵盤 <kbd>R</kbd> 鍵旋轉方位！
+            </div>
+
+            <!-- 1. 長度大小選擇 -->
+            <div class="partition-cfg-row">
+              <div class="partition-cfg-label">
+                <span>隔間長度大小</span>
+                <span id="partitionLenText" class="text-amber">2.6 公尺</span>
+              </div>
+              <div class="partition-len-grid">
+                <button type="button" class="partition-chip-btn partition-len-btn" data-len="1.8">1.8m 玄關</button>
+                <button type="button" class="partition-chip-btn partition-len-btn active" data-len="2.6">2.6m 標準</button>
+                <button type="button" class="partition-chip-btn partition-len-btn" data-len="3.4">3.4m 兩房</button>
+                <button type="button" class="partition-chip-btn partition-len-btn" data-len="4.2">4.2m 大隔間</button>
+              </div>
+              <div class="partition-slider-row">
+                <button type="button" class="partition-chip-btn" id="btnPartitionLenMinus" title="縮短 0.2m">−</button>
+                <input type="range" id="partitionLenSlider" min="1.4" max="4.8" step="0.2" value="2.6" />
+                <button type="button" class="partition-chip-btn" id="btnPartitionLenPlus" title="加長 0.2m">+</button>
+              </div>
+            </div>
+
+            <!-- 2. 方位 -->
+            <div class="partition-cfg-row">
+              <span class="partition-cfg-label">牆面方向</span>
+              <div class="partition-btn-row">
+                <button type="button" class="partition-chip-btn partition-orient-btn active" data-orient="y">↕ 縱向(Y)</button>
+                <button type="button" class="partition-chip-btn partition-orient-btn" data-orient="x">↔ 橫向(X)</button>
+              </div>
+            </div>
+
+            <!-- 3. 房門專屬設定區塊 -->
+            <div id="partitionDoorSettingsRow" class="partition-door-settings">
               <div class="partition-cfg-row">
-                <span class="partition-cfg-label">隔間牆面型態</span>
+                <span class="partition-cfg-label">門洞位置</span>
                 <div class="partition-btn-row">
-                  <button type="button" class="partition-chip-btn partition-type-btn active" data-type="solid">純實心牆 (無門)</button>
-                  <button type="button" class="partition-chip-btn partition-type-btn" data-type="door">房門隔間牆 (含門)</button>
+                  <button type="button" class="partition-chip-btn partition-dpos-btn" data-dpos="start">靠左</button>
+                  <button type="button" class="partition-chip-btn partition-dpos-btn active" data-dpos="center">置中</button>
+                  <button type="button" class="partition-chip-btn partition-dpos-btn" data-dpos="end">靠右</button>
                 </div>
               </div>
 
-              <div class="partition-hint-text">
-                <b>自選擺放位置</b>：可在 3D 畫面直接按住隔間牆拖曳到任意位置，或按鍵盤 <kbd>R</kbd> 鍵旋轉方位！
-              </div>
-
-              <!-- 1. 長度大小選擇 -->
-              <div class="partition-cfg-row">
-                <div class="partition-cfg-label">
-                  <span>隔間長度大小</span>
-                  <span id="partitionLenText" class="text-amber">2.6 公尺</span>
-                </div>
-                <div class="partition-len-grid">
-                  <button type="button" class="partition-chip-btn partition-len-btn" data-len="1.8">1.8m 玄關</button>
-                  <button type="button" class="partition-chip-btn partition-len-btn active" data-len="2.6">2.6m 標準</button>
-                  <button type="button" class="partition-chip-btn partition-len-btn" data-len="3.4">3.4m 兩房</button>
-                  <button type="button" class="partition-chip-btn partition-len-btn" data-len="4.2">4.2m 大隔間</button>
-                </div>
-                <div class="partition-slider-row">
-                  <button type="button" class="partition-chip-btn" id="btnPartitionLenMinus" title="縮短 0.2m">−</button>
-                  <input type="range" id="partitionLenSlider" min="1.4" max="4.8" step="0.2" value="2.6" />
-                  <button type="button" class="partition-chip-btn" id="btnPartitionLenPlus" title="加長 0.2m">+</button>
-                </div>
-              </div>
-
-              <!-- 2. 方位 -->
-              <div class="partition-cfg-row">
-                <span class="partition-cfg-label">牆面方向</span>
-                <div class="partition-btn-row">
-                  <button type="button" class="partition-chip-btn partition-orient-btn active" data-orient="y">↕ 縱向(Y)</button>
-                  <button type="button" class="partition-chip-btn partition-orient-btn" data-orient="x">↔ 橫向(X)</button>
-                </div>
-              </div>
-
-              <!-- 3. 房門專屬設定區塊 -->
-              <div id="partitionDoorSettingsRow" class="partition-door-settings">
+              <div class="partition-door-split">
                 <div class="partition-cfg-row">
-                  <span class="partition-cfg-label">門洞位置</span>
+                  <span class="partition-cfg-label">門扇款式</span>
                   <div class="partition-btn-row">
-                    <button type="button" class="partition-chip-btn partition-dpos-btn" data-dpos="start">靠左</button>
-                    <button type="button" class="partition-chip-btn partition-dpos-btn active" data-dpos="center">置中</button>
-                    <button type="button" class="partition-chip-btn partition-dpos-btn" data-dpos="end">靠右</button>
+                    <button type="button" class="partition-chip-btn partition-dstyle-btn active" data-style="glass-sliding">玻璃拉門</button>
+                    <button type="button" class="partition-chip-btn partition-dstyle-btn" data-style="wood-hinged">實木門</button>
+                    <button type="button" class="partition-chip-btn partition-dstyle-btn" data-style="open-arch">穿透洞</button>
                   </div>
                 </div>
-
-                <div class="partition-door-split">
-                  <div class="partition-cfg-row">
-                    <span class="partition-cfg-label">門扇款式</span>
-                    <div class="partition-btn-row">
-                      <button type="button" class="partition-chip-btn partition-dstyle-btn active" data-style="glass-sliding">玻璃拉門</button>
-                      <button type="button" class="partition-chip-btn partition-dstyle-btn" data-style="wood-hinged">實木門</button>
-                      <button type="button" class="partition-chip-btn partition-dstyle-btn" data-style="open-arch">穿透洞</button>
-                    </div>
-                  </div>
-                  <div class="partition-cfg-row">
-                    <span class="partition-cfg-label">門扇狀態</span>
-                    <button type="button" class="partition-chip-btn full-width" id="btnTogglePartitionDoor">闔上 (點擊開門)</button>
-                  </div>
+                <div class="partition-cfg-row">
+                  <span class="partition-cfg-label">門扇狀態</span>
+                  <button type="button" class="partition-chip-btn full-width" id="btnTogglePartitionDoor">闔上 (點擊開門)</button>
                 </div>
-              </div>
-
-              <!-- 4. 拆除按鈕 -->
-              <div class="partition-delete-row">
-                <button type="button" class="hardscape-btn btn-danger-outline" id="btnDeleteCurrentPartition">
-                  拆除此段隔間牆
-                </button>
-              </div>
-            </div>
-          </div>
-
-          <div class="hardscape-section">
-            <h4><span>地板分區鋪設材質</span><small class="text-teal">玄關磁磚＋分區地板</small></h4>
-            <div class="hardscape-grid" id="floorMatBtns">
-              <button type="button" class="hardscape-btn active" data-floor="wood">全室超耐磨木</button>
-              <button type="button" class="hardscape-btn" data-floor="zoned">磁磚+木+電競毯</button>
-              <button type="button" class="hardscape-btn" data-floor="tile">現代拋光石材</button>
-            </div>
-          </div>
-
-          <div class="hardscape-section">
-            <h4><span>牆面塗裝與聲學工程</span><small class="text-teal">實況主必備吸音棉</small></h4>
-            <div class="hardscape-grid" id="wallMatBtns">
-              <button type="button" class="hardscape-btn active" data-wall="warm">溫潤跳色乳膠</button>
-              <button type="button" class="hardscape-btn" data-wall="stone">北歐文化石牆</button>
-              <button type="button" class="hardscape-btn" data-wall="acoustic">六角吸音棉牆</button>
-            </div>
-          </div>
-
-          <div class="hardscape-section">
-            <h4><span>水電插座＆延長線壓條配置</span><small id="mepBadgeText">供電正常</small></h4>
-            <div class="mep-status-bar" id="mepStatusBar">
-              牆面設有 2 組固定插座；高階電器若遠離插座需加裝壓條或啟用 TAYA 軌道供電。
-            </div>
-            <button type="button" class="hardscape-btn full-width" id="btnBuyCableRaceway">鋪設「隱藏式延長線與地板壓條」(§25 · 消除跨區接電扣分)</button>
-          </div>
-        </div>
-
-        <!-- 分頁 3：主題家具商城 ＆ 二手拍賣網 ＆ 特價盲盒 -->
-        <div class="sim-deck-panel" id="deckPanelShop">
-          <div class="shop-channel-tabs" role="tablist">
-            <button type="button" class="shop-channel-btn active" role="tab" aria-selected="true" data-channel="new">全新家具行</button>
-            <button type="button" class="shop-channel-btn" role="tab" aria-selected="false" data-channel="used">♻️ 二手拍賣(3~7折)</button>
-            <button type="button" class="shop-channel-btn" role="tab" aria-selected="false" data-channel="blindbox">特價盲盒(§35)</button>
-          </div>
-
-          <div class="shop-cat-pills" id="shopCatPills">
-            <button type="button" class="shop-cat-pill active" data-cat="all">全部</button>
-            <button type="button" class="shop-cat-pill" data-cat="basic">基礎家具</button>
-            <button type="button" class="shop-cat-pill" data-cat="tech">電競科技</button>
-            <button type="button" class="shop-cat-pill" data-cat="collect">收藏娛樂</button>
-            <button type="button" class="shop-cat-pill" data-cat="appliance">生活家電</button>
-            <button type="button" class="shop-cat-pill" data-cat="lighting">照明氛圍</button>
-            <button type="button" class="shop-cat-pill" data-cat="pet">寵物植栽</button>
-            <button type="button" class="shop-cat-pill" data-cat="dlc" title="前往 TAYA 專利軌道滑動模組工坊">⚡ 軌道模組 →</button>
-          </div>
-
-          <div id="shopChannelHeader" class="shop-channel-header">
-            <span id="shopChannelHint">標註 [桌上小物] 可在 3D 畫面拖曳微調座標並自動疊上桌面！</span>
-            <button type="button" class="sim-tool-pill btn-refresh-used" id="btnRefreshUsed" style="display:none;">↻ 刷新拍賣</button>
-          </div>
-
-          <div class="shop-items-grid" id="shopItemsGrid"></div>
-        </div>
-
-        <!-- 分頁 4：TAYA 軌道核心 DLC ＆ 原廠循環交易所 -->
-        <div class="sim-deck-panel" id="deckPanelBuild">
-          <div>
-            <div class="sim-actions-head">
-              <h4>⚡ TAYA 軌道核心 DLC 模組</h4>
-              <span>安裝後可在 3D 牆上按住拖曳滑動位置</span>
-            </div>
-            <div class="dlc-loadout-grid">
-              <button type="button" class="dlc-pill-btn work" data-dlc="work" id="dlcBtnWork">
-                <div class="dlc-pill-top">
-                  <span>WORK DLC · 壁掛折疊工作桌</span>
-                  <span class="dlc-status-tag" id="tagDlcWork">未安裝</span>
-                </div>
-                <div class="dlc-pill-buff" id="buffDlcWork">未安裝：餐桌彎腰筆電辦公，精力消耗大</div>
-              </button>
-
-              <button type="button" class="dlc-pill-btn family" data-dlc="family" id="dlcBtnFamily">
-                <div class="dlc-pill-top">
-                  <span>FAMILY DLC · 變形料理中島</span>
-                  <span class="dlc-status-tag" id="tagDlcFamily">未安裝</span>
-                </div>
-                <div class="dlc-pill-buff" id="buffDlcFamily">未安裝：流理台狹窄，僅能簡單微波點心</div>
-              </button>
-
-              <button type="button" class="dlc-pill-btn storage" data-dlc="storage" id="dlcBtnStorage">
-                <div class="dlc-pill-top">
-                  <span>STORAGE DLC · 頂天立地收納櫃</span>
-                  <span class="dlc-status-tag" id="tagDlcStorage">未安裝</span>
-                </div>
-                <div class="dlc-pill-buff" id="buffDlcStorage">未安裝：紙箱雜物散落地面，阻礙動線</div>
-              </button>
-
-              <button type="button" class="dlc-pill-btn safe" data-dlc="safe" id="dlcBtnSafe">
-                <div class="dlc-pill-top">
-                  <span>SAFE DLC · 樂齡扶手與夜燈</span>
-                  <span class="dlc-status-tag" id="tagDlcSafe">未安裝</span>
-                </div>
-                <div class="dlc-pill-buff" id="buffDlcSafe">未安裝：夜間視線昏暗，缺乏防撞與引導</div>
-              </button>
-            </div>
-          </div>
-
-          <div class="circular-market-box">
-            <div class="circular-market-head">
-              <h4>♻️ 原廠循環換購交易所</h4>
-              <span class="circular-esg-pill" id="circularEsgBadge">已減碳 30 kg CO₂e</span>
-            </div>
-            <p class="circular-market-desc">舊階段模組可由大雅原廠 <strong>8 折回購整新</strong>，或以 <strong>7 折優惠租購認證整新模組</strong>，且免收無電梯樓層搬運費：</p>
-            <div class="circular-trade-actions">
-              <button type="button" class="circular-btn" id="btnCircularTradeIn">↻ 舊模組回售折抵 (+§90 · +20kg)</button>
-              <button type="button" class="circular-btn" id="btnCircularRefurb">♻️ 租購認證整新包 (省30% · +25kg)</button>
-            </div>
-            <button type="button" class="sync-calc-btn" id="btnSyncToCalc">將目前坪數與階段同步至下方 30 年成本試算 ↓</button>
-          </div>
-
-          <div class="furn-catalog-box">
-            <h4>
-              <span>全室家具整體配置狀態</span>
-              <span id="buildFitSummary" class="text-teal">空間適配良好</span>
-            </h4>
-            <div id="buildFurnSummaryText" class="build-furn-summary">
-              已啟用 0 項 TAYA 軌道模組，並在 3D 空間擺放 0 件家具。所有家具均已整合至「商城＆盲盒」，可在 3D 地板自由拖曳與旋轉。
-            </div>
-            <div class="build-furn-actions">
-              <button type="button" id="btnJumpToShopFromBuild" class="btn-jump-shop">
-                前往「商城＆盲盒」瀏覽／購買全系列家具 (含基礎與 21 款主題單品) →
-              </button>
-              <div class="hardscape-grid hardscape-grid-2">
-                <button type="button" class="hardscape-btn" id="btnQuickKitFromBuild">⚡ 套用基礎生活組</button>
-                <button type="button" class="hardscape-btn btn-danger-outline" id="btnClearAllFurnFromBuild">一鍵清空家具</button>
               </div>
             </div>
 
+            <!-- 4. 拆除按鈕 -->
+            <div class="partition-delete-row">
+              <button type="button" class="hardscape-btn btn-danger-outline" id="btnDeleteCurrentPartition">
+                拆除此段隔間牆
+              </button>
+            </div>
           </div>
         </div>
-      </aside>
-    </div>
+
+        <div class="hardscape-section">
+          <h4><span>地板分區鋪設材質</span><small class="text-teal">玄關磁磚＋分區地板</small></h4>
+          <div class="hardscape-grid" id="floorMatBtns">
+            <button type="button" class="hardscape-btn active" data-floor="wood">全室超耐磨木</button>
+            <button type="button" class="hardscape-btn" data-floor="zoned">磁磚+木+電競毯</button>
+            <button type="button" class="hardscape-btn" data-floor="tile">現代拋光石材</button>
+          </div>
+        </div>
+
+        <div class="hardscape-section">
+          <h4><span>牆面塗裝與聲學工程</span><small class="text-teal">實況主必備吸音棉</small></h4>
+          <div class="hardscape-grid" id="wallMatBtns">
+            <button type="button" class="hardscape-btn active" data-wall="warm">溫潤跳色乳膠</button>
+            <button type="button" class="hardscape-btn" data-wall="stone">北歐文化石牆</button>
+            <button type="button" class="hardscape-btn" data-wall="acoustic">六角吸音棉牆</button>
+          </div>
+        </div>
+
+        <div class="hardscape-section">
+          <h4><span>水電插座＆延長線壓條配置</span><small id="mepBadgeText">供電正常</small></h4>
+          <div class="mep-status-bar" id="mepStatusBar">
+            牆面設有 2 組固定插座；高階電器若遠離插座需加裝壓條或啟用 TAYA 軌道供電。
+          </div>
+          <button type="button" class="hardscape-btn full-width" id="btnBuyCableRaceway">鋪設「隱藏式延長線與地板壓條」(§25 · 消除跨區接電扣分)</button>
+        </div>
+      </div>
+
+      <!-- 分頁 3：主題家具商城 ＆ 二手拍賣網 ＆ 特價盲盒 -->
+      <div class="sim-deck-panel" id="deckPanelShop">
+        <div class="shop-channel-tabs" role="tablist">
+          <button type="button" class="shop-channel-btn active" role="tab" aria-selected="true" data-channel="new">全新家具行</button>
+          <button type="button" class="shop-channel-btn" role="tab" aria-selected="false" data-channel="used">♻️ 二手拍賣(3~7折)</button>
+          <button type="button" class="shop-channel-btn" role="tab" aria-selected="false" data-channel="blindbox">特價盲盒(§35)</button>
+        </div>
+
+        <div class="shop-cat-pills" id="shopCatPills">
+          <button type="button" class="shop-cat-pill active" data-cat="all">全部</button>
+          <button type="button" class="shop-cat-pill" data-cat="basic">基礎家具</button>
+          <button type="button" class="shop-cat-pill" data-cat="tech">電競科技</button>
+          <button type="button" class="shop-cat-pill" data-cat="collect">收藏娛樂</button>
+          <button type="button" class="shop-cat-pill" data-cat="appliance">生活家電</button>
+          <button type="button" class="shop-cat-pill" data-cat="lighting">照明氛圍</button>
+          <button type="button" class="shop-cat-pill" data-cat="pet">寵物植栽</button>
+          <button type="button" class="shop-cat-pill" data-cat="dlc" title="前往 TAYA 專利軌道滑動模組工坊">⚡ 軌道模組 →</button>
+        </div>
+
+        <div id="shopChannelHeader" class="shop-channel-header">
+          <span id="shopChannelHint">標註 [桌上小物] 可在 3D 畫面拖曳微調座標並自動疊上桌面！</span>
+          <button type="button" class="sim-tool-pill btn-refresh-used" id="btnRefreshUsed" style="display:none;">↻ 刷新拍賣</button>
+        </div>
+
+        <div class="shop-items-grid" id="shopItemsGrid"></div>
+      </div>
+
+      <!-- 分頁 4：TAYA 軌道核心 DLC ＆ 原廠循環交易所 -->
+      <div class="sim-deck-panel" id="deckPanelBuild">
+        <div>
+          <div class="sim-actions-head">
+            <h4>⚡ TAYA 軌道核心 DLC 模組</h4>
+            <span>安裝後可在 3D 牆上按住拖曳滑動位置</span>
+          </div>
+          <div class="dlc-loadout-grid">
+            <button type="button" class="dlc-pill-btn work" data-dlc="work" id="dlcBtnWork">
+              <div class="dlc-pill-top">
+                <span>WORK DLC · 壁掛折疊工作桌</span>
+                <span class="dlc-status-tag" id="tagDlcWork">未安裝</span>
+              </div>
+              <div class="dlc-pill-buff" id="buffDlcWork">未安裝：餐桌彎腰筆電辦公，精力消耗大</div>
+            </button>
+
+            <button type="button" class="dlc-pill-btn family" data-dlc="family" id="dlcBtnFamily">
+              <div class="dlc-pill-top">
+                <span>FAMILY DLC · 變形料理中島</span>
+                <span class="dlc-status-tag" id="tagDlcFamily">未安裝</span>
+              </div>
+              <div class="dlc-pill-buff" id="buffDlcFamily">未安裝：流理台狹窄，僅能簡單微波點心</div>
+            </button>
+
+            <button type="button" class="dlc-pill-btn storage" data-dlc="storage" id="dlcBtnStorage">
+              <div class="dlc-pill-top">
+                <span>STORAGE DLC · 頂天立地收納櫃</span>
+                <span class="dlc-status-tag" id="tagDlcStorage">未安裝</span>
+              </div>
+              <div class="dlc-pill-buff" id="buffDlcStorage">未安裝：紙箱雜物散落地面，阻礙動線</div>
+            </button>
+
+            <button type="button" class="dlc-pill-btn safe" data-dlc="safe" id="dlcBtnSafe">
+              <div class="dlc-pill-top">
+                <span>SAFE DLC · 樂齡扶手與夜燈</span>
+                <span class="dlc-status-tag" id="tagDlcSafe">未安裝</span>
+              </div>
+              <div class="dlc-pill-buff" id="buffDlcSafe">未安裝：夜間視線昏暗，缺乏防撞與引導</div>
+            </button>
+          </div>
+        </div>
+
+        <div class="circular-market-box">
+          <div class="circular-market-head">
+            <h4>♻️ 原廠循環換購交易所</h4>
+            <span class="circular-esg-pill" id="circularEsgBadge">已減碳 30 kg CO₂e</span>
+          </div>
+          <p class="circular-market-desc">舊階段模組可由大雅原廠 <strong>8 折回購整新</strong>，或以 <strong>7 折優惠租購認證整新模組</strong>，且免收無電梯樓層搬運費：</p>
+          <div class="circular-trade-actions">
+            <button type="button" class="circular-btn" id="btnCircularTradeIn">↻ 舊模組回售折抵 (+§90 · +20kg)</button>
+            <button type="button" class="circular-btn" id="btnCircularRefurb">♻️ 租購認證整新包 (省30% · +25kg)</button>
+          </div>
+          <button type="button" class="sync-calc-btn" id="btnSyncToCalc">將目前坪數與階段同步至下方 30 年成本試算 ↓</button>
+        </div>
+
+        <div class="furn-catalog-box">
+          <h4>
+            <span>全室家具整體配置狀態</span>
+            <span id="buildFitSummary" class="text-teal">空間適配良好</span>
+          </h4>
+          <div id="buildFurnSummaryText" class="build-furn-summary">
+            已啟用 0 項 TAYA 軌道模組，並在 3D 空間擺放 0 件家具。所有家具均已整合至「商城＆盲盒」，可在 3D 地板自由拖曳與旋轉。
+          </div>
+          <div class="build-furn-actions">
+            <button type="button" id="btnJumpToShopFromBuild" class="btn-jump-shop">
+              前往「商城＆盲盒」瀏覽／購買全系列家具 (基礎家具與主題單品) →
+            </button>
+            <div class="hardscape-grid hardscape-grid-2">
+              <button type="button" class="hardscape-btn" id="btnQuickKitFromBuild">⚡ 套用基礎生活組</button>
+              <button type="button" class="hardscape-btn btn-danger-outline" id="btnClearAllFurnFromBuild">一鍵清空家具</button>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </aside>
   </div>
 
   <!-- 裝潢估價單與截圖匯出 Modal -->
@@ -1640,6 +1617,10 @@
 </div>
 
 <!-- ═══════════════════ SCRIPTS ═══════════════════ -->
+<script src="js/vendor/three.min.js" defer></script>
+<script src="js/room3d-kit.js" defer></script>
+<script src="js/room3d-models.js" defer></script>
+<script src="js/room3d.js" defer></script>
 <script src="js/room-canvas.js" defer></script>
 <script src="js/interactions.js" defer></script>
 <script src="js/world.js" defer></script>

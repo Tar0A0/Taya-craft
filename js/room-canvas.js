@@ -17,22 +17,26 @@ function createIsoProjector(ctx, cfg) {
   const sinY = Math.sin(cfg.yaw);
   const sinP = Math.sin(cfg.pitch);
   const cosP = Math.cos(cfg.pitch);
+  const D = cfg.dist || 0; // 相機距離（公尺）；0 代表沒有透視的等角投影
 
   function project(x, y, z) {
     const dx = x - cfg.cx;
     const dy = y - cfg.cy;
     const rx = dx * cosY - dy * sinY;
     const ry = dx * sinY + dy * cosY;
+    const k = D ? cfg.scale * D / (D - ry * cosP - z * sinP) : cfg.scale;
     return {
-      x: cfg.ox + rx * cfg.scale,
-      y: cfg.oy + ry * cfg.scale * sinP - z * cfg.scale * cosP,
+      x: cfg.ox + rx * k,
+      y: cfg.oy + (ry * sinP - z * cosP) * k,
       depth: ry + z * 0.12
     };
   }
 
   function unprojectFloor(sx, sy) {
-    const rx = (sx - cfg.ox) / cfg.scale;
-    const ry = (sy - cfg.oy) / (cfg.scale * sinP);
+    const u = (sx - cfg.ox) / cfg.scale;
+    const v = (sy - cfg.oy) / cfg.scale;
+    const ry = D ? v * D / (D * sinP + v * cosP) : v / sinP;
+    const rx = D ? u * (D - ry * cosP) / D : u;
     const dx = rx * cosY + ry * sinY;
     const dy = -rx * sinY + ry * cosY;
     return { x: dx + cfg.cx, y: dy + cfg.cy };
@@ -145,7 +149,8 @@ function clampEntitiesToRoomBounds() {
 // ─── 3. 3D ROOM MODELS & SCENE GRAPH (Dynamic Area Grid) ───
 const roomCanvas = document.getElementById('simRoomCanvas');
 const roomCtx = roomCanvas.getContext('2d');
-const camAngles = [0.68, 1.18, 0.25, 0.92];
+const roomGL = document.getElementById('simRoomGL');
+const camAngles = [0.62, 1.1, 0.25, 0.86];
 let currentYaw = camAngles[0];
 let targetYaw = camAngles[0];
 let snapDropEffects = []; // { id, startAt }
@@ -196,6 +201,58 @@ function getSnapLift(id, now) {
     return 0;
   }
   return (1 - elapsed) * Math.cos(elapsed * Math.PI * 2.5) * 0.9;
+}
+
+// 畫布解析度跟著顯示大小走；room 裡的座標一律用 CSS 像素
+const roomView = { W: 880, H: 550, dpr: 1, zoom: 1, cam: null };
+function syncRoomView() {
+  const W = roomCanvas.clientWidth || 880, H = roomCanvas.clientHeight || 550;
+  const dpr = Math.min(2, window.devicePixelRatio || 1);
+  if (roomCanvas.width !== Math.round(W * dpr) || roomCanvas.height !== Math.round(H * dpr)) {
+    roomCanvas.width = Math.round(W * dpr);
+    roomCanvas.height = Math.round(H * dpr);
+  }
+  Object.assign(roomView, { W, H, dpr });
+  roomCtx.setTransform(dpr, 0, 0, dpr, 0, 0);
+}
+// 滑鼠或手指位置換成畫布座標
+function roomPointer(event) {
+  const r = roomCanvas.getBoundingClientRect();
+  return { sx: (event.clientX - r.left) * roomView.W / (r.width || 1), sy: (event.clientY - r.top) * roomView.H / (r.height || 1) };
+}
+// 立體畫面：瀏覽器支援 WebGL 才啟用，否則沿用平面繪圖
+let room3DOn = null;
+function use3DRoom() {
+  if (room3DOn === null) {
+    room3DOn = Boolean(roomGL && window.THREE && typeof Room3D !== 'undefined' && Room3D.init(roomGL));
+    document.getElementById('simRoom')?.classList.toggle('is-3d', room3DOn);
+    if (!room3DOn) setTimeout(renderSim); // 沒有 WebGL 時，縮圖改回文字符號
+  }
+  return room3DOn && Room3D.ok;
+}
+// 讓整間房子剛好放進沒有被介面遮住的範圍
+// 介面佔掉的四邊寬度（css/game.css 的 --hud-*，單位 px，下緣也可用 %）
+function roomInset() {
+  const css = getComputedStyle(roomCanvas);
+  return k => { const v = css.getPropertyValue(k).trim(), n = parseFloat(v) || 0; return v.endsWith('%') ? n / 100 * roomView.H : n; };
+}
+function fitRoomCamera(cfg, w, d, h, dt) {
+  const inset = roomInset();
+  const pad = { t: inset('--hud-t'), r: inset('--hud-r'), b: inset('--hud-b'), l: inset('--hud-l') };
+  const p = createIsoProjector(null, { ...cfg, scale: 1, ox: 0, oy: 0 }).project;
+  let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity;
+  const edge = simState.hardscape?.blueprintMode ? 0.75 : 0; // 藍圖要多留尺寸線的位置
+  for (const x of [-0.3 - edge, w + 0.15]) for (const y of [-0.3, d + 0.15 + edge]) for (const z of [-0.46, x < 0 || y < 0 ? h : -0.02]) {
+    const q = p(x, y, z);
+    x0 = Math.min(x0, q.x); x1 = Math.max(x1, q.x); y0 = Math.min(y0, q.y); y1 = Math.max(y1, q.y);
+  }
+  const aw = Math.max(120, roomView.W - pad.l - pad.r), ah = Math.max(120, roomView.H - pad.t - pad.b);
+  const scale = Math.min(aw / (x1 - x0), ah / (y1 - y0)) * roomView.zoom;
+  const goal = { scale, ox: pad.l + aw / 2 - (x0 + x1) / 2 * scale, oy: pad.t + ah / 2 - (y0 + y1) / 2 * scale };
+  const c = roomView.cam, k = c && !reduceMotionMQ.matches ? 1 - Math.exp(-dt * 8) : 1;
+  roomView.cam = c ? { scale: c.scale + (goal.scale - c.scale) * k, ox: c.ox + (goal.ox - c.ox) * k, oy: c.oy + (goal.oy - c.oy) * k } : goal;
+  roomView.settling = Math.abs(goal.scale - roomView.cam.scale) > 0.02 || Math.abs(goal.ox - roomView.cam.ox) > 0.3 || Math.abs(goal.oy - roomView.cam.oy) > 0.3;
+  return { ...cfg, ...roomView.cam };
 }
 
 let selectedObjectId = null; // Currently selected 3D object ID for Inspector & Rotation
@@ -1065,6 +1122,13 @@ const companionAgents = [
   }
 ];
 
+// 示範屋裡家人站的位置
+function placeSampleCompanion() {
+  const home = sampleHomes[simState.sampleStage];
+  if (!home || !isSampleHome()) return;
+  home.family.forEach((spot, i) => { const c = companionAgents[i]; Object.assign(c, { restAt: null, targetX: null, targetY: null, waypoints: [], isMoving: false, activeAct: null, pendingAct: null }, spot, { targetAngle: spot.angle }); c.nextDecisionAt = performance.now() + 9000 + i * 2500; });
+}
+
 let lastPlayerInputAt = performance.now();
 
 // Helper to compute & draw an oriented 3D box rotated by (angle) around (cx, cy)
@@ -1151,7 +1215,7 @@ function getCharacterAgeProfile(isMainPlayer, compAgent, stage) {
       subLabel: '樂齡長者',
       hairCol: '#cbd5e1', // Silver white hair
       hairSilverTemple: '#e2e8f0',
-      shirtCol: isMainPlayer ? '#6d28d9' : (compAgent?.id === 'comp-2' ? '#047857' : '#9333ea'), // Warm soft knit
+      shirtCol: isMainPlayer ? '#3f63d8' : (compAgent?.id === 'comp-2' ? '#047857' : '#d9683c'), // Warm soft knit
       pantsCol: '#475569',
       skinCol: '#ebd0b9', // Mature gentle skin
       hasGlasses: true, // 👓 Silver reading glasses
@@ -1188,7 +1252,7 @@ function getCharacterAgeProfile(isMainPlayer, compAgent, stage) {
       subLabel: '青年階段',
       hairCol: isMainPlayer ? '#3f2e21' : (compAgent?.id === 'comp-2' ? '#1c1917' : '#5c3317'),
       hairSilverTemple: null,
-      shirtCol: isMainPlayer ? '#527464' : (compAgent?.id === 'comp-2' ? '#f59e0b' : '#e07a5f'),
+      shirtCol: isMainPlayer ? '#f5b52e' : (compAgent?.id === 'comp-2' ? '#f59e0b' : '#e07a5f'),
       pantsCol: isMainPlayer ? '#475569' : '#3d405b',
       skinCol: '#f3c697',
       hasGlasses: false,
@@ -1360,15 +1424,29 @@ function draw3DCharacter(iso, px, py, now, isMainPlayer = true, compAgent = null
   parts.sort((a, b) => a.depth - b.depth);
   parts.forEach(p => p.draw());
 
-  // 7. Overhead Plumbob & Status / Action Bubble
-  const cz = zBase + 1.48 + Math.sin(now / 300) * 0.05;
+  drawCharacterTag(iso, px, py, zBase + 1.48, now, isMainPlayer, isInteracting ? actState : null, ageProfile);
+}
+
+// 頭上的心情水晶、互動圓環與名牌
+function drawCharacterTag(iso, px, py, zTop, now, isMainPlayer, actState, ageProfile) {
+  const isInteracting = Boolean(actState);
+  const cz = zTop + (reduceMotionMQ.matches ? 0 : Math.sin(now / 300) * 0.05);
   if (isMainPlayer) {
     const mood = getSimMood();
     const crystalCol = mood.score >= 70 ? '#4ade80' : mood.score >= 45 ? '#facc15' : '#f87171';
-    iso.drawBox(px - 0.065, py - 0.065, cz, 0.13, 0.13, 0.17, crystalCol, { stroke: '#ffffff' });
+    const c = iso.project(px, py, cz + 0.12), r = 7;
+    // 兩片菱形組成的水晶
+    [[-1, shadeHex(crystalCol, 14)], [1, shadeHex(crystalCol, -12)]].forEach(([side, col]) => {
+      roomCtx.beginPath();
+      roomCtx.moveTo(c.x, c.y - r * 1.5); roomCtx.lineTo(c.x + side * r, c.y); roomCtx.lineTo(c.x, c.y + r * 1.5);
+      roomCtx.closePath(); roomCtx.fillStyle = col; roomCtx.fill();
+    });
+    roomCtx.beginPath();
+    roomCtx.moveTo(c.x, c.y - r * 1.5); roomCtx.lineTo(c.x + r, c.y); roomCtx.lineTo(c.x, c.y + r * 1.5); roomCtx.lineTo(c.x - r, c.y);
+    roomCtx.closePath(); roomCtx.strokeStyle = '#ffffff'; roomCtx.lineWidth = 1.6; roomCtx.lineJoin = 'round'; roomCtx.stroke();
   }
 
-  const headPt = iso.project(px, py, cz + (isMainPlayer ? 0.26 : 0.08));
+  const headPt = iso.project(px, py, cz + (isMainPlayer ? 0.34 : 0.08));
   roomCtx.save();
   if (isInteracting && actState) {
     const prog = Math.min(1, (now - actState.startAt) / actState.duration);
@@ -1520,6 +1598,7 @@ function updateAutonomousCharacters(now, dt) {
           };
           const meta = actMap[obj.id] || { icon: '✨', label: '使用家具', popText: '✨+2' };
           candidates.push({
+            objId: obj.id === 'bed' ? null : obj.id,
             tx: Math.max(0.85, Math.min(roomW - 0.85, obj.ix)),
             ty: Math.max(1.2, Math.min(roomD - 0.7, obj.iy)),
             lookX: obj.x + obj.dx * 0.5,
@@ -1537,6 +1616,7 @@ function updateAutonomousCharacters(now, dt) {
           if (item.id === 'robot-vac') return;
           const pos = getV4ItemPos(item);
           candidates.push({
+            objId: item.id,
             tx: Math.max(0.85, Math.min(roomW - 0.85, pos.x + item.dx * 0.5 + 0.55)),
             ty: Math.max(1.2, Math.min(roomD - 0.7, pos.y + item.dy * 0.5 + 0.55)),
             lookX: pos.x + item.dx * 0.5,
@@ -1591,6 +1671,110 @@ function updateAutonomousCharacters(now, dt) {
   }
 }
 
+// 房裡的貓：白天坐在地上的空位，晚上有床就睡床上
+function findCatSpot(objs, w, d, asleep) {
+  const bed = objs.find(o => o.id === 'bed');
+  if (asleep && bed) {
+    const a = (bed.rot || 0) * Math.PI / 2, u = 0, v = (bed.rot || 0) % 2 ? bed.dx * 0.26 : bed.dy * 0.26;
+    return { x: bed.x + bed.dx / 2 + u * Math.cos(a) - v * Math.sin(a), y: bed.y + bed.dy / 2 + u * Math.sin(a) + v * Math.cos(a), z: 0.57, angle: 0.4, sleep: true };
+  }
+  const free = (x, y) => x < w - 0.4 && y < d - 0.4 && !objs.some(o => (o.z || 0) < 0.3 && x > o.x - 0.3 && x < o.x + o.dx + 0.3 && y > o.y - 0.3 && y < o.y + o.dy + 0.3);
+  const spots = [[2.5, d - 1.5], [3.3, d - 0.8], [w * 0.5, d - 0.7], [w * 0.62, d * 0.62], [w - 1.2, d - 1.1], [w * 0.4, d * 0.6]];
+  const s = spots.find(p => free(...p));
+  return s ? { x: s[0], y: s[1], z: 0.03, angle: 0.9, sleep: asleep } : null;
+}
+
+const CHARACTER_STYLES = { player: { style: 'short' }, 'comp-1': { style: 'long' }, 'comp-2': { style: 'short' } };
+function drawRoomIn3D(iso, cam, now, dt, dim, objs, companionCount) {
+  const stage = simState.stage || 'starter', calm = reduceMotionMQ.matches;
+  const cast = [[true, null, simState.player], ...companionAgents.slice(0, companionCount).map(c => [false, c, c])];
+  const people = cast.map(([main, comp, src], i) => {
+    const act = main ? activeInteraction : comp.activeAct;
+    const busy = Boolean(act && now - act.startAt < act.duration);
+    const moving = main ? roomKeys.size > 0 || simState.player.targetX !== null : Boolean(comp.isMoving);
+    const profile = getCharacterAgeProfile(main, comp, stage);
+    const st = charMoveBlend.get(src) || { v: 0 };
+    st.v += ((moving ? 1 : 0) - st.v) * (1 - Math.exp(-dt * 10));
+    charMoveBlend.set(src, st);
+    if (moving) src.restAt = null; else if (busy && act.objId) src.restAt = act.objId;
+    const id = main ? 'player' : comp.id, base = CHARACTER_STYLES[id] || CHARACTER_STYLES.player;
+    return {
+      id, main, profile, state: busy ? act : null,
+      x: src.x, y: src.y, angle: src.angle ?? 0.85, walk: st.v, phase: (now + i * 350) / 105 * profile.walkSpeedFactor,
+      act: busy && !moving ? act : null, restAt: moving ? null : src.restAt,
+      look: {
+        top: profile.shirtCol, legs: profile.pantsCol, hair: profile.hairCol, skin: profile.skinCol, glasses: profile.hasGlasses, cane: profile.hasCane,
+        style: profile.ageGroup === 'senior' && id === 'comp-1' ? 'bun' : base.style, size: profile.age < 12 ? 0.84 : profile.age < 18 ? 1.05 : 1.2
+      }
+    };
+  });
+  const lived = objs.length > 0, night = simState.minutes >= 1200 || simState.minutes < 360;
+  const active = draggingFloorObj || draggingModule, plan = Boolean(simState.hardscape?.blueprintMode);
+  Room3D.draw({
+    now, dt, cam, W: roomView.W, H: roomView.H, w: dim.w, d: dim.d, stage, plan, minutes: plan ? 720 : simState.minutes, hs: simState.hardscape || {},
+    wallMode: plan ? 'none' : simState.wallMode || 'cutaway', xray: Boolean(simState.xrayMode), railGlow: now < trackPulseUntil || Boolean(draggingModule),
+    grid: plan || Boolean(active) || simState.showGrid === true, calm, live: !document.hidden && !simState.paused,
+    lived, objs, people, outlets: WALL_OUTLETS, doorGeo: getPartitionDoorSubbox, lift: id => (calm ? 0 : getSnapLift(id, now)),
+    clash: active?.isColliding ? active.id : null, selected: active?.id || selectedObjectId, hovered: hoveredObject?.id,
+    cat: lived ? findCatSpot(objs, dim.w, dim.d, night) : null, vac: hasV4Item('robot-vac') ? robotVacState : null
+  });
+
+  // 模組卡上軌道時的扣合波紋
+  snapRings = snapRings.filter(r => now - r.startAt < 900);
+  snapRings.forEach(r => [0, 160].forEach(delay => {
+    const t = (now - r.startAt - delay) / 740;
+    if (t <= 0 || t >= 1) return;
+    const rad = r.r * (0.35 + easeOutCubic(t) * 1.1);
+    iso.drawPoly(Array.from({ length: 32 }, (_, i) => iso.project(r.x + Math.cos(i / 16 * Math.PI) * rad, r.y + Math.sin(i / 16 * Math.PI) * rad, 0.03)), null, `rgba(255, 255, 255, ${(1 - t) * 0.9})`, 3.4 * (1 - t) + 0.6);
+  }));
+  if (active?.isColliding) {
+    const o = objs.find(q => q.id === active.id);
+    if (o) drawRoomPill(iso.project(o.x + o.dx / 2, o.y + o.dy / 2, (o.dz || 0.8) + 0.3), '會撞到旁邊的東西', '#e5484d');
+  }
+  objs.forEach(o => {
+    const door = o.isPartition && getPartitionDoorSubbox(o);
+    if (!door || door.dStyle === 'open-arch' || (hoveredObject?.id !== o.id && selectedObjectId !== o.id)) return;
+    const b = door.isOpen ? door.frameBox : door.leafBox;
+    drawRoomPill(iso.project(b.x + b.dx / 2, b.y + b.dy / 2, (b.z || 0) + door.doorH + 0.24), door.isOpen ? '關門' : '開門', '#2b3245');
+  });
+  if (plan) drawPlanSizes(iso, dim.w, dim.d);
+  people.forEach(p => drawCharacterTag(iso, p.top[0], p.top[1], p.top[2] + 0.12, now, p.main, p.state, p.profile));
+}
+// 平面藍圖：在房間外側標出長寬尺寸線
+function drawPlanSizes(iso, w, d) {
+  const line = (a, b, text, upright) => {
+    const p = iso.project(...a), q = iso.project(...b), tx = upright ? 6 : 0, ty = upright ? 0 : 6;
+    roomCtx.save();
+    roomCtx.strokeStyle = '#cfe2ff';
+    roomCtx.lineWidth = 2;
+    roomCtx.beginPath();
+    roomCtx.moveTo(p.x, p.y); roomCtx.lineTo(q.x, q.y);
+    [p, q].forEach(e => { roomCtx.moveTo(e.x - tx, e.y - ty); roomCtx.lineTo(e.x + tx, e.y + ty); });
+    roomCtx.stroke();
+    roomCtx.translate((p.x + q.x) / 2, (p.y + q.y) / 2);
+    if (upright) roomCtx.rotate(-Math.PI / 2);
+    drawRoomPill({ x: 0, y: 0 }, text, '#143a78');
+    roomCtx.restore();
+  };
+  line([0, d + 0.42, 0], [w, d + 0.42, 0], `${w.toFixed(1)} 公尺`, false);
+  line([-0.42, 0, 0], [-0.42, d, 0], `${d.toFixed(1)} 公尺`, true);
+}
+let takingShot = false; // 拍估價單圖片時不畫滑鼠提示
+const objectName = o => o.label.replace(/\s*\(可沿軌道滑移\)/, '');
+function drawRoomPill(pt, text, color) {
+  roomCtx.save();
+  roomCtx.font = '700 12px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
+  roomCtx.textAlign = 'center';
+  const w = roomCtx.measureText(text).width + 20;
+  roomCtx.fillStyle = color;
+  roomCtx.beginPath();
+  roomCtx.roundRect(pt.x - w / 2, pt.y - 13, w, 25, 12.5);
+  roomCtx.fill();
+  roomCtx.fillStyle = '#ffffff';
+  roomCtx.fillText(text, pt.x, pt.y + 4);
+  roomCtx.restore();
+}
+
 function renderGameRoom(now = performance.now()) {
   if (!roomCtx) return;
   const frameDt = Math.max(0, Math.min(0.1, (now - lastRenderAt) / 1000));
@@ -1598,24 +1782,27 @@ function renderGameRoom(now = performance.now()) {
   // Frame-rate independent camera yaw easing (same feel at 60Hz and 144Hz)
   currentYaw += (targetYaw - currentYaw) * (1 - Math.exp(-frameDt * 9));
 
-  const W = roomCanvas.width;
-  const H = roomCanvas.height;
+  syncRoomView();
+  const { W, H } = roomView;
 
   const isNight = simState.minutes >= 1200 || simState.minutes < 360;
   const isDusk = !isNight && (simState.minutes >= 1020 && simState.minutes < 1200);
   const isBlueprint = Boolean(simState.hardscape?.blueprintMode);
+  const in3D = use3DRoom();
+  if (roomGL) roomGL.style.visibility = in3D ? 'visible' : 'hidden';
 
   // Crossfade lighting periods: snapshot the previous frame before it is cleared
   const periodKey = isBlueprint ? 'bp' : isNight ? 'night' : isDusk ? 'dusk' : 'day';
-  if (lastPeriodKey && periodKey !== lastPeriodKey) {
+  if (!in3D && lastPeriodKey && periodKey !== lastPeriodKey) {
     const snap = periodFade?.canvas || document.createElement('canvas');
-    snap.width = W; snap.height = H;
+    snap.width = roomCanvas.width; snap.height = roomCanvas.height;
     snap.getContext('2d').drawImage(roomCanvas, 0, 0);
     periodFade = { canvas: snap, startAt: now };
   }
   lastPeriodKey = periodKey;
   roomCtx.clearRect(0, 0, W, H);
 
+  if (!in3D) {
   // Ambient studio backdrop gradient (Supports Day / Dusk / Night / 2D Blueprint)
   const bgGrad = roomCtx.createLinearGradient(0, 0, 0, H);
   if (isBlueprint) {
@@ -1642,6 +1829,7 @@ function renderGameRoom(now = performance.now()) {
     roomCtx.fillStyle = spot;
     roomCtx.fillRect(0, 0, W, H);
   }
+  }
 
   // Dynamic Physical Room Dimensions & Grid System based on 坪數!
   const roomDim = getRoomDimensions(simState.profile.area || 18);
@@ -1653,18 +1841,25 @@ function renderGameRoom(now = performance.now()) {
   const shakeX = isShaking ? (Math.random() - 0.5) * 9 : 0;
   const shakeY = isShaking ? (Math.random() - 0.5) * 7 : 0;
 
-  // Consistent human/furniture scale: grid tiles truly expand, not just camera zooming!
-  const roomCamScale = isBlueprint ? 48 : (roomW >= 12 ? 43 : roomW >= 10 ? 46 : roomW <= 6 ? 49 : 47);
-  const iso = createIsoProjector(roomCtx, {
+  const cam = fitRoomCamera({
     yaw: isBlueprint ? 0.0 : currentYaw,
-    pitch: isBlueprint ? 1.42 : 0.54,
-    scale: roomCamScale,
+    pitch: isBlueprint ? (in3D ? 1.5 : 1.42) : 0.6,
+    dist: isBlueprint && !in3D ? 0 : 26,
     cx: roomW * 0.5,
-    cy: roomD * 0.5,
-    ox: W * 0.5 + shakeX,
-    oy: (isBlueprint ? H * 0.52 : H * 0.61) + shakeY
-  });
+    cy: roomD * 0.5
+  }, roomW, roomD, isBlueprint ? 0.4 : wallH + 0.1, frameDt);
+  cam.ox += shakeX;
+  cam.oy += shakeY;
+  const iso = createIsoProjector(roomCtx, cam);
   window._currentRoomIso = iso;
+
+  const xray = Boolean(simState.xrayMode);
+  const wallMode = simState.wallMode || 'cutaway';
+  const sceneObjs = getSceneObjects();
+  const activeCompCount = Math.max(0, Math.min(companionAgents.length, (simState.profile.people || 2) - 1));
+  if (in3D) {
+    drawRoomIn3D(iso, cam, now, frameDt, roomDim, sceneObjs, activeCompCount);
+  } else {
 
   // 1. 3D Floor Foundation Slab
   iso.drawBox(0, 0, -0.22, roomW, roomD, 0.22, isNight ? '#7c6248' : '#b88b61');
@@ -1763,8 +1958,6 @@ function renderGameRoom(now = performance.now()) {
   });
 
   // 2. 3D Cutaway Back Wall (y = 0) & Left Wall (x = 0) — Supports Sims 4 Wall Modes & X-Ray!
-  const xray = Boolean(simState.xrayMode);
-  const wallMode = simState.wallMode || 'cutaway';
   const wallColor = isNight ? '#948b7e' : '#f3ede1';
   const curWallH = (wallMode === 'none') ? 0.08 : wallH;
 
@@ -1805,8 +1998,6 @@ function renderGameRoom(now = performance.now()) {
   iso.drawBox(0.02, 0.0, 0.92, roomW - 0.1, 0.12, 0.14, xray ? '#0284c7' : '#64748b');
   iso.drawBox(0.05, 0.02, 0.96, roomW - 0.2, 0.14, 0.05, trackGlow);
   iso.drawBox(0.0, 0.12, 0.92, 0.12, roomD - 0.3, 0.14, xray ? '#0284c7' : '#64748b');
-
-  const sceneObjs = getSceneObjects();
 
   // Glowing Orange Snap-Fit Cleats inside Track (aligned with clamped sceneObjs so never out-of-bounds!)
   if (xray || draggingModule || isTrackPulsing) {
@@ -1923,7 +2114,6 @@ function renderGameRoom(now = performance.now()) {
   });
 
   // Autonomous Companion 3D Character(s) when people >= 2
-  const activeCompCount = Math.max(0, Math.min(companionAgents.length, (simState.profile.people || 2) - 1));
   for (let ci = 0; ci < activeCompCount; ci++) {
     const comp = companionAgents[ci];
     const compDepth = iso.project(comp.x, comp.y, 0.05).depth;
@@ -1936,6 +2126,7 @@ function renderGameRoom(now = performance.now()) {
   // Sort all 3D objects & characters back-to-front
   renderables.sort((a, b) => a.depth - b.depth);
   renderables.forEach(r => r.draw());
+  }
 
   if (typeof drawV4PostOverlays === 'function') {
     drawV4PostOverlays(iso, now, isNight, isDusk, roomW, roomD);
@@ -2083,47 +2274,19 @@ function renderGameRoom(now = performance.now()) {
   }
 
   // 6. Draw 3D Floating Label over Hovered Furniture
-  if (hoveredObject) {
-    const pt = iso.project(
-      hoveredObject.x + hoveredObject.dx / 2,
-      hoveredObject.y + hoveredObject.dy / 2,
-      hoveredObject.dz + 0.35
-    );
-    roomCtx.save();
-    roomCtx.font = '700 12px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
-    roomCtx.textAlign = 'center';
-    const label = `🖱️ ${hoveredObject.label}`;
-    const w = roomCtx.measureText(label).width + 18;
-    roomCtx.fillStyle = 'rgba(30, 91, 75, 0.95)';
-    roomCtx.beginPath();
-    roomCtx.roundRect(pt.x - w / 2, pt.y - 22, w, 24, 8);
-    roomCtx.fill();
-    roomCtx.fillStyle = '#ffffff';
-    roomCtx.fillText(label, pt.x, pt.y - 6);
-    roomCtx.restore();
+  if (hoveredObject && hoveredObject.id !== selectedObjectId && !takingShot) {
+    const o = hoveredObject;
+    drawRoomPill(iso.project(o.x + o.dx / 2, o.y + o.dy / 2, o.dz + 0.35), objectName(o), '#2b3245');
   }
 
   // 7. Idea A: X-Ray Mode Technical Callout Tags
   if (xray) {
     const xTags = [
-      { text: '⚡ L02 隱蔽式 110V/24V 電力匯流槽', x: 4.5, y: 0.0, z: 1.35, col: '#0284c7' },
-      { text: '💧 預埋冷熱水給排水快接管路', x: 2.3, y: 0.0, z: 0.55, col: '#0369a1' },
-      { text: '🔒 L03 重力自鎖安全卡扣節點', x: 6.1, y: 0.0, z: 1.15, col: '#d97706' }
+      { text: 'L02 隱蔽式 110V/24V 電力匯流槽', x: 4.5, y: 0.0, z: 2.0, col: '#0284c7' },
+      { text: '預埋冷熱水給排水快接管路', x: 2.3, y: 0.0, z: 0.75, col: '#0369a1' },
+      { text: 'L03 重力自鎖安全卡扣節點', x: 6.1, y: 0.0, z: 1.3, col: '#d97706' }
     ];
-    xTags.forEach(t => {
-      const pt = iso.project(Math.min(t.x, roomW - 0.8), t.y, t.z);
-      roomCtx.save();
-      roomCtx.font = '700 10.5px "Chiron GoRound TC", "Noto Sans TC", sans-serif';
-      const w = roomCtx.measureText(t.text).width + 14;
-      roomCtx.fillStyle = t.col;
-      roomCtx.beginPath();
-      roomCtx.roundRect(pt.x - w / 2, pt.y - 10, w, 19, 6);
-      roomCtx.fill();
-      roomCtx.fillStyle = '#ffffff';
-      roomCtx.textAlign = 'center';
-      roomCtx.fillText(t.text, pt.x, pt.y + 3);
-      roomCtx.restore();
-    });
+    xTags.forEach(t => drawRoomPill(iso.project(Math.min(t.x, roomW - 0.8), t.y, t.z), t.text, t.col));
   }
 
   // 8. Idea B: Active 3D Track Sliding Indicator Banner
@@ -2188,7 +2351,7 @@ function renderGameRoom(now = performance.now()) {
   });
 
   // 11. Ambient light motes: sunlit dust by day, soft warm glow specks at night
-  if (!isBlueprint && !reduceMotionMQ.matches) {
+  if (!in3D && !isBlueprint && !reduceMotionMQ.matches) {
     roomCtx.save();
     ambientMotes.forEach(m => {
       const tt = now / 1000 + m.seed;
@@ -2207,6 +2370,8 @@ function renderGameRoom(now = performance.now()) {
     roomCtx.restore();
   }
 
+  if (in3D) return;
+
   // 12. Gentle vignette to focus the eye on the room model
   const vig = roomCtx.createRadialGradient(W * 0.5, H * 0.55, H * 0.35, W * 0.5, H * 0.55, W * 0.72);
   vig.addColorStop(0, 'rgba(30, 22, 14, 0)');
@@ -2222,7 +2387,7 @@ function renderGameRoom(now = performance.now()) {
     } else {
       roomCtx.save();
       roomCtx.globalAlpha = 1 - easeOutCubic(ft);
-      roomCtx.drawImage(periodFade.canvas, 0, 0);
+      roomCtx.drawImage(periodFade.canvas, 0, 0, W, H);
       roomCtx.restore();
     }
   }
@@ -3006,19 +3171,21 @@ function gameFrameLoop(now) { if (!window._roomObs && typeof IntersectionObserve
   const nearObj = getNearestSceneObject();
   const promptEl = document.getElementById('simInteractionPrompt');
   if (promptEl) {
-    const s = nearObj
-      ? `⚡ 按 E 或點擊互動：${nearObj.label}`
-      : '💡 點擊 3D 家具模型自動尋路互動，或按 WASD／方向鍵移動';
+    if (roomKeys.size > 0 || simState.player.targetX !== null) lastWalkAt = now;
+    const s = nearObj && now - lastWalkAt < 5000 ? `按 E 互動：${objectName(nearObj)}` : '';
     if (promptEl.textContent !== s) promptEl.textContent = s;
   }
 
   try {
-    const isIdle = simState.paused && roomKeys.size === 0 && simState.player.targetX === null && !draggingFloorObj && !draggingModule && !cameraDragging && Math.abs(targetYaw - currentYaw) < 0.001 && !activeInteraction && snapRings.length === 0 && snapDropEffects.length === 0 && dustParticles.length === 0 && floatingTexts.length === 0 && !pathCheckAnim && now >= trackPulseUntil && now >= renovShakeUntil;
-    const idleKey = isIdle ? `${simState.stage}:${simState.minutes}:${simState.wallMode}:${simState.xrayMode}:${simState.showGrid}:${simState.showHitbox}:${selectedObjectId}:${hoveredObject?.id}:${hoveredSubpart}:${simState.profile?.area}:${simState.hardscape?.shape}:${simState.hardscape?.floorMat}:${simState.hardscape?.wallMat}:${simState.hardscape?.pillar}:${simState.hardscape?.blindsOpen}:${simState.hardscape?.blueprintMode}:${(simState.hardscape?.partitions || []).map(p => `${p.id}${p.x}${p.y}${p.length}${p.orient}${p.type}${p.doorOpen}${p.doorStyle}${p.doorPos}`).join(',')}:${Object.values(simState.dlcs || {}).join(',')}:${Object.values(simState.trackPos || {}).join(',')}:${(simState.furniture || []).join(',')}:${(simState.v4Items || []).join(',')}:${JSON.stringify(simState.v4Positions)}:${JSON.stringify(simState.rotatedItems)}` : '';
+    // 縮圖和房間共用同一個 WebGL 畫布，補完縮圖要重畫一次房間
+    if (fillThumbs()) window._lastRoomIdleKey = null;
+    const isIdle = simState.paused && roomKeys.size === 0 && simState.player.targetX === null && !draggingFloorObj && !draggingModule && !cameraDragging && Math.abs(targetYaw - currentYaw) < 0.001 && !activeInteraction && snapRings.length === 0 && snapDropEffects.length === 0 && dustParticles.length === 0 && floatingTexts.length === 0 && !pathCheckAnim && now >= trackPulseUntil && now >= renovShakeUntil && !roomView.settling && !(room3DOn && Room3D.busy(now));
+    const idleKey = isIdle ? `${roomCanvas.clientWidth}x${roomCanvas.clientHeight}:${roomView.zoom}:${document.getElementById('simGame').className}:${simState.stage}:${simState.minutes}:${simState.wallMode}:${simState.xrayMode}:${simState.showGrid}:${simState.showHitbox}:${selectedObjectId}:${hoveredObject?.id}:${hoveredSubpart}:${simState.profile?.area}:${simState.hardscape?.shape}:${simState.hardscape?.floorMat}:${simState.hardscape?.wallMat}:${simState.hardscape?.pillar}:${simState.hardscape?.blindsOpen}:${simState.hardscape?.blueprintMode}:${(simState.hardscape?.partitions || []).map(p => `${p.id}${p.x}${p.y}${p.length}${p.orient}${p.type}${p.doorOpen}${p.doorStyle}${p.doorPos}`).join(',')}:${Object.values(simState.dlcs || {}).join(',')}:${Object.values(simState.trackPos || {}).join(',')}:${(simState.furniture || []).join(',')}:${(simState.v4Items || []).join(',')}:${JSON.stringify(simState.v4Positions)}:${JSON.stringify(simState.rotatedItems)}` : '';
     if (!isIdle || idleKey !== window._lastRoomIdleKey) {
       window._lastRoomIdleKey = idleKey;
       renderGameRoom(now);
     }
+    placeObjInspector();
   } finally { window._inFrameLoop = false; window._frameSceneObjs = null; }
   requestAnimationFrame(gameFrameLoop);
 }
@@ -3054,9 +3221,7 @@ function getProjectedBoxHitDist(iso, sx, sy, box, padPx = 8) {
 
 // Click, Drag, Rotate & Inspect on 3D Room Canvas (with Sub-component Hit-Test for Partition Door)
 function getCanvasMouse3D(event) {
-  const rect = roomCanvas.getBoundingClientRect();
-  const sx = (event.clientX - rect.left) * (roomCanvas.width / rect.width);
-  const sy = (event.clientY - rect.top) * (roomCanvas.height / rect.height);
+  const { sx, sy } = roomPointer(event);
   if (!window._currentRoomIso) return null;
   const iso = window._currentRoomIso;
   const objs = getSceneObjects();
@@ -3152,7 +3317,54 @@ function getCanvasMouse3D(event) {
   return { sx, sy, hit, hitSubpart, floor: iso.unprojectFloor(sx, sy) };
 }
 
+// 選取家具的操作列跟著那件家具走
+let lastWalkAt = -1e9;
+function placeObjInspector() {
+  const bar = document.getElementById('simObjInspector'), iso = window._currentRoomIso;
+  if (!bar?.classList.contains('visible') || !iso) return;
+  const obj = [...getSceneObjects(), ...getWallHitboxes().filter(b => b.isRoomWall)].find(o => o.id === selectedObjectId);
+  if (!obj) return;
+  const inset = roomInset();
+  const w = bar.offsetWidth, h = bar.offsetHeight, z = obj.z || 0, pts = [];
+  for (const px of [obj.x, obj.x + obj.dx]) for (const py of [obj.y, obj.y + obj.dy]) for (const pz of [z, z + (obj.dz || 1)]) pts.push(iso.project(px, py, pz));
+  const x0 = Math.min(...pts.map(p => p.x)), x1 = Math.max(...pts.map(p => p.x)), y0 = Math.min(...pts.map(p => p.y)), y1 = Math.max(...pts.map(p => p.y));
+  const top = inset('--hud-t'), left = inset('--hud-l'), right = roomView.W - inset('--hud-r'), bottom = roomView.H - inset('--hud-b');
+  const fit = (v, lo, hi) => Math.max(lo, Math.min(Math.max(lo, hi), v));
+  // 優先放在家具上方；上面沒空間就放旁邊，再不行放下方
+  let x = fit((x0 + x1) / 2 - w / 2, left, right - w), y = y0 - h - 18;
+  if (y < top) {
+    if (x1 + 14 + w <= right) { x = x1 + 14; y = fit(y0, top, bottom - h); }
+    else if (x0 - 14 - w >= left) { x = x0 - 14 - w; y = fit(y0, top, bottom - h); }
+    else y = fit(y1 + 14, top, bottom - h);
+  }
+  bar.classList.toggle('is-moving', Boolean(draggingFloorObj || draggingModule));
+  bar.style.transform = `translate(${Math.round(x)}px, ${Math.round(y)}px)`;
+}
+
+document.getElementById('simZoomIn').addEventListener('click', () => { roomView.zoom = Math.min(1.8, roomView.zoom * 1.2); });
+document.getElementById('simZoomOut').addEventListener('click', () => { roomView.zoom = Math.max(0.7, roomView.zoom / 1.2); });
+roomCanvas.addEventListener('wheel', e => {
+  if (!e.ctrlKey && !simState.panoramic) return; // 一般滾輪留給網頁捲動
+  e.preventDefault();
+  roomView.zoom = Math.max(0.7, Math.min(1.8, roomView.zoom * Math.exp(-e.deltaY * 0.0012)));
+}, { passive: false });
+// 手機：上下滑空白處照常捲動網頁，拖家具時才鎖住
+roomCanvas.addEventListener('touchmove', e => {
+  if (e.cancelable && (draggingFloorObj || draggingModule || cameraDragging && simState.panoramic)) e.preventDefault();
+}, { passive: false });
+document.getElementById('btnToggleDpad').addEventListener('click', e => {
+  e.currentTarget.classList.toggle('active', document.getElementById('simGame').classList.toggle('show-dpad'));
+});
+
 function updateObjInspectorUI() {
+  fillObjInspector();
+  document.querySelectorAll('#simObjInspector button:not(.close), #simInspectorTitle').forEach(el => {
+    const text = plainText(el.textContent).replace(/\s*\(可沿軌道滑移\)/, '');
+    if (text !== el.textContent) el.textContent = text;
+  });
+}
+
+function fillObjInspector() {
   const bar = document.getElementById('simObjInspector');
   if (!bar) return;
   const allObjects = [...getSceneObjects(), ...getWallHitboxes().filter(b => b.isRoomWall)];
@@ -3521,13 +3733,14 @@ document.getElementById('btnQuickStarterKit')?.addEventListener('click', () => {
 
 document.getElementById('btnQuickOpenShop')?.addEventListener('click', () => {
   switchDeckTab('shop');
-  showRoomBanner('🛋️ 請在右側「商城＆盲盒」自由選購基礎家具或主題單品！');
+  showRoomBanner('從右邊的商城挑家具，買了就會放進房間');
 });
 
 let pointerDownInfo = null;
 let didDragOnCanvas = false;
 
 roomCanvas.addEventListener('pointerdown', event => {
+  roomCanvas.classList.add('by-pointer'); // 滑鼠或觸控點進來時不畫鍵盤焦點框
   roomCanvas.focus();
   const res = getCanvasMouse3D(event);
   didDragOnCanvas = false;
@@ -3541,9 +3754,7 @@ roomCanvas.addEventListener('pointerdown', event => {
     if (res.hit.isDlc && res.hit.slideAxis) {
       let grabOffset = res.hit.slideAxis === 'x' ? 0.8 : 0.6;
       if (window._currentRoomIso) {
-        const rect = roomCanvas.getBoundingClientRect();
-        const sx0 = (event.clientX - rect.left) * (roomCanvas.width / rect.width);
-        const sy0 = (event.clientY - rect.top) * (roomCanvas.height / rect.height);
+        const { sx: sx0, sy: sy0 } = roomPointer(event);
         const fl0 = window._currentRoomIso.unprojectFloor(sx0, sy0);
         grabOffset = res.hit.slideAxis === 'x' ? (fl0.x - res.hit.x) : (fl0.y - res.hit.y);
       }
@@ -3584,9 +3795,7 @@ roomCanvas.addEventListener('pointermove', event => {
   if (draggingFloorObj && window._currentRoomIso) {
     if (Math.hypot(event.clientX - (pointerDownInfo?.x || 0), event.clientY - (pointerDownInfo?.y || 0)) > 10) {
       didDragOnCanvas = true;
-      const rect = roomCanvas.getBoundingClientRect();
-      const sx = (event.clientX - rect.left) * (roomCanvas.width / rect.width);
-      const sy = (event.clientY - rect.top) * (roomCanvas.height / rect.height);
+      const { sx, sy } = roomPointer(event);
       const fl = window._currentRoomIso.unprojectFloor(sx, sy);
       const { w: roomW, d: roomD } = getRoomDimensions(simState.profile?.area || 18);
       ensureV4State();
@@ -3676,9 +3885,7 @@ roomCanvas.addEventListener('pointermove', event => {
   if (draggingModule && window._currentRoomIso) {
     if (Math.hypot(event.clientX - (pointerDownInfo?.x || 0), event.clientY - (pointerDownInfo?.y || 0)) > 5) {
       didDragOnCanvas = true;
-      const rect = roomCanvas.getBoundingClientRect();
-      const sx = (event.clientX - rect.left) * (roomCanvas.width / rect.width);
-      const sy = (event.clientY - rect.top) * (roomCanvas.height / rect.height);
+      const { sx, sy } = roomPointer(event);
       const fl = window._currentRoomIso.unprojectFloor(sx, sy);
       const offset = Number.isFinite(draggingModule.grabOffset)
         ? draggingModule.grabOffset
@@ -4199,7 +4406,7 @@ function drawV4HardscapeAndProps(iso, now, isNight, isDusk, renderables = [], ro
 }
 
 function drawV4PostOverlays(iso, now, isNight, isDusk, roomW = 9.0, roomD = 6.6) {
-  if (isNight || isDusk) {
+  if ((isNight || isDusk) && !use3DRoom()) {
     simState.v4Items.forEach(id => {
       const item = V4_SHOP_CATALOG.find(m => m.id === id);
       if (!item || !item.emitsLight) return;
@@ -4514,3 +4721,4 @@ if (snapCanvas) {
   requestAnimationFrame(renderSnap3DModel);
 }
 
+['blur', 'keydown'].forEach(type => roomCanvas.addEventListener(type, () => roomCanvas.classList.remove('by-pointer')));

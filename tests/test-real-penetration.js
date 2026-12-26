@@ -16,6 +16,8 @@ const path = require('path');
 
   // Scroll to game simulator
   await page.locator('#game').scrollIntoViewIfNeeded();
+  // 首次開啟會載入示範屋；以下座標以空屋的預設位置為準，先回到空屋
+  await page.evaluate(() => document.getElementById('simReset').click());
 
   // Test A: WASD keyboard movement into Sofa
   console.log('--- 測試 A：主角使用鍵盤 WASD 移動撞向沙發，驗證不可穿透 ---');

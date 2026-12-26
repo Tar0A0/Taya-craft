@@ -23,7 +23,7 @@ const simDefaultState = {
   xrayMode: false,
   actionCounter: 0,
   wallMode: 'cutaway', // 'cutaway' | 'full' | 'none'
-  showGrid: true,
+  showGrid: false,
   showHitbox: false,
   panoramic: false
 };
@@ -87,6 +87,50 @@ const stagePresets = {
   }
 };
 
+// 示範屋：第一次進來先看到布置好的家，三個階段各一間；玩家改過之後就變成自己的家
+const sampleHomes = {
+  starter: {
+    area: 12, people: 2, minutes: 510, dlcs: ['work', 'family'], trackPos: { family: 0.95, work: 3.4 },
+    furniture: { 'sofa-set': [0.22, 1.42], 'plant-deco': [6.3, 0.9] },
+    v4Items: { 'coffee-table': [1.85, 2.45], 'monstera-xl': [0.12, 0.6], bicycle: [4.7, 4.1] },
+    player: { x: 4.4, y: 1.9, angle: -1.4, restAt: 'work' }, family: [{ x: 1.7, y: 3.8, angle: 1.3, restAt: 'sofa' }]
+  },
+  family: {
+    area: 18, people: 3, minutes: 1050, dlcs: ['work', 'family', 'storage'], trackPos: { family: 0.95, storage: 3.55, work: 5.6 },
+    furniture: { 'plant-deco': [8.1, 1.7] },
+    v4Items: { 'dining-table': [4.1, 2.85], 'kids-tent': [0.4, 2.75], 'toy-train': [2.3, 5.1], 'monstera-xl': [7.4, 5.2], 'coffee-table': [6.6, 3.5], beanbag: [7.7, 3.4] },
+    player: { x: 3.75, y: 2.3, angle: -2.5 }, family: [{ x: 2.6, y: 2.5, angle: 0.9 }, { x: 4.6, y: 4.6, angle: -1.5, restAt: 'dining-table' }]
+  },
+  senior: {
+    area: 18, people: 2, minutes: 1260, dlcs: ['family', 'storage', 'safe'], trackPos: { family: 3.9, storage: 6.9, safe: 0.4 },
+    furniture: { 'bed-set': [1.15, 0.22], 'plant-deco': [8.1, 1.6] },
+    v4Items: { 'night-chest': [0.12, 2.75], armchair: [4.4, 3.1], 'floor-lamp': [5.6, 3.1], 'monstera-xl': [7.5, 5.0], beanbag: [3.2, 4.5], 'coffee-table': [5.0, 4.7] },
+    player: { x: 1.4, y: 3.0, angle: 0.5 }, family: [{ x: 4.8, y: 4.2, angle: 1.4, restAt: 'armchair' }]
+  }
+};
+// 家具、位置與模組的指紋；跟示範屋相同代表玩家還沒動過
+function homeSignature(state = simState) {
+  const sorted = o => Object.keys(o || {}).sort().map(k => [k, o[k]]);
+  return JSON.stringify([[...(state.furniture || [])].sort(), [...(state.v4Items || [])].sort(), sorted(state.v4Positions), sorted(state.rotatedItems).filter(r => r[1]), sorted(state.dlcs)]);
+}
+function applySampleHome(state, stageKey) {
+  const home = sampleHomes[stageKey], place = o => Object.fromEntries(Object.entries(o).map(([k, [x, y]]) => [k, { x, y }]));
+  state.stage = stageKey;
+  state.profile = { area: home.area, people: home.people };
+  state.minutes = home.minutes;
+  state.dlcs = Object.fromEntries(['work', 'family', 'storage', 'safe'].map(k => [k, home.dlcs.includes(k)]));
+  state.trackPos = { ...simDefaultState.trackPos, ...home.trackPos };
+  state.furniture = Object.keys(home.furniture);
+  state.v4Items = Object.keys(home.v4Items);
+  state.v4Positions = { ...place(home.furniture), ...place(home.v4Items) };
+  state.rotatedItems = {};
+  state.player = { ...state.player, waypoints: [], targetX: null, targetY: null, pendingAction: null, restAt: null, ...home.player, targetAngle: home.player.angle };
+  state.sampleHome = homeSignature(state);
+  state.sampleStage = stageKey;
+  return state;
+}
+const isSampleHome = () => Boolean(simState.sampleHome) && simState.sampleHome === homeSignature();
+
 function clampNeed(val) {
   return Math.max(0, Math.min(100, val));
 }
@@ -110,7 +154,7 @@ function loadSimState() {
   });
   try {
     const raw = localStorage.getItem(simStorageKey);
-    if (!raw) return makeCleanDefault();
+    if (!raw) return applySampleHome(makeCleanDefault(), 'starter');
     const parsed = JSON.parse(raw);
     if (!parsed || typeof parsed !== 'object' || Array.isArray(parsed)) return makeCleanDefault();
 
@@ -189,9 +233,9 @@ function loadSimState() {
       xrayMode: Boolean(parsed.xrayMode),
       actionCounter: Number.isFinite(Number(parsed.actionCounter)) ? Math.max(0, Math.floor(Number(parsed.actionCounter))) : 0,
       wallMode: ['cutaway', 'full', 'none'].includes(parsed.wallMode) ? parsed.wallMode : 'cutaway',
-      showGrid: typeof parsed.showGrid === 'boolean' ? parsed.showGrid : true,
+      showGrid: parsed.showGrid === true,
       showHitbox: Boolean(parsed.showHitbox),
-      panoramic: Boolean(parsed.panoramic),
+      panoramic: false,
       paused: true
     };
   } catch (e) {
@@ -201,6 +245,7 @@ function loadSimState() {
 
 let simState = loadSimState();
 window.simState = simState;
+placeSampleCompanion();
 const simMessage = document.getElementById('simMessage');
 const simSoundButton = document.getElementById('simSound');
 let simSoundEnabled = true;
@@ -251,17 +296,43 @@ async function playSimSound(tone = 'tap') {
   }
 }
 
+const plainText = text => text.replace(/^[\p{Extended_Pictographic}\uFE0F\u200D\s]+/u, '');
+let simMessageTimer = null;
 function showSimMessage(msg, isError = false) {
   if (!simMessage) return;
-  simMessage.textContent = msg;
+  simMessage.textContent = plainText(msg);
   simMessage.classList.toggle('error', isError);
+  clearTimeout(simMessageTimer);
+  simMessageTimer = setTimeout(() => { simMessage.textContent = ''; }, 6000);
+}
+
+// 介面圖示（index.html 的 #gi-* 圖形）與家具縮圖
+const gameIcon = name => `<svg class="ui-icon" viewBox="0 0 24 24" aria-hidden="true"><use href="#gi-${name}"/></svg>`;
+const BASE_MODEL_IDS = { 'shower-pod': 'shower', 'sofa-set': 'sofa', 'tv-wall': 'tv', 'bed-set': 'bed', 'kitchen-cart': 'cart', 'plant-deco': 'plant' };
+const thumbQueue = new Set();
+function itemPicture(id, fallback) {
+  const model = BASE_MODEL_IDS[id] || (/partition|隔間/.test(id) ? 'partition' : id);
+  if (typeof Room3D === 'undefined' || room3DOn === false || !Models3D.M[model] && model !== 'partition') return `<span class="item-emoji">${fallback}</span>`;
+  const ready = Room3D.thumb.cached(model, simState.stage);
+  if (!ready) thumbQueue.add(model);
+  return `<img class="item-thumb" alt="" width="144" height="144" data-thumb="${model}"${ready ? ` src="${ready}"` : ''}>`;
+}
+// 每一格畫面最多補兩張縮圖，避免一次全部算完而卡住
+function fillThumbs() {
+  if (!thumbQueue.size || typeof Room3D === 'undefined' || !Room3D.ok) return false;
+  [...thumbQueue].slice(0, 2).forEach(model => {
+    thumbQueue.delete(model);
+    const url = Room3D.thumb(model, simState.stage);
+    if (url) document.querySelectorAll(`img[data-thumb="${model}"]`).forEach(img => { img.src = url; });
+  });
+  return true;
 }
 
 let roomMessageTimer = null;
 function showRoomBanner(text, isQuest = false) {
   const el = document.getElementById('simRoomMessage');
   if (!el) return;
-  el.textContent = text;
+  el.textContent = plainText(text);
   el.className = isQuest ? 'sim-room-message quest-complete' : 'sim-room-message';
   clearTimeout(roomMessageTimer);
   if (window.gsap) {
@@ -473,10 +544,17 @@ function toggleDlc(type) {
 function switchLifeStage(stageKey) {
   const preset = stagePresets[stageKey];
   if (!preset) return;
-  simState.stage = stageKey;
-  simState.profile.area = preset.area;
-  simState.profile.people = preset.people;
-  simState.dlcs = { ...preset.dlcs };
+  const sample = isSampleHome();
+  if (sample) {
+    applySampleHome(simState, stageKey);
+    placeSampleCompanion();
+    selectedObjectId = null;
+  } else {
+    simState.stage = stageKey;
+    simState.profile.area = preset.area;
+    simState.profile.people = preset.people;
+    simState.dlcs = { ...preset.dlcs };
+  }
   ['work', 'family', 'storage', 'safe'].forEach(k => {
     if (simState.dlcs[k]) triggerSnapEffect(k);
   });
@@ -485,7 +563,7 @@ function switchLifeStage(stageKey) {
   renderSim();
   if (typeof syncGameToLifecycleCalc === 'function') syncGameToLifecycleCalc(false);
   showRoomBanner(`✨ 切換至：${preset.label}`);
-  showSimMessage(preset.msg);
+  showSimMessage(sample ? `這是「${preset.label}」的示範屋，家具都可以直接拖、換或收起來。` : preset.msg);
 }
 
 function renderSim() {
@@ -493,23 +571,24 @@ function renderSim() {
   const score = getSpaceScore();
   const stageInfo = stagePresets[simState.stage] || stagePresets.starter;
 
+  if (typeof Room3D !== 'undefined') document.getElementById('simGame').dataset.period = Room3D.periodOf(simState.minutes);
   document.getElementById('simDay').textContent = `第 ${simState.day} 天`;
-  document.getElementById('simClock').textContent = formatSimClock();
+  document.getElementById('simClock').textContent = formatSimClock().split(' ')[0];
   document.getElementById('simMoney').textContent = `§ ${simState.money}`;
   document.getElementById('simSpaceScore').textContent = `${score} 分`;
   const esgEl = document.getElementById('simEsgScore');
-  if (esgEl) esgEl.textContent = `🌱 ${simState.esgScore || 30} kg`;
+  if (esgEl) esgEl.textContent = `${simState.esgScore || 30} kg`;
   const circBadge = document.getElementById('circularEsgBadge');
   if (circBadge) circBadge.textContent = `已減碳 ${simState.esgScore || 30} kg CO₂e`;
   const xrayBtn = document.getElementById('simCamXray');
   if (xrayBtn) xrayBtn.classList.toggle('active', Boolean(simState.xrayMode));
-  document.getElementById('simMood').textContent = `${mood.label} ${mood.icon}`;
+  document.getElementById('simMood').textContent = mood.label;
   const ageFace = simState.stage === 'senior' ? '👴' : (simState.stage === 'family' ? '👨' : mood.face);
   document.getElementById('simPortrait').textContent = ageFace;
   document.getElementById('simStageLabel').textContent = `${stageInfo.label} · ${simState.profile.area} 坪 (${simState.profile.people}人)`;
   const shapeNames = { rect: '標準矩形', lshape: 'L型畸零格局', balcony: '陽台外推格局' };
   const curShape = shapeNames[simState.hardscape?.shape || 'rect'] || '標準矩形';
-  document.getElementById('simRoomCaption').textContent = `${simState.profile.area} 坪 · ${curShape} · ${stageInfo.label}`;
+  document.getElementById('simRoomCaption').textContent = `${simState.profile.area} 坪　${curShape}`;
   const timeSlider = document.getElementById('simTimeSlider');
   if (timeSlider) timeSlider.value = String(simState.minutes);
   const periodLbl = document.getElementById('simTimePeriodLabel');
@@ -529,10 +608,10 @@ function renderSim() {
 
   // Play/Pause & Speed buttons
   const toggleBtn = document.getElementById('simToggle');
-  toggleBtn.textContent = simState.paused ? '▶ 開始生活' : '⏸ 暫停';
+  toggleBtn.innerHTML = simState.paused ? `${gameIcon('play')}<span>開始生活</span>` : `${gameIcon('pause')}<span>暫停</span>`;
   toggleBtn.setAttribute('aria-pressed', String(!simState.paused));
   toggleBtn.setAttribute('aria-label', simState.paused ? '開始生活' : '暫停生活');
-  document.getElementById('simSpeed').textContent = `速度 ${simState.speed}×`;
+  document.getElementById('simSpeed').textContent = `${simState.speed}×`;
 
   // Needs bars
   const needsEl = document.getElementById('simNeeds');
@@ -585,10 +664,10 @@ function renderSim() {
   const buffTagsEl = document.getElementById('simBuffTags');
   if (buffTagsEl) {
     buffTagsEl.innerHTML = '';
-    if (isDlcActive('work')) buffTagsEl.innerHTML += '<span class="sim-buff-badge">⚡ WORK 3D工作桌</span>';
-    if (isDlcActive('family')) buffTagsEl.innerHTML += '<span class="sim-buff-badge teal">🍳 FAMILY 3D中島</span>';
-    if (isDlcActive('storage')) buffTagsEl.innerHTML += '<span class="sim-buff-badge">📦 STORAGE 3D收納牆</span>';
-    if (isDlcActive('safe')) buffTagsEl.innerHTML += '<span class="sim-buff-badge green">🛡️ SAFE 3D夜燈扶手</span>';
+    if (isDlcActive('work')) buffTagsEl.innerHTML += '<span class="sim-buff-badge">WORK 工作桌</span>';
+    if (isDlcActive('family')) buffTagsEl.innerHTML += '<span class="sim-buff-badge teal">FAMILY 中島</span>';
+    if (isDlcActive('storage')) buffTagsEl.innerHTML += '<span class="sim-buff-badge">STORAGE 收納牆</span>';
+    if (isDlcActive('safe')) buffTagsEl.innerHTML += '<span class="sim-buff-badge green">SAFE 夜燈扶手</span>';
   }
 
   // Build Tab selects & Live Furniture Status Summary
@@ -602,6 +681,9 @@ function renderSim() {
     const dlcCount = Object.values(simState.dlcs || {}).filter(Boolean).length;
     bSummaryEl.innerHTML = `已啟用 <strong>${dlcCount}</strong> 項 TAYA 軌道模組，並在 3D 空間擺放 <strong>${fCount}</strong> 件家具與單品。所有家具均已整合至「商城＆盲盒」，可在 3D 地板自由拖曳與旋轉。`;
   }
+
+  const onboardTitle = document.getElementById('simOnboardTitle');
+  if (onboardTitle) onboardTitle.textContent = isSampleHome() ? '這是示範屋，隨便改' : '三步上手';
 
   // Toggle Empty Room Quick-Start Studio Guide & Object Inspector
   const emptyGuideEl = document.getElementById('simEmptyGuide');
@@ -625,10 +707,8 @@ function switchDeckTab(target, category = null) {
   document.getElementById('deckPanelShop')?.classList.toggle('active', target === 'shop');
   document.getElementById('deckPanelBuild')?.classList.toggle('active', target === 'build');
 
-  // Sync quickpills state in 3D viewport
-  document.querySelectorAll('.quickpill-btn[data-jump-deck]').forEach(btn => {
-    btn.classList.toggle('active', btn.dataset.jumpDeck === target);
-  });
+  document.getElementById('simDeckTitle').textContent = targetTab?.getAttribute('aria-label') || '';
+  document.getElementById('simGame').classList.add('deck-open');
 
   // If a category is requested for shop
   if (target === 'shop' && category) {
@@ -641,6 +721,36 @@ function switchDeckTab(target, category = null) {
 
   playSimSound('tap');
 }
+
+function closeDeck() {
+  document.getElementById('simGame').classList.remove('deck-open');
+  document.querySelectorAll('.sim-deck-tab').forEach(t => { t.classList.remove('active'); t.setAttribute('aria-selected', 'false'); });
+}
+
+// 全螢幕：遊戲鋪滿視窗；瀏覽器支援時一併進入系統全螢幕
+function setGameFull(on) {
+  simState.panoramic = on;
+  document.getElementById('simGame').classList.toggle('is-full', on);
+  document.documentElement.classList.toggle('game-full', on);
+  document.getElementById('btnTogglePanoramic').classList.toggle('active', on);
+  if (on) document.documentElement.requestFullscreen?.().catch(() => {});
+  else if (document.fullscreenElement) document.exitFullscreen().catch(() => {});
+}
+document.addEventListener('fullscreenchange', () => { if (!document.fullscreenElement && simState.panoramic) setGameFull(false); });
+document.addEventListener('keydown', e => {
+  if (e.key !== 'Escape' || document.querySelector('.sim-quote-modal.open')) return;
+  if (document.getElementById('simGame').classList.contains('deck-open')) closeDeck();
+  else if (simState.panoramic) setGameFull(false);
+});
+
+// 手機上方放不下六顆按鈕，音效與重來收進「檢視」選單
+const phoneMQ = window.matchMedia('(max-width: 720px)');
+function placeCompactControls() {
+  const home = document.querySelector(phoneMQ.matches ? '.sim-topbar-tools' : '.sim-controls');
+  home.append(simSoundButton, ...(phoneMQ.matches ? [] : [document.getElementById('btnTogglePanoramic')]), document.getElementById('simReset'));
+}
+phoneMQ.addEventListener('change', placeCompactControls);
+placeCompactControls();
 
 // Render Quick Actions
 function initSimActionsUI() {
@@ -663,16 +773,9 @@ document.querySelectorAll('.sim-stage-btn').forEach(btn => {
 });
 
 document.querySelectorAll('.sim-deck-tab').forEach(tab => {
-  tab.addEventListener('click', () => switchDeckTab(tab.dataset.deckTab));
+  tab.addEventListener('click', () => { if (tab.classList.contains('active')) closeDeck(); else switchDeckTab(tab.dataset.deckTab); });
 });
-
-document.querySelectorAll('.quickpill-btn[data-jump-deck]').forEach(btn => {
-  btn.addEventListener('click', () => switchDeckTab(btn.dataset.jumpDeck));
-});
-
-document.getElementById('btnQuickQuoteModal')?.addEventListener('click', () => {
-  document.getElementById('btnExportQuote')?.click();
-});
+document.getElementById('btnCloseDeck').addEventListener('click', closeDeck);
 
 document.getElementById('btnJumpToShopFromBuild')?.addEventListener('click', () => {
   switchDeckTab('shop');
@@ -705,7 +808,7 @@ document.querySelectorAll('.concept-to-game-btn').forEach(btn => {
       renderSim();
     }
     switchDeckTab('build');
-    document.getElementById('game')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('simGame')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
     showRoomBanner(`🚀 已跳轉至 3D 模擬器並載入「${stage === 'starter' ? 'STARTER' : stage === 'family' ? 'FAMILY' : 'LIFE+'}」階段！`, true);
   });
 });
@@ -719,7 +822,7 @@ document.getElementById('btnSyncCalcToSimGame')?.addEventListener('click', () =>
   saveSimState();
   renderSim();
   switchDeckTab('build');
-  document.getElementById('game')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  document.getElementById('simGame')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   showRoomBanner(`🎮 已將試算規格（${calcYears}年 · ${calcArea}坪 · ${targetStage.toUpperCase()}）同步至 3D 空間遊戲！`, true);
 });
 
@@ -784,7 +887,9 @@ document.getElementById('simSpeed').addEventListener('click', () => {
 
 simSoundButton.addEventListener('click', () => {
   simSoundEnabled = !simSoundEnabled;
-  simSoundButton.textContent = simSoundEnabled ? '♫ 音效開' : '♪ 音效關';
+  simSoundButton.innerHTML = gameIcon(simSoundEnabled ? 'sound' : 'mute');
+  simSoundButton.title = simSoundEnabled ? '音效開' : '音效關';
+  simSoundButton.setAttribute('aria-pressed', String(simSoundEnabled));
   if (simSoundEnabled) playSimSound('confirm');
 });
 
@@ -792,6 +897,12 @@ document.getElementById('simReset').addEventListener('click', () => {
   localStorage.removeItem(simStorageKey);
   simState = loadSimState();
   window.simState = simState;
+  simState.stage = simDefaultState.stage;
+  simState.minutes = simDefaultState.minutes;
+  simState.profile = { ...simDefaultState.profile };
+  simState.trackPos = { ...simDefaultState.trackPos };
+  simState.player = { ...simDefaultState.player, waypoints: [] };
+  simState.sampleHome = null;
   simState.blindBoxItems = [];
   simState.furniture = [];
   simState.dlcs = { work: false, family: false, storage: false, safe: false };
@@ -811,8 +922,8 @@ document.getElementById('simReset').addEventListener('click', () => {
   saveSimState();
   renderSim();
   playSimSound('confirm');
-  showRoomBanner('↺ 已重新開始！房間已清空為無家具空屋狀態，請從零開始自由佈置！');
-  showSimMessage('🏠 已重置為全新空屋狀態（無任何預設家具），請前往「🛋️ 家具商城」或點擊畫面中央「一鍵配置基礎生活組」開始裝潢！');
+  showRoomBanner('已清空，重新開始');
+  showSimMessage('房間已清空。從下方挑一件家具，或用一鍵配置開始。');
 });
 
 document.addEventListener('keydown', e => {
@@ -991,7 +1102,7 @@ document.getElementById('btnCircularTradeIn')?.addEventListener('click', () => {
   const activeKeys = ['work', 'family', 'storage', 'safe'].filter(k => simState.dlcs[k]);
   if (activeKeys.length === 0) {
     playSimSound('error');
-    showSimMessage('⚠️ 目前尚未安裝可回售的 DLC 模組，請先點擊上方模組或租購認證整新包！', true);
+    showSimMessage('⚠️ 目前尚未安裝可回售的 DLC 模組，請先在「軌道」分頁安裝模組，或租購認證整新包。', true);
     return;
   }
   const traded = activeKeys[0];
@@ -1117,7 +1228,7 @@ document.querySelectorAll('.insight-to-game-btn, .hero-dock-pill').forEach(btn =
     switchLifeStage(st);
     switchDeckTab('build');
     syncGameToLifecycleCalc(false);
-    document.getElementById('game')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+    document.getElementById('simGame')?.scrollIntoView({ behavior: 'smooth', block: 'start' });
   });
 });
 
@@ -1140,6 +1251,13 @@ const V4_SHOP_CATALOG = [
   { id: 'vinyl-player', cat: 'collect', name: '復古黑膠唱片機＋專輯展示架', icon: 'レコード', iconText: '💿', price: 95, powerReq: true, isSubgrid: true, x: 2.6, y: 4.1, dx: 0.52, dy: 0.45, dz: 0.38, desc: '[桌上小物] 播放溫暖類比音樂提升心情' },
   { id: 'mahjong-table', cat: 'collect', name: '靜音過山車電動麻將桌', icon: '🀄', price: 190, powerReq: true, x: 3.4, y: 3.8, dx: 1.15, dy: 1.15, dz: 0.78, desc: '親友聚會神器，社交與娛樂大幅飆升' },
   { id: 'beanbag', cat: 'collect', name: '雲朵包覆懶骨頭沙發', icon: '🥟', price: 60, powerReq: false, x: 2.1, y: 5.1, dx: 0.82, dy: 0.82, dz: 0.62, desc: '隨處可窩的極致耍廢角落' },
+  { id: 'coffee-table', cat: 'collect', name: '圓角茶几（附遊戲手把）', icon: '🎮', price: 58, powerReq: false, isSurface: true, x: 2.2, y: 3.6, dx: 0.85, dy: 0.85, dz: 0.4, desc: '放在沙發前剛剛好，圓邊不怕撞到' },
+  { id: 'armchair', cat: 'collect', name: '厚墊單人沙發', icon: '🛋️', price: 85, powerReq: false, x: 4.2, y: 3.4, dx: 0.95, dy: 0.9, dz: 1.0, desc: '扶手高、坐墊厚，起身比較省力' },
+  { id: 'dining-table', cat: 'collect', name: '延伸餐桌與兩張餐椅', icon: '🍽️', price: 130, powerReq: false, isSurface: true, x: 4.3, y: 3.0, dx: 1.5, dy: 1.45, dz: 0.78, desc: '全家一起吃飯、寫功課都坐得下' },
+  { id: 'night-chest', cat: 'lighting', name: '五斗床頭櫃＋小夜燈', icon: '🌙', price: 78, powerReq: true, emitsLight: 'warm', x: 0.22, y: 2.6, dx: 0.5, dy: 1.2, dz: 1.05, desc: '夜裡留一盞小燈，起床不用摸黑' },
+  { id: 'bicycle', cat: 'collect', name: '附籃通勤腳踏車', icon: '🚲', price: 72, powerReq: false, x: 4.6, y: 4.4, dx: 1.75, dy: 0.62, dz: 1.05, desc: '停在室內不怕淋雨' },
+  { id: 'kids-tent', cat: 'collect', name: '兒童遊戲帳篷與拼接墊', icon: '⛺', price: 68, powerReq: false, x: 0.35, y: 3.0, dx: 1.5, dy: 1.5, dz: 1.35, desc: '孩子的小基地，附積木和皮球' },
+  { id: 'toy-train', cat: 'collect', name: '木製小火車', icon: '🚂', price: 28, powerReq: false, x: 2.4, y: 4.8, dx: 1.05, dy: 0.3, dz: 0.32, desc: '三節車廂，可以載積木' },
   { id: 'projector', cat: 'collect', name: '4K 雷射投影機＆120吋升降布幕', icon: '📽️', price: 185, powerReq: true, emitsLight: 'screen', x: 2.45, y: 3.7, dx: 0.22, dy: 1.65, dz: 1.45, desc: '搭配沙發立即組成【家庭劇院 Combo】' },
 
   // ☕ 生活與家電 (appliance)
@@ -1799,8 +1917,9 @@ function renderV4Panels() {
       const bCard = document.createElement('div');
       bCard.className = `shop-item-card${placed ? ' owned' : ''}`;
       bCard.innerHTML = `
+        ${itemPicture(bItem.id, bItem.icon)}
         <div class="shop-item-info">
-          <strong>${bItem.icon} [基礎] ${bItem.name}</strong>
+          <strong>${bItem.name}</strong>
           <small>${bItem.desc}（免費基礎家具 · 可在 3D 地板自由拖曳與旋轉）</small>
         </div>
         <div class="shop-item-actions">
@@ -1844,8 +1963,9 @@ function renderV4Panels() {
     const walkupNote = walkupFee > 0 ? ` (含無電梯搬運費+§${walkupFee})` : '';
 
     card.innerHTML = `
+      ${itemPicture(item.id, iconDisp)}
       <div class="shop-item-info">
-        <strong>${iconDisp} ${discountBadge}${item.name} ${isFlawed ? '🔧(微瑕)' : ''}</strong>
+        <strong>${discountBadge}${item.name} ${isFlawed ? '🔧(微瑕)' : ''}</strong>
         <small>${item.desc}${walkupNote}</small>
       </div>
       <div class="shop-item-actions">
@@ -2388,8 +2508,19 @@ document.getElementById('btnPathCheck')?.addEventListener('click', () => {
 // Screenshot & Bill of Materials Quote Modal (🧾 裝潢估價單匯出)
 function openQuoteModal() {
   ensureV4State();
+  takingShot = true;
   renderGameRoom(performance.now());
-  const dataUrl = roomCanvas.toDataURL('image/png');
+  takingShot = false;
+  // 立體畫面與文字圖層合成一張，只留房間那一塊，不含介面佔掉的邊
+  const inset = roomInset(), { W, H } = roomView;
+  const x = Math.max(0, inset('--hud-l') - 40), y = Math.max(0, inset('--hud-t') - 40);
+  const w = W - x - Math.max(0, inset('--hud-r') - 40), h = H - y - Math.max(0, inset('--hud-b') - 20);
+  const shot = document.createElement('canvas'), shotCtx = shot.getContext('2d');
+  const layers = use3DRoom() ? [roomGL, roomCanvas] : [roomCanvas];
+  shot.width = Math.round(w * roomCanvas.width / W);
+  shot.height = Math.round(h * roomCanvas.height / H);
+  layers.forEach(c => shotCtx.drawImage(c, x * c.width / W, y * c.height / H, w * c.width / W, h * c.height / H, 0, 0, shot.width, shot.height));
+  const dataUrl = shot.toDataURL('image/png');
   const previewImg = document.getElementById('simQuotePreviewImg');
   const downloadLink = document.getElementById('btnDownloadQuoteImg');
   if (previewImg) previewImg.src = dataUrl;
@@ -2525,20 +2656,6 @@ function syncSimTopBarUI() {
 
   document.getElementById('btnToggleGrid')?.classList.toggle('active', simState.showGrid !== false);
   document.getElementById('btnToggleHitbox')?.classList.toggle('active', Boolean(simState.showHitbox));
-  document.getElementById('btnTogglePanoramic')?.classList.toggle('active', Boolean(simState.panoramic));
-
-  const layoutEl = document.querySelector('.sim-layout');
-  if (layoutEl) {
-    layoutEl.classList.toggle('sims-panoramic', Boolean(simState.panoramic));
-  }
-  if (simState.panoramic) {
-    const dock = document.getElementById('simBottomDock');
-    const btn = document.getElementById('btnToggleDockShelf');
-    if (dock && dock.classList.contains('collapsed')) {
-      dock.classList.remove('collapsed');
-      if (btn) btn.textContent = '收合商品欄 ▼';
-    }
-  }
 }
 
 function renderSimDockShelf(cat = currentDockCat, query = currentDockSearch) {
@@ -2548,10 +2665,10 @@ function renderSimDockShelf(cat = currentDockCat, query = currentDockSearch) {
   if (fundsEl) fundsEl.textContent = `§ ${simState.money}`;
 
   const dlcDockDefs = [
-    { key: 'work', name: 'WORK DLC 折疊工作桌', icon: '💻', price: 80, desc: '沿 6063 鋁軌道快拆滑動，工作效率加成' },
-    { key: 'family', name: 'FAMILY DLC 料理中島', icon: '🍳', price: 120, desc: '隱蔽式水電整合槽，支援親友共煮與社交' },
-    { key: 'storage', name: 'STORAGE DLC 頂天立地收納牆', icon: '📦', price: 90, desc: '原廠模組垂直收納，大容量不佔地面坪數' },
-    { key: 'safe', name: 'SAFE DLC 樂齡防撞扶手與感應地燈', icon: '🌿', price: 70, desc: '全圓角防撞安全扶手，深夜引導地燈' }
+    { key: 'work', name: 'WORK 折疊工作桌', icon: '💻', price: 80, desc: '沿 6063 鋁軌道快拆滑動，工作效率加成' },
+    { key: 'family', name: 'FAMILY 料理中島', icon: '🍳', price: 120, desc: '隱蔽式水電整合槽，支援親友共煮與社交' },
+    { key: 'storage', name: 'STORAGE 頂天收納牆', icon: '📦', price: 90, desc: '原廠模組垂直收納，大容量不佔地面坪數' },
+    { key: 'safe', name: 'SAFE 扶手與感應地燈', icon: '🌿', price: 70, desc: '全圓角防撞安全扶手，深夜引導地燈' }
   ];
 
   const placedPartitions = (simState.hardscape?.partitions || []).map((p, idx) => {
@@ -2569,7 +2686,7 @@ function renderSimDockShelf(cat = currentDockCat, query = currentDockSearch) {
       id: p.id,
       targetId: p.id,
       cat: 'structure',
-      name: `${isSolid ? '🧱 純隔間牆' : '🚪 房門隔間牆'} #${idx + 1}`,
+      name: `${isSolid ? '純隔間牆' : '房門隔間牆'} #${idx + 1}`,
       icon: isSolid ? '🧱' : (isArch ? '⛩️' : '🚪'),
       price: isSolid ? 40 : 60,
       desc: `長度 ${p.length.toFixed(1)}m · ${p.orient === 'x' ? '橫向' : '縱向'}${doorDescSuffix}`,
@@ -2608,7 +2725,7 @@ function renderSimDockShelf(cat = currentDockCat, query = currentDockSearch) {
     {
       id: 'cable-raceway',
       cat: 'structure',
-      name: '全室隱藏式延長線與地板壓條',
+      name: '隱藏式延長線',
       icon: '🔌',
       price: 25,
       desc: '全室無死角供電，消除跨區接電扣分',
@@ -2679,6 +2796,7 @@ function renderSimDockShelf(cat = currentDockCat, query = currentDockSearch) {
 
   // Filter
   const q = (query || '').trim().toLowerCase();
+  dockItems.sort((a, b) => (a.cat === 'structure') - (b.cat === 'structure')); // 隔間放最後
   const filtered = dockItems.filter(item => {
     const matchCat = (cat === 'all' || item.cat === cat);
     if (!matchCat) return false;
@@ -2690,7 +2808,7 @@ function renderSimDockShelf(cat = currentDockCat, query = currentDockSearch) {
 
   shelf.innerHTML = '';
   if (filtered.length === 0) {
-    shelf.innerHTML = '<div style="font-size:0.75rem; color:var(--text-muted); padding:1.2rem; text-align:center; width:100%;">未找到相符的家具或模組</div>';
+    shelf.innerHTML = '<p class="sim-dock-empty">找不到相符的家具，換個字試試。</p>';
     return;
   }
 
@@ -2699,24 +2817,21 @@ function renderSimDockShelf(cat = currentDockCat, query = currentDockSearch) {
     const pCfg = item.partitionCfg;
     const isDoorPartition = pCfg && pCfg.type !== 'solid' && pCfg.doorStyle !== 'open-arch';
 
-    const card = document.createElement('div');
+    const card = document.createElement('button');
+    card.type = 'button';
     card.className = `sim-dock-card${placed ? ' placed' : ''}${isDoorPartition ? ' partition-door-card' : ''}`;
 
-    let priceBadgeText = placed ? '✓ 已放置' : (item.price ? `§ ${item.price}` : '免費');
-    let priceBadgeStyle = '';
+    let priceBadgeText = placed ? '已放置' : (item.price ? `§ ${item.price}` : '免費');
     if (isDoorPartition) {
-      priceBadgeText = pCfg.doorOpen ? '🚪 門已開 (點擊關門)' : '🔒 門已關 (點擊開門)';
-      priceBadgeStyle = pCfg.doorOpen
-        ? 'color:var(--green-dark); background:var(--green-bg); border-color:var(--green); font-size:0.62rem; font-weight:800;'
-        : 'color:var(--brand-dark); background:var(--brand-bg); border-color:var(--brand-border); font-size:0.62rem; font-weight:800;';
+      priceBadgeText = pCfg.doorOpen ? '門開著，按下關門' : '門關著，按下開門';
     }
 
     card.title = `${item.name}\n${item.desc}\n${placed ? (isDoorPartition ? '（點擊直接切換開門／關門，並可拖曳移位或按 R 旋轉）' : '（已放置於房間，點擊選取）') : `（點擊購買 §${item.price} 並放置）`}`;
 
     card.innerHTML = `
-      <div class="sim-dock-card-icon">${item.icon}</div>
-      <div class="sim-dock-card-title">${item.name}</div>
-      <div class="sim-dock-card-price" style="${priceBadgeStyle}">${priceBadgeText}</div>
+      <span class="sim-dock-card-icon">${itemPicture(item.id.replace(/^dlc-/, ''), item.icon)}</span>
+      <span class="sim-dock-card-title">${item.name}</span>
+      <span class="sim-dock-card-price">${priceBadgeText}</span>
     `;
 
     card.addEventListener('click', () => {
@@ -2815,12 +2930,8 @@ document.getElementById('btnToggleHitbox')?.addEventListener('click', () => {
 });
 
 document.getElementById('btnTogglePanoramic')?.addEventListener('click', () => {
-  simState.panoramic = !simState.panoramic;
-  saveSimState();
-  syncSimTopBarUI();
+  setGameFull(!simState.panoramic);
   playSimSound('tap');
-  showRoomBanner(simState.panoramic ? '🖥️ 已開啟「模擬市民全景大視野」！可由底部商品抽屜自由添購' : '🖥️ 已切回標準控制艙視角');
-  renderSim();
 });
 
 // Bind Bottom Shelf Dock Categories
@@ -2846,7 +2957,8 @@ document.getElementById('btnToggleDockShelf')?.addEventListener('click', () => {
   const btn = document.getElementById('btnToggleDockShelf');
   if (dock) {
     const isCollapsed = dock.classList.toggle('collapsed');
-    if (btn) btn.textContent = isCollapsed ? '展開商品欄 ▲' : '收合商品欄 ▼';
+    if (btn) btn.textContent = isCollapsed ? '打開家具欄' : '收起';
+    document.getElementById('simGame').classList.toggle('dock-closed', isCollapsed);
     playSimSound('tap');
   }
 });
@@ -3244,7 +3356,7 @@ const guidedTourSteps = [
       { icon: '♻️', strong: '封閉式循環供應鏈：', text: '舊模組殘值折抵、原廠檢驗整新與次級市場二手租賃' }
     ],
     metrics: { budget: '§ 800', space: '80 分', esg: '🌱 30 kg', benefit: '預埋軌道基底' },
-    targetSection: 'game',
+    targetSection: 'simGame',
     duration: 12,
     run: () => {
       simState.xrayMode = true;
@@ -3267,7 +3379,7 @@ const guidedTourSteps = [
       { icon: '⚡', strong: '免敲牆自鎖快拆：', text: 'Snap-Fit 重力安全卡扣，單一模組安裝估計約 30–40 分鐘' }
     ],
     metrics: { budget: '§ 800', space: '82 分', esg: '🌱 30 kg', benefit: '工作與客廳共用' },
-    targetSection: 'game',
+    targetSection: 'simGame',
     duration: 40,
     run: () => {
       simState.xrayMode = false;
@@ -3299,7 +3411,7 @@ const guidedTourSteps = [
       { icon: '🛡️', strong: '免打牆升級：', text: '無需拆除既有牆面，整次升級以 0.5–1 日完工為目標' }
     ],
     metrics: { budget: '§ 650', space: '100 分', esg: '🌱 45 kg', benefit: '牆面收納' },
-    targetSection: 'game',
+    targetSection: 'simGame',
     duration: 42,
     run: () => {
       simState.xrayMode = false;
@@ -3331,7 +3443,7 @@ const guidedTourSteps = [
       { icon: '🏡', strong: '支持在地老化：', text: '在原住宅加裝安全設備，減少敲牆與搬遷，對應 WHO 高齡友善方向' }
     ],
     metrics: { budget: '§ 550', space: '100 分', esg: '🌱 60 kg', benefit: '居家防跌' },
-    targetSection: 'game',
+    targetSection: 'simGame',
     duration: 42,
     run: () => {
       simState.xrayMode = false;
@@ -3439,6 +3551,7 @@ function startGuidedWalkthrough(initialStep = 0) {
   isTourPaused = false;
   const overlay = document.getElementById('guidedTourOverlay');
   if (overlay) overlay.style.display = 'flex';
+  document.getElementById('simGame')?.classList.add('is-touring');
   
   const playBtn = document.getElementById('btnTourPlayPause');
   if (playBtn) playBtn.textContent = '⏸';
@@ -3458,6 +3571,7 @@ function stopGuidedWalkthrough() {
   }
   const overlay = document.getElementById('guidedTourOverlay');
   if (overlay) overlay.style.display = 'none';
+  document.getElementById('simGame')?.classList.remove('is-touring');
 
   const calcEl = document.getElementById('lifecycleCalculator');
   if (calcEl) calcEl.classList.remove('tour-spotlight-active');
@@ -3742,13 +3856,15 @@ window.guidedTourSteps = guidedTourSteps;
     stepBtn.addEventListener('click', () => {
       const action = stepBtn.getAttribute('data-sim-onboard');
       stepBtn.classList.add('is-done');
-      if (action === 'snap') {
+      if (action === 'reset') {
+        document.getElementById('simReset').click();
+      } else if (action === 'snap') {
         const snapBtn = document.getElementById('btnDemoTayaSnap') || document.getElementById('btnQuickStarterKit');
         if (snapBtn) snapBtn.click();
       } else if (action === 'canvas') {
         const canvas = document.getElementById('simRoomCanvas');
         if (canvas) {
-          canvas.scrollIntoView({ behavior: 'smooth', block: 'center' });
+          showRoomBanner('按住沙發或桌子拖曳，按 R 可以旋轉');
           canvas.focus({ preventScroll: true });
         }
       } else if (action === 'quote') {
