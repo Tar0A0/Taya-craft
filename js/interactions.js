@@ -1082,12 +1082,12 @@ document.getElementById('btnDemoTayaSnap')?.addEventListener('click', () => {
   simState.esgScore = (simState.esgScore || 30) + 30;
   simState.needs.fun = clampNeed(simState.needs.fun + 25);
   simState.needs.energy = clampNeed(simState.needs.energy + 20);
-  spawnFloatingText('⚡ 零粉塵30分鐘快拆 · 🌱+30kg', simState.player.x, simState.player.y, 1.9, '#fde047');
+  spawnFloatingText('⚡ 低粉塵快拆 · 🌱+30kg', simState.player.x, simState.player.y, 1.9, '#fde047');
   saveSimState();
   playSimSound('buff');
   renderSim();
-  showRoomBanner('✨ TAYA 軌道快拆完成：0% 粉塵破壞 · 30 分鐘當日鎖定 · 四大 3D 模組全數到位！', true);
-  showSimMessage('⚡ 【TAYA 軌道快拆實測】免敲牆、零粉塵！30 分鐘內將四大 3D 模組扣入鋁合金滑軌，累積 🌱+30kg 減碳效益！');
+  showRoomBanner('✨ TAYA 軌道快拆完成：免敲牆 · 目標單日完工 · 四大 3D 模組全數到位！', true);
+  showSimMessage('⚡ 【TAYA 軌道快拆實測】免敲牆、低粉塵！四大 3D 模組扣入鋁合金滑軌，安裝估計合計約 2–3 小時，累積 🌱+30kg 減碳積分！');
 });
 
 // Cross-Section Sync: #insight -> #game, and #game -> #lifecycleCalculator
@@ -2860,46 +2860,61 @@ requestAnimationFrame(gameFrameLoop);
 var reduceMotionMQ = window.reduceMotionMQ || window.matchMedia('(prefers-reduced-motion: reduce)');
 let calcYears = 30;
 let calcArea = 25;
+let calcScenario = 'base';
+// 參數與專題報告表 4-6 一致，皆為團隊假設值，取得實際報價後須更新
+const CALC_TRAD = { unitCost: 45000, renovationFactor: 1.15, wastePerPing: 0.3, daysPerRenovation: 90 };
+const CALC_SCENARIOS = {
+  conservative: { unitCost: 52000, upgradeCost: 280000, wasteCut: 0.55, daysPerUpgrade: 1 },
+  base: { unitCost: 45000, upgradeCost: 220000, wasteCut: 0.65, daysPerUpgrade: 0.5 },
+  optimistic: { unitCost: 38000, upgradeCost: 185000, wasteCut: 0.74, daysPerUpgrade: 0.5 }
+};
 const calcTweenVals = { tradTotal: 0, tayaTotal: 0, savings: 0 };
 
 function updateLifecycleCalc() {
-  const renovations = Math.max(1, Math.round(calcYears / 10));
-  const tradBase = calcArea * 46000;
-  const tradTotal = Math.round(tradBase + (renovations - 1) * (tradBase * 1.08));
-  const tradDays = renovations * 90;
-  const tradWaste = (renovations * calcArea * 0.32).toFixed(1);
+  const sc = CALC_SCENARIOS[calcScenario];
+  const phases = Math.max(1, Math.round(calcYears / 10));
+  const upgrades = phases - 1; // 第 0 年為初裝，之後每 10 年翻修或升級一次
+  const round1 = n => Math.round(n * 10) / 10;
 
-  const tayaBase = calcArea * 27000;
-  const upgradeNetCost = 185000;
-  const tayaTotal = Math.round(tayaBase + (renovations - 1) * upgradeNetCost);
-  const tayaDays = (renovations * 0.5).toFixed(1);
-  const tayaWaste = (tradWaste * 0.26).toFixed(1);
+  const tradBase = calcArea * CALC_TRAD.unitCost;
+  const tradTotal = Math.round(tradBase + upgrades * tradBase * CALC_TRAD.renovationFactor);
+  const tradDays = upgrades * CALC_TRAD.daysPerRenovation;
+  const tradWasteRaw = phases * calcArea * CALC_TRAD.wastePerPing;
+  const tradWaste = round1(tradWasteRaw).toFixed(1);
+
+  const tayaTotal = calcArea * sc.unitCost + upgrades * sc.upgradeCost;
+  const tayaDays = upgrades * sc.daysPerUpgrade;
+  const tayaWaste = round1(tradWasteRaw * (1 - sc.wasteCut)).toFixed(1);
+  const wasteCutPct = Math.round(sc.wasteCut * 100);
 
   const savings = tradTotal - tayaTotal;
-  const savingsPct = Math.round((savings / tradTotal) * 100);
+  const savingsPct = (Math.abs(savings) / tradTotal * 100).toFixed(1);
+  const savingsText = amount => savings === 0
+    ? '兩方案在此期間的累計支出相同'
+    : `${savings > 0 ? '⚡ 累計少支出' : '初期多支出'} NT$ ${Math.abs(Math.round(amount)).toLocaleString()}（約 ${savingsPct}%）`;
 
-  document.getElementById('calcTradRenovations').textContent = `${renovations} 次大規模拆除施工`;
-  document.getElementById('calcTayaRenovations').textContent = `0 次打牆（${Math.max(1, renovations - 1)} 次模組快拆升級）`;
-  document.getElementById('calcTradDays').textContent = `${tradDays} 天 (需外宿租屋)`;
-  document.getElementById('calcTayaDays').textContent = `僅 ${tayaDays} 天 (單日快拆換裝)`;
-  document.getElementById('calcTradWaste').textContent = `${tradWaste} 噸營建廢料`;
-  document.getElementById('calcTayaWasteReduction').textContent = `減廢 74%（僅約 ${tayaWaste} 噸，舊模組回廠整新）`;
-  document.getElementById('calcTayaClv').textContent = `1 次基底＋${renovations} 階段持續服務關係`;
+  document.getElementById('calcTradRenovations').textContent = upgrades ? `1 次初裝＋${upgrades} 次全面翻修` : '1 次初裝';
+  document.getElementById('calcTayaRenovations').textContent = upgrades ? `1 次初裝＋${upgrades} 次模組升級` : '1 次初裝';
+  document.getElementById('calcTradDays').textContent = upgrades ? `${tradDays} 天（每次以 ${CALC_TRAD.daysPerRenovation} 日計）` : '此期間未翻修';
+  document.getElementById('calcTayaDays').textContent = upgrades ? `${tayaDays} 天（每次以 ${sc.daysPerUpgrade} 日計）` : '此期間未升級';
+  document.getElementById('calcTradWaste').textContent = `${tradWaste} 噸`;
+  document.getElementById('calcTayaWasteReduction').textContent = `${tayaWaste} 噸（假設減廢 ${wasteCutPct}%）`;
+  document.getElementById('calcTayaClv').textContent = upgrades ? `${phases} 次（初裝＋模組升級）` : '1 次（初裝）';
 
-  const tradCostWan = Math.round(tradTotal / 10000);
-  const tayaCostWan = Math.round(tayaTotal / 10000);
-  document.getElementById('chartCostDiffLabel').textContent = `節省 ${savingsPct}% 長期預算`;
-  document.getElementById('chartTradCostLabel').textContent = `${tradCostWan}萬`;
-  document.getElementById('chartTayaCostLabel').textContent = `${tayaCostWan}萬`;
+  document.getElementById('chartCostDiffLabel').textContent = savings === 0 ? '支出相同' : `${savings > 0 ? '少' : '多'}支出 ${savingsPct}%`;
+  document.getElementById('chartTradCostLabel').textContent = `${Math.round(tradTotal / 10000)}萬`;
+  document.getElementById('chartTayaCostLabel').textContent = `${Math.round(tayaTotal / 10000)}萬`;
 
   const wasteDiff = (tradWaste - tayaWaste).toFixed(1);
-  document.getElementById('chartWasteDiffLabel').textContent = `減廢 74%（減少 ${wasteDiff} 噸廢棄物）`;
+  document.getElementById('chartWasteDiffLabel').textContent = `減少 ${wasteDiff} 噸（${wasteCutPct}%）`;
   document.getElementById('chartTradWasteLabel').textContent = `${tradWaste}噸`;
   document.getElementById('chartTayaWasteLabel').textContent = `${tayaWaste}噸`;
 
   // 硬體加速 scaleX 進度條計算 (基底寬度固定 100%，透過 scaleX 與 transformOrigin: "left center" 縮放)
-  const costScale = gsap.utils.clamp(0.15, 1, tayaTotal / tradTotal);
-  const wasteScale = gsap.utils.clamp(0.15, 1, parseFloat(tayaWaste) / parseFloat(tradWaste));
+  const maxTotal = Math.max(tradTotal, tayaTotal);
+  const costScale = tayaTotal / maxTotal;
+  gsap.set('#barTradCost', { scaleX: tradTotal / maxTotal, transformOrigin: "left center" });
+  const wasteScale = 1 - sc.wasteCut;
 
   // 透過 gsap.matchMedia() 支援 prefers-reduced-motion: reduce
   if (window._calcMM) window._calcMM.revert(); const mm = (window._calcMM = gsap.matchMedia());
@@ -2926,8 +2941,7 @@ function updateLifecycleCalc() {
         calcTweenVals.savings = savings;
         document.getElementById('calcTradCost').textContent = `NT$ ${Math.round(tradTotal).toLocaleString()}`;
         document.getElementById('calcTayaCost').textContent = `NT$ ${Math.round(tayaTotal).toLocaleString()}`;
-        document.getElementById('calcSavingsCallout').textContent =
-          `⚡ 累計節省 NT$ ${Math.round(savings).toLocaleString()}（降低約 ${savingsPct}% 長期改裝支出）`;
+        document.getElementById('calcSavingsCallout').textContent = savingsText(savings);
       } else {
         // 使用 scaleX 與 transformOrigin: "left center" 進行硬體加速縮放，避免直接 Tween "width"
         gsap.to('#barTayaCost', {
@@ -2954,8 +2968,7 @@ function updateLifecycleCalc() {
           onUpdate: () => {
             document.getElementById('calcTradCost').textContent = `NT$ ${Math.round(calcTweenVals.tradTotal).toLocaleString()}`;
             document.getElementById('calcTayaCost').textContent = `NT$ ${Math.round(calcTweenVals.tayaTotal).toLocaleString()}`;
-            document.getElementById('calcSavingsCallout').textContent =
-              `⚡ 累計節省 NT$ ${Math.round(calcTweenVals.savings).toLocaleString()}（降低約 ${savingsPct}% 長期改裝支出）`;
+            document.getElementById('calcSavingsCallout').textContent = savingsText(calcTweenVals.savings);
           }
         });
       }
@@ -2978,6 +2991,16 @@ document.querySelectorAll('#calcAreaBtns .calc-btn').forEach(btn => {
     document.querySelectorAll('#calcAreaBtns .calc-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active');
     calcArea = parseInt(btn.dataset.area, 10);
+    playSimSound('tap');
+    updateLifecycleCalc();
+  });
+});
+
+document.querySelectorAll('#calcScenarioBtns .calc-btn').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('#calcScenarioBtns .calc-btn').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    calcScenario = btn.dataset.scenario;
     playSimSound('tap');
     updateLifecycleCalc();
   });
@@ -3297,8 +3320,8 @@ const guidedTourSteps = [
     title: 'TAYACRAFT 模組化居住概念 ── 空間隨人生章節自由演進',
     subtitle: '打破傳統一次性泥作買斷固化格局，以預埋鋁合金軌道與長效 DLC 訂閱重塑住宅全生命週期',
     points: [
-      { icon: '🔩', strong: '大雅 6063-T6 工業級預埋軌道：', text: '雙工字鋁合金高抗彎剛性，±0.5mm 製造公差預埋於主牆' },
-      { icon: '🎮', strong: '遊戲化 DLC 擴充包隱喻：', text: '25~65 歲隨生涯無塵插拔 WORK / FAMILY / SAFE 模組' },
+      { icon: '🔩', strong: '大雅 6063-T6 工業級預埋軌道：', text: '雙工字鋁合金高抗彎剛性，精度目標 ±0.5mm，預埋於主牆' },
+      { icon: '🎮', strong: '遊戲化 DLC 擴充包隱喻：', text: '25~65 歲依需求更換 WORK / FAMILY / SAFE 模組' },
       { icon: '♻️', strong: '封閉式循環供應鏈：', text: '舊模組殘值折抵、原廠檢驗整新與次級市場二手租賃' }
     ],
     metrics: { budget: '§ 800', space: '80 分', esg: '🌱 30 kg', benefit: '預埋軌道基底' },
@@ -3321,10 +3344,10 @@ const guidedTourSteps = [
     subtitle: '18 坪都會小宅首購族：白天展開工作桌高效辦公，晚間收合還原開闊客廳與社交吧台',
     points: [
       { icon: '💻', strong: '隱藏壁掛摺疊工作桌：', text: '隨需展開高承載檯面，免買固定笨重書桌，白天專注辦公' },
-      { icon: '🛋️', strong: '客廳機能坪效翻倍：', text: '收合即還原寬敞放鬆客廳，破除都會小宅單一格局限制' },
-      { icon: '⚡', strong: '30 分鐘無塵自鎖快拆：', text: 'Snap-Fit 重力安全卡扣，單人極速快裝、100% 零粉塵受災' }
+      { icon: '🛋️', strong: '客廳兼顧工作與休息：', text: '收合即還原寬敞放鬆客廳，破除都會小宅單一格局限制' },
+      { icon: '⚡', strong: '免敲牆自鎖快拆：', text: 'Snap-Fit 重力安全卡扣，單一模組安裝估計約 30–40 分鐘' }
     ],
-    metrics: { budget: '§ 800', space: '82 分', esg: '🌱 30 kg', benefit: '坪效提升 100%' },
+    metrics: { budget: '§ 800', space: '82 分', esg: '🌱 30 kg', benefit: '工作與客廳共用' },
     targetSection: 'game',
     duration: 40,
     run: () => {
@@ -3353,10 +3376,10 @@ const guidedTourSteps = [
     subtitle: '育兒換裝與多代共生：免敲牆打地，原軌道擴充大型料理中島與頂天立地收納牆',
     points: [
       { icon: '🍳', strong: '複合延伸料理中島：', text: '打通餐廚動線，打造伴侶親子共同備餐情感生活核心' },
-      { icon: '📦', strong: '頂天立地滑軌收納：', text: '沿軌道自由位移擴容 150%，徹底解決育兒雜物暴增' },
-      { icon: '🛡️', strong: '0 泥作 0 外宿受災：', text: '無需拆裝打牆，30 分鐘卡扣定位，當日安裝當日享受' }
+      { icon: '📦', strong: '頂天立地滑軌收納：', text: '沿軌道調整位置，利用牆面增加育兒期收納' },
+      { icon: '🛡️', strong: '免打牆升級：', text: '無需拆除既有牆面，整次升級以 0.5–1 日完工為目標' }
     ],
-    metrics: { budget: '§ 650', space: '100 分', esg: '🌱 45 kg', benefit: '收納擴容 150%' },
+    metrics: { budget: '§ 650', space: '100 分', esg: '🌱 45 kg', benefit: '牆面收納' },
     targetSection: 'game',
     duration: 42,
     run: () => {
@@ -3382,13 +3405,13 @@ const guidedTourSteps = [
     badge: '🌿 STAGE 03 · 65 歲以上樂齡安老期',
     stepNumber: '03',
     title: '65 歲樂齡防跌安全軌道 ── SAFE DLC 全齡人因工程防護',
-    subtitle: '超高齡社會在地老化：30分鐘無痛扣入夜間感應引導扶手與防撞護套，守護長者安全尊嚴',
+    subtitle: '超高齡社會在地老化：在原軌道扣入夜間感應引導扶手與防撞護套，安裝估計約 25–35 分鐘',
     points: [
       { icon: '🦯', strong: '夜間感應安全引導扶手：', text: '軌道 24V 安全弱電供電，夜間起身長者動線自動亮起' },
-      { icon: '🛡️', strong: '人因跌倒防撞導角：', text: '消除居家銳角死角，100% 杜絕長者居家跌倒事故' },
-      { icon: '🏡', strong: '零門檻在地老化：', text: '長者無需被迫搬遷或忍受數十萬敲牆改建，落實 WHO 準則' }
+      { icon: '🛡️', strong: '人因跌倒防撞導角：', text: '包覆家具銳角，期望降低跌倒與碰撞傷害，成效待實測' },
+      { icon: '🏡', strong: '支持在地老化：', text: '在原住宅加裝安全設備，減少敲牆與搬遷，對應 WHO 高齡友善方向' }
     ],
-    metrics: { budget: '§ 550', space: '100 分', esg: '🌱 60 kg', benefit: '杜絕跌倒死角' },
+    metrics: { budget: '§ 550', space: '100 分', esg: '🌱 60 kg', benefit: '居家防跌' },
     targetSection: 'game',
     duration: 42,
     run: () => {
@@ -3413,20 +3436,24 @@ const guidedTourSteps = [
     stageKey: 'senior',
     badge: '📊 STAGE 04 · 30 年生命週期財務與 ESG 閉環',
     stepNumber: '04',
-    title: '財務效益省 71% ＆ ESG 減廢 74% ── 三方共贏量化實證',
-    subtitle: '模組化長效訂閱 (SpaaS) 搭配大雅原廠逆向物流整新，創造住戶、大雅與環境三贏閉環',
+    title: '30 年試算：基準情境支出少 57.8%、廢棄物少 65%',
+    subtitle: '以 25 坪住宅、傳統方案每 10 年全面翻修為前提；造價與減廢率均為假設值',
     points: [
-      { icon: '💰', strong: '長期改裝支出降低 71%：', text: '30 年累積節省 NT$ 2,589,000，徹底破除裝修沉沒成本' },
-      { icon: '♻️', strong: '營建固體廢棄物減量 74%：', text: '減少 17.8 噸瓦礫垃圾，鋁合金與模組 100% 回廠整新' },
-      { icon: '⏱️', strong: '居住受災停擺減少 99%：', text: '從傳統 270 天外宿搬遷縮減至僅 1.5 天快拆換裝' },
-      { icon: '📈', strong: '大雅 CLV 顧客終身價值延展：', text: '突破單次 15 萬買斷，轉型為 30~40 年持續服務營收' }
+      { icon: '💰', strong: '30 年支出：', text: '371 萬元降為 157 萬元，少 NT$ 2,147,500；三情境範圍為 49.9%–64.4%' },
+      { icon: '♻️', strong: '營建廢棄物：', text: '22.5 噸降為 7.9 噸，少 14.6 噸；三情境範圍為 55%–74%' },
+      { icon: '⏱️', strong: '後續施工天數：', text: '第 10、20 年兩次合計，由 180 天降為 1–2 天' },
+      { icon: '📈', strong: '大雅的交易機會：', text: '30 年間由 1 次增為 3–4 次，並建立回收整新服務' }
     ],
-    metrics: { budget: '省 259 萬', space: '71% 節省', esg: '🌱 減廢 74%', benefit: 'CLV 放大 7x' },
+    metrics: { budget: '少 215 萬', space: '三階段調整', esg: '🌱 減廢 65%', benefit: '3–4 次交易' },
     targetSection: 'lifecycleCalculator',
     duration: 34,
     run: () => {
       calcYears = 30;
       calcArea = 25;
+      calcScenario = 'base';
+      document.querySelectorAll('#calcScenarioBtns .calc-btn').forEach(b => {
+        b.classList.toggle('active', b.dataset.scenario === 'base');
+      });
       document.querySelectorAll('#calcYearBtns .calc-btn').forEach(b => {
         b.classList.toggle('active', parseInt(b.dataset.years, 10) === 30);
       });
@@ -3450,13 +3477,13 @@ const guidedTourSteps = [
     badge: '🏆 STAGE 05 · 評審推薦綜合評估',
     stepNumber: '05',
     title: '居家空間魔術師 ── TAYACRAFT 提案精華總結',
-    subtitle: '將大雅數十年頂尖製造公差 control 轉化為數位規格與服務閉環，引領台灣傳產雙軸轉型',
+    subtitle: '結合大雅的製造能力、數位模擬與回收整新，提出可分階段升級的居家空間服務',
     points: [
-      { icon: '⭐', strong: '大雅製造護城河：', text: '高精密鋁合金擠型與智慧木工能量，±0.5mm 工業級精度延伸' },
+      { icon: '⭐', strong: '製造基礎：', text: '以大雅的廚具製造與木工加工能量為基礎，軌道精度目標 ±0.5mm' },
       { icon: '⭐', strong: '創新商業模式：', text: 'Space-as-a-Service 長效訂閱、逆向物流與次級市場二手租賃' },
-      { icon: '⭐', strong: 'ESG 雙重永續：', text: '74% 營建減廢低碳循環 ＋ 守護超高齡社會在地老化 (Aging-in-Place)' }
+      { icon: '⭐', strong: '環境與高齡：', text: '廢棄物減量 55%–74%（假設值），並支持在地老化 (Aging-in-Place)' }
     ],
-    metrics: { budget: '省 71%', space: '極致坪效', esg: '減廢 74%', benefit: '終身相伴' },
+    metrics: { budget: '少 57.8%', space: '分階段調整', esg: '減廢 65%', benefit: '基準情境' },
     targetSection: 'hero',
     duration: 10,
     run: () => {

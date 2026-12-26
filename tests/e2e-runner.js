@@ -335,8 +335,8 @@ async function runE2ETests() {
       '第 3 站正確切換為 65 歲樂齡防跌安全軌道 (simState.stage === senior，SAFE DLC 感應扶手與夜間導引)'
     );
 
-    // 驗證 30年財務效益與 ESG 減廢 74% 動態圖表
-    console.log('  👉 驗證導覽第 4 站：30 年財務效益與 ESG 減廢 74% 動態圖表...');
+    // 驗證 30 年試算（基準情境）與動態圖表
+    console.log('  👉 驗證導覽第 4 站：30 年試算（基準情境）與動態圖表...');
     await page.click('#tourStepsNav button[data-step-index="4"]');
     await page.waitForTimeout(850);
 
@@ -349,8 +349,8 @@ async function runE2ETests() {
       return { title, tayaCost, wasteRed, isSpotlight, isChartPulse };
     });
     assert(
-      step4State.tayaCost.includes('1,045,000') && step4State.wasteRed.includes('74%') && step4State.isSpotlight && step4State.isChartPulse,
-      '第 4 站成功串接財務效益（NT$ 1,045,000 / 省 71%）與 ESG 減廢 74% 動態圖表聚焦脈衝',
+      step4State.tayaCost.includes('1,565,000') && step4State.wasteRed.includes('65%') && step4State.isSpotlight && step4State.isChartPulse,
+      '第 4 站顯示基準情境試算（NT$ 1,565,000、減廢 65%）並聚焦圖表',
       JSON.stringify(step4State)
     );
 
