@@ -2861,7 +2861,7 @@ var reduceMotionMQ = window.reduceMotionMQ || window.matchMedia('(prefers-reduce
 let calcYears = 30;
 let calcArea = 25;
 let calcScenario = 'base';
-// 參數與專題報告表 4-6 一致，皆為團隊假設值，取得實際報價後須更新
+// 參數與專題報告表 4-7 一致，皆為團隊假設值，取得實際報價後須更新
 const CALC_TRAD = { unitCost: 45000, renovationFactor: 1.15, wastePerPing: 0.3, daysPerRenovation: 90 };
 const CALC_SCENARIOS = {
   conservative: { unitCost: 52000, upgradeCost: 280000, wasteCut: 0.55, daysPerUpgrade: 1 },
