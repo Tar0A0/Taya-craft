@@ -285,15 +285,15 @@ PROPS = dict(cookwall=cookwall, desk=desk, bar=bar, island=island, tallcab=tallc
 
 
 def logo(out, spp):
-    """Game title: chunky letters, white faces and deep blue sides. FONT = path to Titan One (OFL)."""
+    """Game title: chunky letters, white faces and deep blue sides. FONT = path to Lilita One (OFL)."""
     reset()
     font = bpy.data.fonts.load(os.environ['FONT'])
     faces, side = (mat('#ffffff', glow=.12), mat('#ffc021', glow=.3)), mat('#2a2f7a')
-    for row, (word, z, size) in enumerate((('TAYA', 1.0, 1.32), ('CRAFT', 0, 1.12))):
+    for row, (word, z, size) in enumerate((('TAYA', 1.13, 1.5), ('CRAFT', 0, 1.26))):
         x, made = 0, []
         for i, ch in enumerate(word):
             c = bpy.data.curves.new(ch, 'FONT')
-            c.body, c.font, c.size, c.extrude, c.bevel_depth, c.bevel_resolution = ch, font, size, .24, .035, 4
+            c.body, c.font, c.size, c.extrude, c.bevel_depth, c.bevel_resolution = ch, font, size, .2, .016, 4
             o = bpy.data.objects.new(ch, c)
             bpy.context.scene.collection.objects.link(o)
             bpy.context.view_layer.update()
@@ -303,19 +303,19 @@ def logo(out, spp):
             me.materials.append(faces[row])
             me.materials.append(side)
             for f in me.polygons:
-                f.material_index = 0 if f.normal.z > .55 else 1
+                f.material_index = 0 if f.normal.z > .3 else 1
             xs = [v.co.x for v in me.vertices]
             o = bpy.data.objects.new(ch, me)
             bpy.context.scene.collection.objects.link(o)
             o.location = (x - min(xs), 0, z + (.045 if (i + row) % 2 else -.02))
             o.rotation_euler = (math.radians(90), math.radians((-4, 3, -2, 4, -3)[i]), 0)
-            x += max(xs) - min(xs) + .035
+            x += max(xs) - min(xs) + (.09, .18)[row]   # keep the letters, and the legs of the A, apart
             made.append(o)
         for o in made:
             o.location.x -= x / 2
     world('#ffffff', .75)
     light('SUN', (-2, -5, 6), (0, 0, 0), 2.2, '#fff6e6', .2)
-    camera((0, 0, .86), -90, -24, 11.5, 88)
+    camera((0, 0, .92), -90, -20, 11, 88)
     shoot(f'{out}/logo.png', 1300, 760, spp)
 
 

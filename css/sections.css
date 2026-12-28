@@ -331,7 +331,7 @@
 
 .dlc-card:hover .box-art img { transform: translateX(-50%) scale(1.05); }
 
-.dlc-name { position: relative; z-index: 1; padding: 0.7rem 1rem 0; color: #fff; font-family: var(--font-game); font-size: clamp(1.6rem, 2.9vw, 2.35rem); font-weight: 400; line-height: 1.15; text-align: center; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; }
+.dlc-name { position: relative; z-index: 1; padding: 0.7rem 1rem 0; color: #fff; font-family: var(--font-game); font-size: clamp(1.6rem, 2.9vw, 2.35rem); font-weight: 400; letter-spacing: 0.05em; line-height: 1.15; text-align: center; -webkit-text-stroke: 9px var(--ink); paint-order: stroke fill; }
 
 .dlc-card > :not(.box-art) { margin-inline: 0.9rem; }
 

@@ -34,7 +34,7 @@
 
 ## 字體
 
-中文用 Chiron GoRound TC（昭源環方），標題 900、內文 400。Titan One 只用在英文名稱和大數字。中文標題設定 `word-break: keep-all`，只在標點處換行。
+中文用 Chiron GoRound TC（昭源環方），標題 900、內文 400。Lilita One 只用在英文名稱和大數字。中文標題設定 `word-break: keep-all`，只在標點處換行。
 
 ## 元件
 

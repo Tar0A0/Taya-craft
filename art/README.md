@@ -6,7 +6,7 @@
 pip install bpy pillow
 python bake.py starter OUT        # 另外兩個階段：family、senior
 python pack.py OUT ../js/world    # 三個階段都烘焙完再執行
-FONT=TitanOne-Regular.ttf python props.py RENDERS
+FONT=LilitaOne-Regular.ttf python props.py RENDERS
 python stills.py RENDERS
 python export.py RENDERS ../assets/game
 ```
@@ -19,4 +19,4 @@ python export.py RENDERS ../assets/game
 | `bake.py` / `pack.py` | 把光影烘焙成貼圖，打包給 `js/world.js` |
 | `props.py` / `stills.py` / `export.py` | 圖示與 logo、房間靜態圖、轉成 WebP |
 
-logo 與英文標題使用 Titan One 字型（SIL Open Font License，Google Fonts）。
+logo 與英文標題使用 Lilita One 字型（SIL Open Font License，Google Fonts）。
