@@ -600,6 +600,7 @@ section[data-chapter='value']::after { content: ''; position: absolute; inset: 0
   .hero-content { grid-template: 'copy copy' auto 'frame hot' auto 'track track' auto / minmax(0, 1fr) 92px; row-gap: 1rem; padding-bottom: 5rem; }
   .sky-sun,
   .sky-moon { top: 38%; left: 74%; }
+  .c2 { top: 31%; right: auto; left: -3%; }
   .hero-copy-col { display: grid; justify-items: center; text-align: center; }
   .hero-logo { width: min(74vw, 400px); margin: 0 auto 0.5rem; }
   .hero-facts { justify-content: center; }
