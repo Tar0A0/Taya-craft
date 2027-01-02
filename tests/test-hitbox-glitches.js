@@ -19,31 +19,30 @@ const path = require('path');
 
   // 1. Check drawBox side face depth sorting across camera angles
   console.log('\n--- 測試 1：驗證不同視角 (Yaw) 下 3D 立方體繪製順序與面深度排序 (防破圖) ---');
-  const yawAngles = [0.25, 0.68, 0.92, 1.18, 1.40];
-  for (const yaw of yawAngles) {
-    const boxSortCheck = await page.evaluate((testYaw) => {
-      const canvas = document.getElementById('simRoomCanvas');
-      const ctx = canvas.getContext('2d');
-      // Create projector at testYaw
-      const iso = window._currentRoomIso;
-      // Test box coordinates with varied aspect ratios
-      const x = 2.0, y = 2.0, z = 0, dx = 2.5, dy = 1.0, dz = 0.8;
-      const sinY = Math.sin(testYaw);
-      const cosY = Math.cos(testYaw);
-      const isPosX = sinY >= 0;
-      const isPosY = cosY >= 0;
-      const depthX = iso.project(isPosX ? x + dx : x, y + dy * 0.5, z + dz * 0.5).depth;
-      const depthY = iso.project(x + dx * 0.5, isPosY ? y + dy : y, z + dz * 0.5).depth;
-      return {
-        yaw: testYaw,
-        depthX: Number(depthX.toFixed(3)),
-        depthY: Number(depthY.toFixed(3)),
-        drawFirst: depthX < depthY ? 'X' : 'Y',
-        drawSecond: depthX < depthY ? 'Y' : 'X'
-      };
-    }, yaw);
-    console.log(`  ✅ [PASS] 視角 Yaw=${boxSortCheck.yaw}: Face X 深度=${boxSortCheck.depthX}, Face Y 深度=${boxSortCheck.depthY} -> 先繪製背向遠面 ${boxSortCheck.drawFirst}，再覆蓋近面 ${boxSortCheck.drawSecond}，最後覆蓋頂面 (+Z)`);
+  // 用假的畫布記錄 drawBox 實際的上色順序，再和測試自行計算的遠近比對
+  const boxSortChecks = await page.evaluate(() => {
+    const X = '#ff0000', Y = '#00ff00', TOP = '#0000ff';
+    const boxes = [[2, 2, 0, 2.5, 1.0, 0.8], [2, 2, 0, 1.0, 2.5, 0.8], [6, 1, 0.4, 0.6, 0.6, 2.0]];
+    // 四個預設視角，加上拖曳可到的兩端
+    return [...camAngles, 0.15, 1.4].flatMap(yaw => boxes.map(([x, y, z, dx, dy, dz]) => {
+      const order = [];
+      const ctx = { beginPath() {}, moveTo() {}, lineTo() {}, closePath() {}, stroke() {}, fill() { order.push(this.fillStyle); } };
+      createIsoProjector(ctx, { yaw, pitch: 0.6, dist: 26, scale: 60, cx: 4.5, cy: 3.3, ox: 0, oy: 0 })
+        .drawBox(x, y, z, dx, dy, dz, '#888888', { rightColor: X, leftColor: Y, topColor: TOP });
+      // 沿視線方向的距離，數字越大越靠近鏡頭
+      const near = (px, py) => px * Math.sin(yaw) + py * Math.cos(yaw);
+      const xFace = near(x + dx, y + dy / 2), yFace = near(x + dx / 2, y + dy);
+      const expected = xFace < yFace ? [X, Y, TOP] : [Y, X, TOP];
+      return { yaw, box: [dx, dy, dz].join('×'), farFirst: expected[0] === X ? 'X' : 'Y', ok: order.join() === expected.join(), order };
+    }));
+  });
+  for (const c of boxSortChecks) {
+    if (!c.ok) throw new Error(`Box face order wrong: ${JSON.stringify(c)}`);
   }
+  if (new Set(boxSortChecks.map(c => c.farFirst)).size !== 2) {
+    throw new Error('Box face order test must cover both X-first and Y-first cases');
+  }
+  console.log(`  ✅ [PASS] ${boxSortChecks.length} 組視角與尺寸都先畫較遠的側面，再畫較近的側面，最後畫頂面`);
 
   // 2. Check Hitbox Toggle button and scene coverage
   console.log('\n--- 測試 2：驗證 3D 碰撞箱 (Hitbox) 切換與全場景物件覆蓋率 ---');
@@ -83,23 +82,48 @@ const path = require('path');
 
   // 3. Test Full Wall Mode depth sorting
   console.log('\n--- 測試 3：驗證全牆面模式 (wallMode: "full") 前側主外牆是否納入 renderables 正確遮擋 ---');
-  await page.evaluate(() => {
-    window.simState.wallMode = 'full';
-    window.renderSim();
-  });
-  await page.waitForTimeout(300);
-
   const fullWallCheck = await page.evaluate(() => {
-    const wallBoxes = window.getWallHitboxes();
-    const frontWall = wallBoxes.find(b => b.id === 'room-wall-front');
-    const rightWall = wallBoxes.find(b => b.id === 'room-wall-right');
+    const wallIds = mode => {
+      window.simState.wallMode = mode;
+      return window.getWallHitboxes().filter(b => b.isSolid).map(b => b.id);
+    };
+    const cutaway = wallIds('cutaway');
+    const full = wallIds('full');
+
+    // 改用 Canvas 2D 備援畫面重畫一次，記錄每個方塊的繪製順序
+    const { w, d } = window.getRoomDimensions(window.simState.profile?.area || 18);
+    const original = createIsoProjector, was3D = room3DOn, calls = [];
+    window.createIsoProjector = (...args) => {
+      const iso = original(...args), drawBox = iso.drawBox;
+      iso.drawBox = (...a) => { calls.push(a); return drawBox(...a); };
+      return iso;
+    };
+    try {
+      room3DOn = false;
+      renderGameRoom();
+    } finally {
+      window.createIsoProjector = original;
+      room3DOn = was3D;
+      window.renderSim();
+    }
+    const right = calls.findIndex(a => a[0] === w && a[1] === -0.2 && a[5] > 2);
+    const front = calls.findIndex(a => a[0] === -0.2 && a[1] === d && a[5] > 2);
+    // 完全位於室內的方塊（家具、模組、人物道具）
+    const lastInside = calls.findLastIndex(a => a[0] >= 0 && a[1] >= 0 && a[2] >= 0 && a[0] + a[3] <= w && a[1] + a[4] <= d);
     return {
-      hasFront: Boolean(frontWall),
-      hasRight: Boolean(rightWall),
-      wallMode: window.simState.wallMode
+      cutawayHidesFront: !cutaway.includes('room-wall-front') && !cutaway.includes('room-wall-right'),
+      fullHasFront: full.includes('room-wall-front') && full.includes('room-wall-right'),
+      right, front, lastInside
     };
   });
-  console.log(`  ✅ [PASS] 全牆面模式下前側外牆與右側外牆均正確建立，並於 renderables 中按景深排序避免室內家具穿透浮空`);
+  await page.waitForTimeout(300);
+  if (!fullWallCheck.cutawayHidesFront || !fullWallCheck.fullHasFront) {
+    throw new Error(`Front/right wall hitboxes wrong: ${JSON.stringify(fullWallCheck)}`);
+  }
+  if (fullWallCheck.lastInside < 0 || fullWallCheck.right <= fullWallCheck.lastInside || fullWallCheck.front <= fullWallCheck.right) {
+    throw new Error(`Front walls must be drawn after everything inside the room: ${JSON.stringify(fullWallCheck)}`);
+  }
+  console.log('  ✅ [PASS] 前側與右側外牆只在全牆模式建立，且備援畫面會在室內物品之後才畫這兩面牆');
 
   // 4. Test furniture collision detection against solid pillar
   console.log('\n--- 測試 4：驗證家具拖曳重疊實體承重柱時的防撞擊保護機制 ---');
