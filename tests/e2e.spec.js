@@ -165,17 +165,17 @@ test.describe('TAYACRAFT E2E 自動化測試套件', () => {
     await page.waitForTimeout(150);
 
     await page.evaluate(() => {
-      localStorage.setItem('tayacraft_sim_state_v2', '{"player":{"x":"abc"},"money":-5,"furniture":[1,null]}');
+      // 直接用程式的 simStorageKey，存檔名稱改版時測試才不會寫到別的地方
+      localStorage.setItem(simStorageKey, '{"player":{"x":"abc"},"money":-5,"furniture":[1,null],"profile":{"area":999}}');
     });
     await page.reload({ waitUntil: 'load' });
     const sanitized = await page.evaluate(() => ({
       money: simState.money,
       playerX: simState.player.x,
+      area: simState.profile.area,
       furnitureLen: Array.isArray(simState.furniture) ? simState.furniture.length : -1
     }));
-    expect(sanitized.money).toBeGreaterThanOrEqual(0);
-    expect(Number.isFinite(sanitized.playerX)).toBe(true);
-    expect(sanitized.furnitureLen).toBe(0);
+    expect(sanitized).toEqual({ money: 0, playerX: 4.8, area: 18, furnitureLen: 0 });
 
     expect(pageErrors).toHaveLength(0);
     expect(consoleErrors).toHaveLength(0);

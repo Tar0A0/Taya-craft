@@ -382,17 +382,19 @@ async function runE2ETests() {
 
     // 測試 G：驗證 loadSimState 對壞掉或舊版 localStorage 存檔的防禦清理邏輯
     await page.evaluate(() => {
-      localStorage.setItem('tayacraft_sim_state_v2', '{"player":{"x":"abc"},"money":-5,"furniture":[1,null]}');
+      // 直接用程式的 simStorageKey，存檔名稱改版時測試才不會寫到別的地方
+      localStorage.setItem(simStorageKey, '{"player":{"x":"abc"},"money":-5,"furniture":[1,null],"profile":{"area":999}}');
     });
     await page.reload({ waitUntil: 'load' });
     const sanitizedState = await page.evaluate(() => ({
       money: simState.money,
       playerX: simState.player.x,
+      area: simState.profile.area,
       furnitureLen: Array.isArray(simState.furniture) ? simState.furniture.length : -1
     }));
     assert(
-      sanitizedState.money >= 0 && Number.isFinite(sanitizedState.playerX) && sanitizedState.furnitureLen === 0,
-      '讀取損毀 localStorage 存檔後自動清理還原安全數值 (money >= 0, player.x 有效, 非法家具過濾)',
+      sanitizedState.money === 0 && sanitizedState.playerX === 4.8 && sanitizedState.area === 18 && sanitizedState.furnitureLen === 0,
+      '讀取損毀 localStorage 存檔後自動清理還原安全數值 (金額 -5 → 0、座標 "abc" → 4.8、999 坪 → 18 坪、非法家具過濾)',
       JSON.stringify(sanitizedState)
     );
 
